@@ -1,7 +1,7 @@
-import React from "react";
+import React from 'react';
 
 const DailyReportStyles = () => (
-  <style>{`
+    <style>{`
         :root {
             /* Map Marsad variables to the report's variables for style integration */
             --primary-color: var(--c-primary);
@@ -87,8 +87,6 @@ const DailyReportStyles = () => (
         /* Tab Navigation Styles */
         .tabs-container {
             display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
             position: sticky;
             top: 1rem;
             background-color: var(--card-bg);
@@ -98,7 +96,6 @@ const DailyReportStyles = () => (
             margin-bottom: 2rem;
             overflow: hidden;
             border: 1px solid var(--border-color);
-            
         }
         .dark .tabs-container {
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
@@ -305,18 +302,15 @@ const DailyReportStyles = () => (
         /* These styles are specifically for the hidden HTML element that html2canvas captures.
            They should use explicit values instead of CSS variables for maximum reliability and consistency. */
         .pdf-template-container {
-            display: none; /* Hidden by default. The export function will make it visible for capture. */
-            width: 794px;
-            min-height: 1123px;
-            padding: 37.79px;
-            background: white;
-            color: black;
-            font-family: 'Tajawal', sans-serif; /* Use the reliable web font to prevent local font issues */
-            box-sizing: border-box;
-            position: absolute; /* Positioned absolutely to not affect layout when visible. */
-            top: 0;
-            left: 0;
-            z-index: -1;
+            /* Basic A4 dimensions in pixels for a standard 96 DPI, adjusted for padding */
+            /* 210mm = 794px, 297mm = 1123px. Total padding of 20mm (10mm left/right, 10mm top/bottom) */
+            width: 794px; /* A4 width */
+            min-height: 1123px; /* A4 height */
+            padding: 37.79px; /* Equivalent to 10mm at 96dpi (1mm = 3.779px) */
+            background: white; /* Ensure a white background for print */
+            color: black; /* Ensure black text for print */
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            box-sizing: border-box; /* Crucial for correct padding calculation */
         }
         .pdf-template-container * { box-sizing: border-box; }
         .pdf-template-container h1 {
