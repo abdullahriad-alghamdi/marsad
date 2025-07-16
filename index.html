@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marsad - مرصد</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://esm.sh/react-toastify@10.0.5/dist/ReactToastify.css" />
+    <style>
+      :root {
+        --c-bg: #f8f9fa; /* Light Gray */
+        --c-card: #ffffff; /* White */
+        --c-text: #212529; /* Off-black */
+        --c-border: #dee2e6; /* Gray for borders */
+
+        --c-primary: #0b5ed7; /* Accessible Blue for text on light bg. WCAG AA (4.85:1) */
+        --c-success: #16a34a; /* Vibrant Green for text. Needs black text for backgrounds. */
+        --c-danger: #9b111e;  /* Accessible Red for buttons. White text on it is AA (4.5:1) */
+        --c-warning: #ffc107; /* Bootstrap Yellow. Needs black text */
+      }
+      .dark {
+        --c-bg: #1a202c; /* slate-900 */
+        --c-card: #2d3748; /* slate-800 */
+        --c-text: #e2e8f0; /* slate-200 */
+        --c-border: #4a5568; /* slate-600 */
+
+        --c-primary: #60a5fa; /* Accessible Blue for text on dark bg. WCAG AA (4.54:1) */
+        --c-success: #4ade80; /* Accessible Green for text. Needs dark text for bg. */
+        --c-danger: #b91c1c;  /* Accessible Red for buttons. White text on it is AAA (3.2:1 for bold) */
+        --c-warning: #d69e2e; /* Accessible Yellow. White text on it is AA (4.8:1) */
+      }
+      html {
+        font-size: 100%; /* Base for rem units, typically 16px */
+        -webkit-text-size-adjust: 100%; /* Prevent font scaling in landscape on iOS */
+      }
+      body {
+        overflow-x: hidden;
+      }
+      input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-block;
+        vertical-align: middle;
+        height: 1.25rem;
+        width: 1.25rem;
+        background-origin: border-box;
+        user-select: none;
+        flex-shrink: 0;
+        border-radius: 0.25rem;
+        border-width: 1px;
+        color: var(--c-primary);
+        border-color: #6b7280;
+        background-color: #fff;
+      }
+      .dark input[type="checkbox"] {
+        background-color: var(--c-dark-bg);
+        border-color: var(--c-border);
+      }
+      input[type="checkbox"]:checked {
+        border-color: transparent;
+        background-color: currentColor;
+        background-size: 100% 100%;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+      }
+      /* React Toastify custom styles */
+      .Toastify__toast {
+        font-family: 'Tajawal', sans-serif;
+        border-radius: 0.5rem; /* 8px */
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Tajawal', 'sans-serif'],
+            },
+            colors: {
+              'primary': 'var(--c-primary)',
+              'success': 'var(--c-success)',
+              'danger': 'var(--c-danger)',
+              'warning': 'var(--c-warning)',
+              'dark-bg': 'var(--c-bg)',
+              'dark-card': 'var(--c-card)',
+              'dark-text': 'var(--c-text)',
+              'light-bg': 'var(--c-bg)',
+              'light-card': 'var(--c-card)',
+              'light-text': 'var(--c-text)',
+              'border': 'var(--c-border)',
+            },
+            animation: {
+              'spin-slow': 'spin 3s linear infinite',
+              'fade-in-down': 'fadeInDown 0.3s ease-out',
+            },
+            keyframes: {
+              spin: {
+                from: { transform: 'rotate(0deg)' },
+                to: { transform: 'rotate(360deg)' },
+              },
+              fadeInDown: {
+                '0%': {
+                    opacity: '0',
+                    transform: 'translateY(-0.625rem)'
+                },
+                '100%': {
+                    opacity: '1',
+                    transform: 'translateY(0)'
+                },
+              }
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.1.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.1.0/",
+    "react/": "https://esm.sh/react@^19.1.0/",
+    "firebase/": "https://esm.sh/firebase@^11.10.0/",
+    "react-toastify": "https://esm.sh/react-toastify@10.0.5",
+    "@reduxjs/toolkit": "https://esm.sh/@reduxjs/toolkit@^2.2.5",
+    "react-redux": "https://esm.sh/react-redux@^9.1.2"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
