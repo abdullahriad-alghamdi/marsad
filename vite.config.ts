@@ -6,9 +6,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
   return {
     plugins: [react()],
-    server: {
-      port: 3000, // You can change this to any port you prefer
-    },
+    // server: {
+    //   port: 3000, // You can change this to any port you prefer
+    // },
     watch: {
       usePolling: true,
       interval: 100, // Adjust if needed, but 100ms is a good starting point
