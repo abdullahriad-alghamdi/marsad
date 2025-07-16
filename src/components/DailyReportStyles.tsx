@@ -87,6 +87,8 @@ const DailyReportStyles = () => (
         /* Tab Navigation Styles */
         .tabs-container {
             display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
             position: sticky;
             top: 1rem;
             background-color: var(--card-bg);
@@ -96,6 +98,7 @@ const DailyReportStyles = () => (
             margin-bottom: 2rem;
             overflow: hidden;
             border: 1px solid var(--border-color);
+            
         }
         .dark .tabs-container {
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
