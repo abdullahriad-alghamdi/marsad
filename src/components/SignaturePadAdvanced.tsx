@@ -58,11 +58,7 @@ const fontOptions = ["Caveat", "Dancing Script", "Permanent Marker", "Tajawal"];
 
 const SignaturePadAdvanced = forwardRef(
   (
-    {
-      value,
-      onChange,
-      theme,
-    }: { value: string; onChange: (dataUrl: string) => void; theme: string },
+    { value, onChange }: { value: string; onChange: (dataUrl: string) => void },
     ref
   ) => {
     const sigCanvas = useRef<any>(null);

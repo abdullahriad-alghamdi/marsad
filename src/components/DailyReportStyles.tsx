@@ -1,7 +1,5 @@
-import React from 'react';
-
 const DailyReportStyles = () => (
-    <style>{`
+  <style>{`
         :root {
             /* Map Marsad variables to the report's variables for style integration */
             --primary-color: var(--c-primary);
@@ -290,12 +288,41 @@ const DailyReportStyles = () => (
 
         .btn-generate-pdf:hover { background-color: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
 
+        .btn-secondary-report {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.8rem 1.75rem;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+        .btn-secondary-report:hover {
+            background-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
+            border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .btn-secondary-report svg {
+            width: 1.25rem;
+            height: 1.25rem;
+            transition: transform 0.2s ease-out;
+        }
+        .btn-secondary-report:hover svg {
+            transform: translateX(-4px);
+        }
+
         @media (max-width: 768px) {
             .interactive-form { padding: 1rem 0.5rem 150px 0.5rem; gap: 1.5rem; }
             .card { padding: 1.5rem; }
             .grid-2-col, .grid-responsive-5-col { grid-template-columns: 1fr; gap: 1.5rem; }
             .controls-bar { flex-direction: column-reverse; align-items: stretch; text-align: center; }
-            .btn-generate-pdf { justify-content: center; }
+            .btn-generate-pdf, .btn-secondary-report { justify-content: center; }
         }
 
         /* --- PDF Template Styles --- */
@@ -368,7 +395,7 @@ const DailyReportStyles = () => (
         .pdf-template-container .item-name { text-align: left; padding-left: 10px; color: black; }
 
         .pdf-template-container .main-table th.item-col, .pdf-template-container .main-table th.details-col { font-weight: normal; }
-        .pdf-template-container .main-table .status-col { width: 7%; text-align: center; }
+        .pdf-template-container .main-table .status-col { width: 7%; text-align: center;  }
         .pdf-template-container .main-table th.status-col {
             font-size: 10px; /* Slightly smaller for status headers */
             font-weight: bold;
@@ -395,6 +422,7 @@ const DailyReportStyles = () => (
             color: black;
             text-align: center;
             vertical-align: middle;
+            
         }
         .pdf-template-container .data-table-main td {
             height: 30px; /* Reduced height slightly */
@@ -413,15 +441,15 @@ const DailyReportStyles = () => (
             text-align: left;
             padding: 5px;
             color: black;
-            border: 1px solid #eee; /* Added border for clarity */
-            background: #f9f9f9; /* Added background */
+            // border: 1px solid #eee; /* Added border for clarity */
+            // background: #f9f9f9; /* Added background */
             white-space: pre-wrap; /* Preserve formatting and wrap text */
             word-wrap: break-word; /* Ensure long words break */
         }
 
         .pdf-template-container .signatures-grid-pdf { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 5px; }
         .pdf-template-container .signature-area-pdf {
-            border: 1px solid #eee; /* Added border for visible area */
+            // border: 1px solid #eee; /* Added border for visible area */
             height: 80px; /* Adjusted height for signature area */
             width: 100%;
             display: flex; /* Centering the canvas */
