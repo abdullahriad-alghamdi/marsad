@@ -3,6 +3,8 @@ import { SessionHistory, ShiftKey, HistoryDay, CountryStat } from "../types.ts";
 import { CONFIG } from "../constants.ts";
 import * as exportService from "../services/exportService.ts";
 import DashboardCard from "./DashboardCard";
+import { FiDownload, FiTrash2, FiChevronDown, FiLock } from 'react-icons/fi';
+import { BsCalendarX } from 'react-icons/bs';
 
 // Component for a single, collapsible day in the history view
 const HistoryDayItem: React.FC<{
@@ -97,20 +99,7 @@ const HistoryDayItem: React.FC<{
               className="p-1 rounded-full text-primary hover:bg-primary/10 transition-colors"
               title="تصدير المناوبة"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-5 h-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
-                />
-              </svg>
+              <FiDownload className="w-5 h-5" strokeWidth={1.5} />
             </button>
             <button
               onClick={(e) => {
@@ -120,20 +109,7 @@ const HistoryDayItem: React.FC<{
               className="p-1 rounded-full text-danger hover:bg-danger/10 transition-colors"
               title="حذف المناوبة"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-5 h-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.134-2.036-2.134H8.716c-1.126 0-2.037.955-2.037 2.134v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
-                />
-              </svg>
+              <FiTrash2 className="w-5 h-5" strokeWidth={1.5} />
             </button>
           </div>
         </td>
@@ -187,20 +163,7 @@ const HistoryDayItem: React.FC<{
                 isExpanded ? "rotate-180" : ""
               }`}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2.5}
-                stroke="currentColor"
-                className="w-5 h-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="m19.5 8.25-7.5 7.5-7.5-7.5"
-                />
-              </svg>
+              <FiChevronDown className="w-5 h-5" strokeWidth={2.5} />
             </span>
           </div>
         )}
@@ -241,20 +204,7 @@ const HistoryDayItem: React.FC<{
                       className="p-1 rounded-full text-primary hover:bg-primary/10 transition-colors"
                       title="تصدير اليوم"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                        className="w-5 h-5"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
-                        />
-                      </svg>
+                      <FiDownload className="w-5 h-5" strokeWidth={1.5} />
                     </button>
                     <button
                       onClick={(e) => {
@@ -264,20 +214,7 @@ const HistoryDayItem: React.FC<{
                       className="p-1 rounded-full text-danger hover:bg-danger/10 transition-colors"
                       title="حذف اليوم"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                        className="w-5 h-5"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.134-2.036-2.134H8.716c-1.126 0-2.037.955-2.037 2.134v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
-                        />
-                      </svg>
+                      <FiTrash2 className="w-5 h-5" strokeWidth={1.5} />
                     </button>
                   </div>
                 </td>
@@ -476,20 +413,7 @@ const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
                 onClick={onShowDeleteByMonthModal}
                 className="flex items-center gap-2 px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white rounded-lg font-bold transition-transform hover:scale-105 animate-fade-in-down"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                  className="w-5 h-5"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0h18M14.25 10.5l-4.5 4.5m0-4.5l4.5 4.5"
-                  />
-                </svg>
+                <BsCalendarX className="w-5 h-5" />
                 <span>حذف حسب الشهر</span>
               </button>
               {selectedKeys.length > 0 && (
@@ -500,20 +424,7 @@ const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
                   }}
                   className="flex items-center gap-2 px-4 py-2 bg-danger text-white rounded-lg font-bold transition-transform hover:scale-105 animate-fade-in-down"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={1.5}
-                    stroke="currentColor"
-                    className="w-5 h-5"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.134-2.036-2.134H8.716c-1.126 0-2.037.955-2.037 2.134v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
-                    />
-                  </svg>
+                  <FiTrash2 className="w-5 h-5" strokeWidth={1.5} />
                   <span>حذف المحدد ({selectedKeys.length})</span>
                 </button>
               )}
@@ -523,20 +434,7 @@ const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
               onClick={onRequestAdvancedDelete}
               className="flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-bold transition-transform hover:scale-105"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="1.5"
-                stroke="currentColor"
-                className="w-5 h-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
-                />
-              </svg>
+              <FiLock className="w-5 h-5" strokeWidth={1.5} />
               <span>خيارات متقدمة</span>
             </button>
           )}

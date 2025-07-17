@@ -1,6 +1,3 @@
-
-
-
 export interface CountryDefinition {
   id: string;
   arabicName: string;
@@ -62,6 +59,20 @@ export interface SessionHistory {
 
 export type Theme = 'light' | 'dark';
 
+export interface LinkCategory {
+  id: string;
+  name: string;
+  order: number;
+}
+
+export interface LinkItem {
+  id: string;
+  name: string;
+  url: string;
+  imagePublicId: string;
+  categoryId: string;
+}
+
 export interface AppState {
     currentShiftKey: ShiftKey;
     theme: Theme;
@@ -69,9 +80,11 @@ export interface AppState {
     sessionHistory: SessionHistory;
     allCountries: CountryDefinition[];
     allReviewers: ReviewerDefinition[];
+    links: LinkItem[];
+    linkCategories: LinkCategory[];
 }
 
-export type ModalType = 'alert' | 'confirm' | 'addCountry' | 'addReviewer' | 'deleteMonth' | 'passwordPrompt' | 'showCountries' | null;
+export type ModalType = 'alert' | 'confirm' | 'addCountry' | 'addReviewer' | 'deleteMonth' | 'passwordPrompt' | 'showCountries' | 'addEditLink' | 'manageCategories' | null;
 
 export interface ModalState {
     type: ModalType;

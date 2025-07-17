@@ -1,28 +1,21 @@
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { toast } from "react-toastify";
-import * as firebaseService from "../services/firebaseService";
-import {
-  AppState,
-  ShiftKey,
-  CounterKey,
-  ShiftData,
-  CountryDefinition,
-  ReviewerDefinition,
-} from "../types";
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
+import * as firebaseService from '../services/firebaseService';
+import { AppState, ShiftKey, CounterKey, ShiftData, CountryDefinition, ReviewerDefinition, LinkCategory, LinkItem } from '../types';
 
-type AppStatus = "idle" | "loading" | "succeeded" | "failed";
+type AppStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 
 interface AppSliceState extends AppState {
   status: AppStatus;
   error: string | null;
-  currentPage: "dashboard" | "reports";
+  currentPage: 'dashboard' | 'reports' | 'links';
 }
 
 const initialState: AppSliceState = {
   ...firebaseService.getDefaultAppState(),
-  status: "idle",
+  status: 'idle',
   error: null,
-  currentPage: "dashboard",
+  currentPage: 'dashboard',
 };
 
 // --- Async Thunks ---
@@ -35,8 +28,8 @@ export const initializeAppState = createAsyncThunk(
       const data = await firebaseService.loadInitialData();
       return data;
     } catch (error) {
-      toast.error("Failed to load initial data. Using default settings.");
-      return rejectWithValue("Failed to load initial data from Firebase.");
+      toast.error("فشل تحميل البيانات الأولية. سيتم استخدام الإعدادات الافتراضية.");
+      return rejectWithValue("فشل تحميل البيانات الأولية من Firebase.");
     }
   }
 );
@@ -77,7 +70,7 @@ export const updateCounter = createAsyncThunk(
   ) => {
     const state = getState() as { app: AppSliceState };
     const currentShift = state.app.shifts[shiftKey];
-    if (!currentShift) return rejectWithValue("Shift not found");
+    if (!currentShift) return rejectWithValue("المناوبة غير موجودة");
 
     const originalValue = currentShift[counterKey];
     let newValue: number;
@@ -86,7 +79,7 @@ export const updateCounter = createAsyncThunk(
       newValue = Math.max(0, originalValue - 1);
     else if (operation === "set" && typeof value === "number")
       newValue = Math.max(0, value);
-    else return rejectWithValue("Invalid operation");
+    else return rejectWithValue("عملية غير صالحة");
 
     const optimisticUpdatePayload = { shiftKey, counterKey, value: newValue };
     dispatch(appSlice.actions.updateCounterOptimistic(optimisticUpdatePayload));
@@ -95,7 +88,7 @@ export const updateCounter = createAsyncThunk(
       await firebaseService.setCounterValue(shiftKey, counterKey, newValue);
       return { shiftKey, counterKey, value: newValue };
     } catch (error) {
-      toast.error("Failed to update counter. Reverting.");
+      toast.error("فشل تحديث العداد. جارِ التراجع.");
       return rejectWithValue({ shiftKey, counterKey, value: originalValue });
     }
   }
@@ -114,7 +107,7 @@ export const addOrUpdateCountry = createAsyncThunk(
     const state = getState() as { app: AppSliceState };
     const currentShift = state.app.shifts[shiftKey];
     const allCountries = state.app.allCountries;
-    if (!currentShift) return rejectWithValue("Shift not found");
+    if (!currentShift) return rejectWithValue("المناوبة غير موجودة");
     const updatedShift = await firebaseService.addOrUpdateCountry(
       shiftKey,
       currentShift,
@@ -123,8 +116,8 @@ export const addOrUpdateCountry = createAsyncThunk(
       allCountries
     );
     if (updatedShift) return { shiftKey, updatedShift };
-    toast.error(`Country "${countryName}" does not exist.`);
-    return rejectWithValue("Country does not exist");
+    toast.error(`الدولة "${countryName}" غير موجودة.`);
+    return rejectWithValue("الدولة غير موجودة");
   }
 );
 
@@ -146,11 +139,11 @@ export const updateCountryVisitors = createAsyncThunk(
   ) => {
     const state = getState() as { app: AppSliceState };
     const originalShift = state.app.shifts[shiftKey];
-    if (!originalShift) return rejectWithValue("Shift not found");
+    if (!originalShift) return rejectWithValue("المناوبة غير موجودة");
 
     const newCountries = originalShift.countries.map((c) => ({ ...c }));
     const country = newCountries[countryIndex];
-    if (!country) return rejectWithValue("Country index out of bounds");
+    if (!country) return rejectWithValue("فهرس الدولة خارج الحدود");
 
     if (operation === "increment") country.visitors++;
     else if (operation === "decrement")
@@ -170,7 +163,7 @@ export const updateCountryVisitors = createAsyncThunk(
       await firebaseService.updateCountryVisitors(shiftKey, newCountries);
       return { shiftKey, updatedShift };
     } catch (error) {
-      toast.error("Failed to update visitors. Reverting.");
+      toast.error("فشل تحديث عدد الزوار. جارِ التراجع.");
       return rejectWithValue({ shiftKey, originalShift });
     }
   }
@@ -184,11 +177,11 @@ export const deleteCountry = createAsyncThunk(
   ) => {
     const state = getState() as { app: AppSliceState };
     const originalShift = state.app.shifts[shiftKey];
-    if (!originalShift) return rejectWithValue("Shift not found");
+    if (!originalShift) return rejectWithValue("المناوبة غير موجودة");
 
     const newCountries = [...originalShift.countries];
     const [deleted] = newCountries.splice(countryIndex, 1);
-    if (!deleted) return rejectWithValue("Country not found");
+    if (!deleted) return rejectWithValue("لم يتم العثور على الدولة");
     const updatedShift: ShiftData = {
       ...originalShift,
       countries: newCountries,
@@ -198,10 +191,10 @@ export const deleteCountry = createAsyncThunk(
 
     try {
       await firebaseService.deleteCountryFromShift(shiftKey, newCountries);
-      toast.success(`Deleted ${deleted.name} successfully.`);
+      toast.success(`تم حذف ${deleted.name} بنجاح.`);
       return { shiftKey, updatedShift };
     } catch (error) {
-      toast.error("Failed to delete country. Reverting.");
+      toast.error("فشل حذف الدولة. جارِ التراجع.");
       return rejectWithValue({ shiftKey, originalShift });
     }
   }
@@ -217,11 +210,11 @@ export const saveCurrentShiftsToHistory = createAsyncThunk(
         shifts,
         sessionHistory
       );
-      toast.success("Session saved successfully.");
+      toast.success("تم حفظ الجلسة بنجاح.");
       return updatedHistory;
     } catch (error) {
-      toast.error("Failed to save session.");
-      return rejectWithValue("Failed to save session");
+      toast.error("فشل حفظ الجلسة.");
+      return rejectWithValue("فشل حفظ الجلسة");
     }
   }
 );
@@ -231,11 +224,11 @@ export const clearAllShifts = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const clearedShifts = await firebaseService.clearAllShiftData();
-      toast.success("All shift data cleared.");
+      toast.success("تم مسح جميع بيانات المناوبات.");
       return clearedShifts;
     } catch (error) {
-      toast.error("Failed to clear shifts.");
-      return rejectWithValue("Failed to clear shifts");
+      toast.error("فشل مسح المناوبات.");
+      return rejectWithValue("فشل مسح المناوبات");
     }
   }
 );
@@ -253,11 +246,11 @@ export const deleteShiftFromHistory = createAsyncThunk(
         shiftKey,
         state.app.sessionHistory
       );
-      toast.success("Shift deleted from history.");
+      toast.success("تم حذف المناوبة من السجل.");
       return updatedHistory;
     } catch (error) {
-      toast.error("Failed to delete shift from history.");
-      return rejectWithValue("Failed to delete history shift.");
+      toast.error("فشل حذف المناوبة من السجل.");
+      return rejectWithValue("فشل حذف مناوبة من السجل.");
     }
   }
 );
@@ -271,11 +264,11 @@ export const deleteDayFromHistory = createAsyncThunk(
         dateKey,
         state.app.sessionHistory
       );
-      toast.success("Day deleted from history.");
+      toast.success("تم حذف اليوم من السجل.");
       return updatedHistory;
     } catch (error) {
-      toast.error("Failed to delete day from history.");
-      return rejectWithValue("Failed to delete history day.");
+      toast.error("فشل حذف اليوم من السجل.");
+      return rejectWithValue("فشل حذف يوم من السجل.");
     }
   }
 );
@@ -290,11 +283,11 @@ export const deleteMultipleDaysFromHistory = createAsyncThunk(
           dateKeys,
           state.app.sessionHistory
         );
-      toast.success(`${dateKeys.length} day(s) deleted from history.`);
+      toast.success(`تم حذف ${dateKeys.length} يوم/أيام من السجل.`);
       return updatedHistory;
     } catch (error) {
-      toast.error("Failed to delete days from history.");
-      return rejectWithValue("Failed to delete history days.");
+      toast.error("فشل حذف الأيام من السجل.");
+      return rejectWithValue("فشل حذف الأيام من السجل.");
     }
   }
 );
@@ -313,11 +306,11 @@ export const addNewCountryDefinition = createAsyncThunk(
     );
     if (result.success && result.newCountry) {
       toast.success(
-        `Country ${result.newCountry.arabicName} added successfully.`
+        `تمت إضافة الدولة ${result.newCountry.arabicName} بنجاح.`
       );
       return result.newCountry;
     }
-    toast.error(result.error || "An unexpected error occurred.");
+    toast.error(result.error || "حدث خطأ غير متوقع.");
     return rejectWithValue(result.error);
   }
 );
@@ -336,13 +329,110 @@ export const addNewReviewerDefinition = createAsyncThunk(
     );
     if (result.success && result.newReviewer) {
       toast.success(
-        `Reviewer ${result.newReviewer.arabicName} added successfully.`
+        `تمت إضافة المراجع ${result.newReviewer.arabicName} بنجاح.`
       );
       return result.newReviewer;
     }
-    toast.error(result.error || "An unexpected error occurred.");
+    toast.error(result.error || "حدث خطأ غير متوقع.");
     return rejectWithValue(result.error);
   }
+);
+
+// --- Links Thunks ---
+
+export const addLinkCategory = createAsyncThunk(
+    'app/addLinkCategory',
+    async (name: string, { getState, rejectWithValue }) => {
+        if (!name.trim()) return rejectWithValue('اسم التصنيف لا يمكن أن يكون فارغًا.');
+        const state = getState() as { app: AppSliceState };
+        const order = state.app.linkCategories.length;
+        try {
+            const newCategory = await firebaseService.addLinkCategory(name, order);
+            toast.success(`تمت إضافة التصنيف "${name}".`);
+            return newCategory;
+        } catch (error) {
+            toast.error('فشل إضافة التصنيف.');
+            return rejectWithValue('فشل إضافة التصنيف.');
+        }
+    }
+);
+
+export const updateLinkCategory = createAsyncThunk(
+    'app/updateLinkCategory',
+    async ({ id, name }: { id: string; name: string }, { rejectWithValue }) => {
+        if (!name.trim()) return rejectWithValue('اسم التصنيف لا يمكن أن يكون فارغًا.');
+        try {
+            await firebaseService.updateLinkCategory(id, name);
+            toast.success(`تم تحديث التصنيف إلى "${name}".`);
+            return { id, name };
+        } catch (error) {
+            toast.error('فشل تحديث التصنيف.');
+            return rejectWithValue('فشل تحديث التصنيف.');
+        }
+    }
+);
+
+export const deleteLinkCategory = createAsyncThunk(
+    'app/deleteLinkCategory',
+    async (id: string, { getState, rejectWithValue }) => {
+        const state = getState() as { app: AppSliceState };
+        if (state.app.links.some(link => link.categoryId === id)) {
+            toast.error('لا يمكن حذف تصنيف يحتوي على روابط.');
+            return rejectWithValue('التصنيف ليس فارغًا.');
+        }
+        try {
+            await firebaseService.deleteLinkCategory(id);
+            toast.success('تم حذف التصنيف.');
+            return id;
+        } catch (error) {
+            toast.error('فشل حذف التصنيف.');
+            return rejectWithValue('فشل حذف التصنيف.');
+        }
+    }
+);
+
+export const updateLinkCategoryOrder = createAsyncThunk(
+    'app/updateLinkCategoryOrder',
+    async (orderedCategories: LinkCategory[], { rejectWithValue }) => {
+        try {
+            const updates = orderedCategories.map((cat, index) => ({ id: cat.id, order: index }));
+            await firebaseService.updateLinkCategoryOrder(updates);
+            return orderedCategories.map((cat, index) => ({ ...cat, order: index }));
+        } catch (error) {
+            toast.error('فشل تحديث ترتيب التصنيفات.');
+            return rejectWithValue('فشل تحديث ترتيب التصنيفات.');
+        }
+    }
+);
+
+
+export const addOrUpdateLink = createAsyncThunk(
+    'app/addOrUpdateLink',
+    async (linkData: Omit<LinkItem, 'id' | 'imagePublicId'> & { id?: string, imageToUpload?: string, imagePublicId?: string }, { rejectWithValue }) => {
+        try {
+            const savedLink = await firebaseService.addOrUpdateLink(linkData);
+            toast.success(`تم حفظ الرابط "${savedLink.name}".`);
+            return savedLink;
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'فشل حفظ الرابط.';
+            toast.error(`فشل الرفع: ${errorMessage}`);
+            return rejectWithValue(errorMessage);
+        }
+    }
+);
+
+export const deleteLink = createAsyncThunk(
+    'app/deleteLink',
+    async (id: string, { rejectWithValue }) => {
+        try {
+            await firebaseService.deleteLink(id);
+            toast.success('تم حذف الرابط.');
+            return id;
+        } catch (error) {
+            toast.error('فشل حذف الرابط.');
+            return rejectWithValue('فشل حذف الرابط.');
+        }
+    }
 );
 
 // --- Slice Definition ---
@@ -374,7 +464,7 @@ const appSlice = createSlice({
       const { shiftKey, counterKey, value } = action.payload;
       state.shifts[shiftKey][counterKey] = value;
     },
-    setCurrentPage: (state, action: PayloadAction<"dashboard" | "reports">) => {
+    setCurrentPage: (state, action: PayloadAction<"dashboard" | "reports" | "links">) => {
       state.currentPage = action.payload;
     },
   },
@@ -393,6 +483,8 @@ const appSlice = createSlice({
           state.sessionHistory = action.payload.sessionHistory;
           state.allCountries = action.payload.allCountries;
           state.allReviewers = action.payload.allReviewers;
+          state.links = action.payload.links;
+          state.linkCategories = action.payload.linkCategories;
         }
       )
       .addCase(initializeAppState.rejected, (state, action) => {
@@ -464,7 +556,35 @@ const appSlice = createSlice({
             a.arabicName.localeCompare(b.arabicName, "ar")
           );
         }
-      );
+      )
+      // Link Reducers
+      .addCase(addLinkCategory.fulfilled, (state, action: PayloadAction<LinkCategory>) => {
+          state.linkCategories.push(action.payload);
+          state.linkCategories.sort((a, b) => a.order - b.order);
+      })
+      .addCase(updateLinkCategory.fulfilled, (state, action: PayloadAction<{id: string, name: string}>) => {
+          const index = state.linkCategories.findIndex(c => c.id === action.payload.id);
+          if (index !== -1) {
+              state.linkCategories[index].name = action.payload.name;
+          }
+      })
+      .addCase(updateLinkCategoryOrder.fulfilled, (state, action: PayloadAction<LinkCategory[]>) => {
+          state.linkCategories = action.payload;
+      })
+      .addCase(deleteLinkCategory.fulfilled, (state, action: PayloadAction<string>) => {
+          state.linkCategories = state.linkCategories.filter(c => c.id !== action.payload);
+      })
+      .addCase(addOrUpdateLink.fulfilled, (state, action: PayloadAction<LinkItem>) => {
+          const index = state.links.findIndex(l => l.id === action.payload.id);
+          if (index !== -1) {
+              state.links[index] = action.payload;
+          } else {
+              state.links.push(action.payload);
+          }
+      })
+      .addCase(deleteLink.fulfilled, (state, action: PayloadAction<string>) => {
+          state.links = state.links.filter(l => l.id !== action.payload);
+      });
   },
 });
 

@@ -1,14 +1,11 @@
-
-
-
-import { initializeApp, FirebaseApp } from 'firebase/app';
+import * as firebase from 'firebase/app';
 import { getAuth, signInAnonymously, onAuthStateChanged, Auth } from 'firebase/auth';
 import { getDatabase, ref, get, set, push, remove, update, Database } from 'firebase/database';
 
-import { AppState, CountryDefinition, CountryStat, HistoryDay, ShiftData, ShiftKey, Shifts, CounterKey, SessionHistory, HistoryShiftData, ReviewerDefinition } from '../types.ts';
+import { AppState, CountryDefinition, CountryStat, HistoryDay, ShiftData, ShiftKey, Shifts, CounterKey, SessionHistory, HistoryShiftData, ReviewerDefinition, LinkItem, LinkCategory } from '../types.ts';
 import { CONFIG } from '../constants.ts';
 
-let app: FirebaseApp;
+let app: firebase.FirebaseApp;
 let auth: Auth;
 let db: Database;
 
@@ -60,6 +57,8 @@ export const getDefaultAppState = (): AppState => ({
     sessionHistory: {},
     allCountries: [],
     allReviewers: [],
+    links: [],
+    linkCategories: [],
 });
 
 let firebaseInitializationPromise: Promise<void> | null = null;
@@ -71,7 +70,7 @@ export const initializeFirebase = () => {
 
     firebaseInitializationPromise = new Promise<void>((resolve, reject) => {
         try {
-            app = initializeApp(firebaseConfig);
+            app = firebase.initializeApp(firebaseConfig);
             auth = getAuth(app);
             db = getDatabase(app);
 
@@ -108,6 +107,8 @@ export const loadInitialData = async (): Promise<AppState> => {
             const data = snapshot.val();
             const countries = await loadCountries();
             const reviewers = await loadReviewers();
+            const links = await loadLinks();
+            const linkCategories = await loadLinkCategories();
             const completeShifts = {
                 night: sanitizeShiftData(data.shifts?.night, 'آخر الليل'),
                 morning: sanitizeShiftData(data.shifts?.morning, 'الصباح'),
@@ -120,6 +121,8 @@ export const loadInitialData = async (): Promise<AppState> => {
                 sessionHistory: data.sessionHistory || {},
                 allCountries: countries,
                 allReviewers: reviewers,
+                links: links,
+                linkCategories: linkCategories,
             };
         } else {
             const defaultState = getDefaultAppState();
@@ -127,6 +130,8 @@ export const loadInitialData = async (): Promise<AppState> => {
                 ...defaultState,
                 allCountries: undefined, // Don't save countries list under main app data
                 allReviewers: undefined,
+                links: undefined,
+                linkCategories: undefined,
             });
             return defaultState;
         }
@@ -136,24 +141,35 @@ export const loadInitialData = async (): Promise<AppState> => {
     }
 };
 
+const mapFirebaseObjectToArray = (data: any) => {
+    if (!data) return [];
+    return Object.entries(data).map(([id, value]: [string, any]) => ({ id, ...value }));
+};
+
 export const loadCountries = async (): Promise<CountryDefinition[]> => {
     const countriesPath = `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`;
     const countriesRef = ref(db, countriesPath);
     const countriesSnapshot = await get(countriesRef);
-    const countriesData = countriesSnapshot.val() || {};
-    return Object.entries(countriesData).map(([id, country]: [string, any]) => ({
-       id, ...country
-    })).sort((a, b) => a.arabicName.localeCompare(b.arabicName, 'ar'));
+    return mapFirebaseObjectToArray(countriesSnapshot.val()).sort((a, b) => a.arabicName.localeCompare(b.arabicName, 'ar'));
 };
 
 export const loadReviewers = async (): Promise<ReviewerDefinition[]> => {
     const reviewersPath = `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`;
     const reviewersRef = ref(db, reviewersPath);
     const reviewersSnapshot = await get(reviewersRef);
-    const reviewersData = reviewersSnapshot.val() || {};
-    return Object.entries(reviewersData).map(([id, reviewer]: [string, any]) => ({
-       id, ...reviewer
-    })).sort((a, b) => a.arabicName.localeCompare(b.arabicName, 'ar'));
+    return mapFirebaseObjectToArray(reviewersSnapshot.val()).sort((a, b) => a.arabicName.localeCompare(b.arabicName, 'ar'));
+};
+
+export const loadLinks = async (): Promise<LinkItem[]> => {
+    const path = `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINKS_PATH}`;
+    const snapshot = await get(ref(db, path));
+    return mapFirebaseObjectToArray(snapshot.val());
+};
+
+export const loadLinkCategories = async (): Promise<LinkCategory[]> => {
+    const path = `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}`;
+    const snapshot = await get(ref(db, path));
+    return mapFirebaseObjectToArray(snapshot.val()).sort((a: LinkCategory, b: LinkCategory) => (a.order ?? 0) - (b.order ?? 0));
 };
 
 
@@ -363,4 +379,80 @@ export const addNewReviewer = async (arabicName: string, englishName: string, al
         console.error("Error adding new reviewer to Firebase:", error);
         return { success: false, error: "فشل إضافة المراجع إلى قاعدة البيانات." };
     }
+};
+
+// --- Links Feature ---
+export const addLinkCategory = async (name: string, order: number): Promise<LinkCategory> => {
+    const categoriesRef = ref(db, `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}`);
+    const newCategoryRef = push(categoriesRef);
+    const newCategoryData = { name, order };
+    await set(newCategoryRef, newCategoryData);
+    return { id: newCategoryRef.key!, ...newCategoryData };
+};
+
+export const updateLinkCategory = async (id: string, name: string): Promise<void> => {
+    const categoryNameRef = ref(db, `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}/${id}/name`);
+    await set(categoryNameRef, name);
+};
+
+export const updateLinkCategoryOrder = async (categories: Pick<LinkCategory, 'id' | 'order'>[]): Promise<void> => {
+    const updates: { [key: string]: any } = {};
+    categories.forEach(cat => {
+        updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}/${cat.id}/order`] = cat.order;
+    });
+    await update(ref(db), updates);
+};
+
+export const deleteLinkCategory = async (id: string): Promise<void> => {
+    const categoryRef = ref(db, `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}/${id}`);
+    await remove(categoryRef);
+};
+
+export const addOrUpdateLink = async (link: Omit<LinkItem, 'id' | 'imagePublicId'> & { id?: string, imageToUpload?: string, imagePublicId?: string }): Promise<LinkItem> => {
+    let finalPublicId = link.imagePublicId || '';
+
+    // If a new image is provided (as base64), upload it to Cloudinary
+    if (link.imageToUpload && link.imageToUpload.startsWith('data:image')) {
+        const formData = new FormData();
+        formData.append('file', link.imageToUpload);
+        formData.append('upload_preset', CONFIG.CLOUDINARY_UPLOAD_PRESET);
+
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${CONFIG.CLOUDINARY_CLOUD_NAME}/image/upload`, {
+            method: 'POST',
+            body: formData,
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            console.error('Cloudinary upload failed:', errorData);
+            // Throw the specific error message from Cloudinary's response
+            const message = errorData?.error?.message || 'An unknown error occurred during upload.';
+            throw new Error(message);
+        }
+        
+        const responseData = await response.json();
+        finalPublicId = responseData.public_id;
+    }
+
+    // Prepare link data for Firebase, ensuring only valid fields are saved
+    const linkData: Omit<LinkItem, 'id'> = {
+        name: link.name,
+        url: link.url,
+        categoryId: link.categoryId,
+        imagePublicId: finalPublicId,
+    };
+
+    // Save to Firebase Realtime Database
+    const { id } = link;
+    const linksRefPath = `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINKS_PATH}`;
+    const linkRef = id ? ref(db, `${linksRefPath}/${id}`) : push(ref(db, linksRefPath));
+    
+    await set(linkRef, linkData);
+    
+    return { id: linkRef.key!, ...linkData };
+};
+
+export const deleteLink = async (id: string): Promise<void> => {
+    const linkRef = ref(db, `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINKS_PATH}/${id}`);
+    await remove(linkRef);
 };

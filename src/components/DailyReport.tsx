@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 import DailyReportStyles from "./DailyReportStyles";
 import SignaturePadAdvanced from "./SignaturePadAdvanced";
 import type { ShiftData, ReviewerDefinition, Theme } from "../types";
+import { FiArrowLeft } from "react-icons/fi";
 
 declare var html2canvas: any;
 declare var jspdf: any;
@@ -574,19 +575,7 @@ const InteractiveForm: React.FC<any> = (props) => {
           className="btn-secondary-report"
           onClick={() => onNavigate("dashboard")}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2}
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-            />
-          </svg>
+          <FiArrowLeft strokeWidth={2} />
           <span>العودة للوحة التحكم</span>
         </button>
         <button className="btn-generate-pdf" onClick={generatePdf}>
@@ -604,7 +593,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
   <div
     className="pdf-template-container"
     ref={ref}
-    dir="ltr"
+    dir="rtl"
     style={{
       width: "210mm",
       minHeight: "297mm",
@@ -624,6 +613,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
           width: "100%",
           borderCollapse: "collapse",
           marginBottom: "10mm",
+          textAlign: "right",
         }}
       >
         <tbody>
@@ -636,7 +626,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              Date
+              التاريخ
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               {state.headerData.date}
@@ -649,7 +639,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              Shift Time:
+              وقت المناوبة:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               {state.headerData.shiftTime}
@@ -664,7 +654,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              City/Location:
+              المدينة/الموقع:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               {state.headerData.cityEn}
@@ -677,7 +667,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              Terminal:
+              الصالة:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               {state.headerData.terminal}
@@ -692,7 +682,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              Reviewer Name:
+              اسم المراجع:
             </td>
             <td
               colSpan={3}
@@ -710,7 +700,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              Position:
+              المنصب:
             </td>
             <td
               colSpan={3}
@@ -727,6 +717,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
           width: "100%",
           borderCollapse: "collapse",
           marginBottom: "10mm",
+          textAlign: "right",
         }}
       >
         <thead>
@@ -741,7 +732,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              Item
+              العنصر
             </th>
             <th
               colSpan={5}
@@ -752,7 +743,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              Status
+              الحالة
             </th>
             <th
               rowSpan={2}
@@ -760,11 +751,11 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
               style={{
                 border: "1px solid #ccc",
                 padding: "2mm",
-                textAlign: "left",
+                textAlign: "center",
                 backgroundColor: "#f2f2f2",
               }}
             >
-              Details / Notes
+              التفاصيل / ملاحظات
             </th>
           </tr>
           <tr>
@@ -778,9 +769,9 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              Working/
+              يعمل/
               <br />
-              Available
+              متوفر
             </th>
             <th
               className="status-col h-not-working"
@@ -791,9 +782,9 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              Not working/
+              لا يعمل/
               <br />
-              Not Available
+              غير متوفر
             </th>
             <th
               className="status-col h-needs-repair"
@@ -804,9 +795,9 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              Needs Repair/
+              يحتاج إصلاح/
               <br />
-              Refill
+              إعادة تعبئة
             </th>
             <th
               className="status-col h-na"
@@ -817,9 +808,9 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              Not
+              لا
               <br />
-              Applicable
+              ينطبق
             </th>
             <th
               className="status-col h-action-taken"
@@ -830,9 +821,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              Action taken
-              <br />
-              Yes or No
+              تم اتخاذ إجراء
             </th>
           </tr>
         </thead>
@@ -841,9 +830,13 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
             <tr key={item}>
               <td
                 className="item-name"
-                style={{ border: "1px solid #ccc", padding: "2mm" }}
+                style={{
+                  border: "1px solid #ccc",
+                  padding: "2mm",
+                  textAlign: "right",
+                }}
               >
-                {item}
+                {checklistItemsArabic[item as keyof typeof checklistItemsArabic] || item}
               </td>
               <td
                 className="status-col"
@@ -897,7 +890,11 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
               </td>
               <td
                 className="details-col"
-                style={{ border: "1px solid #ccc", padding: "2mm" }}
+                style={{
+                  border: "1px solid #ccc",
+                  padding: "2mm",
+                  textAlign: "right",
+                }}
               >
                 {state.checklist[item].details}
               </td>
@@ -911,6 +908,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
           width: "100%",
           borderCollapse: "collapse",
           marginBottom: "10mm",
+          textAlign: "center",
         }}
       >
         <tbody>
@@ -923,7 +921,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              Visitors Count
+              عدد الزوار
             </th>
             <th
               style={{
@@ -933,7 +931,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              Maps Distribution
+              توزيع الخرائط
             </th>
             <th
               style={{
@@ -943,7 +941,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              Packages
+              الباقات
             </th>
             <th
               style={{
@@ -963,7 +961,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              MOD
+              لحظة اليوم
             </th>
           </tr>
           <tr>
@@ -987,7 +985,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
       </table>
       <table
         className="remarks-signature-table"
-        style={{ width: "100%", borderCollapse: "collapse" }}
+        style={{ width: "100%", borderCollapse: "collapse", textAlign: "right" }}
       >
         <tbody>
           <tr>
@@ -1001,7 +999,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 width: "15%",
               }}
             >
-              Remarks:
+              ملاحظات:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               <div className="remarks-box" style={{ minHeight: "30mm" }}>
@@ -1019,7 +1017,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 verticalAlign: "top",
               }}
             >
-              Signature:
+              التوقيع:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               <div
@@ -1202,7 +1200,7 @@ function DailyReport({
     const form = pdfTemplateRef.current;
     if (!form) return;
 
-    const loadingToastId = toast.info("Generating PDF, please wait...", {
+    const loadingToastId = toast.info("جاري إنشاء ملف PDF، يرجى الانتظار...", {
       autoClose: false,
       closeButton: false,
       draggable: false,
@@ -1301,13 +1299,13 @@ function DailyReport({
       );
 
       toast.dismiss(loadingToastId);
-      toast.success("PDF generated successfully! 🎉"); // Improved success message
+      toast.success("تم إنشاء ملف PDF بنجاح! 🎉");
     } catch (error) {
       console.error("PDF Generation Error:", error);
       toast.dismiss(loadingToastId);
       toast.error(
-        "Failed to generate PDF. Please try again. If the issue persists, contact support."
-      ); // More informative error
+        "فشل إنشاء ملف PDF. يرجى المحاولة مرة أخرى. إذا استمرت المشكلة، اتصل بالدعم."
+      );
     } finally {
       // Restore original styles
       form.style.position = originalStyle.position;

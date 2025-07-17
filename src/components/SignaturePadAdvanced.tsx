@@ -7,51 +7,17 @@ import React, {
 } from "react";
 import { toast } from "react-toastify";
 import SignatureCanvas from "react-signature-canvas";
+import { FiEdit3, FiType, FiTrash2 } from 'react-icons/fi';
+import { FaEraser } from 'react-icons/fa';
 
 type Tool = "draw" | "text" | "eraser";
 type ModalType = "text" | null;
 
 const ICONS = {
-  draw: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className="w-6 h-6"
-    >
-      <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.13,5.12L18.88,8.87M3,17.25V21H6.75L17.81,9.94L14.06,6.19L3,17.25Z" />
-    </svg>
-  ),
-  text: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className="w-6 h-6"
-    >
-      <path d="M9.62,12L12,5.67L14.37,12M11,3L5.5,17H7.5L8.62,14H15.37L16.5,17H18.5L13,3H11Z" />
-    </svg>
-  ),
-  eraser: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className="w-6 h-6"
-    >
-      <path d="M16.24,3.56L11.07,8.73L6.88,4.54L5.46,5.96L9.65,10.15L5.46,14.34L6.88,15.76L11.07,11.57L15.26,15.76L16.68,14.34L12.49,10.15L17.66,4.97L16.24,3.56M20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L13.84,6.41L17.59,10.16L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63Z" />
-    </svg>
-  ),
-  clear: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className="w-6 h-6"
-    >
-      <path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19V4M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z" />
-    </svg>
-  ),
+  draw: <FiEdit3 className="w-6 h-6" />,
+  text: <FiType className="w-6 h-6" />,
+  eraser: <FaEraser className="w-6 h-6" />,
+  clear: <FiTrash2 className="w-6 h-6" />,
 };
 
 const fontOptions = ["Caveat", "Dancing Script", "Permanent Marker", "Tajawal"];
@@ -163,7 +129,7 @@ const SignaturePadAdvanced = forwardRef(
       if (newColor.toLowerCase() === "#ffffff") {
         newColor = "#000000";
         toast.warn(
-          "White ink is not allowed as it will not be visible on the PDF.",
+          "الحبر الأبيض غير مسموح به لأنه لن يكون مرئيًا في ملف PDF.",
           { position: "top-center" }
         );
       }
@@ -211,14 +177,14 @@ const SignaturePadAdvanced = forwardRef(
           <button
             onClick={() => setActiveTool("draw")}
             className={`sig-tool-btn ${activeTool === "draw" ? "active" : ""}`}
-            title="Draw"
+            title="رسم"
           >
             {ICONS.draw}
           </button>
           <button
             onClick={() => setActiveTool("text")}
             className={`sig-tool-btn ${activeTool === "text" ? "active" : ""}`}
-            title="Add Text"
+            title="إضافة نص"
           >
             {ICONS.text}
           </button>
@@ -231,14 +197,14 @@ const SignaturePadAdvanced = forwardRef(
               className={`sig-tool-btn ${
                 activeTool === "eraser" ? "active" : ""
               }`}
-              title="Eraser"
+              title="ممحاة"
               disabled={isEmpty}
             >
               {ICONS.eraser}
             </button>
             {isEraserPickerOpen && activeTool === "eraser" && (
               <div className="sig-tool-popover">
-                <label htmlFor="eraser-size">Size: {eraserSize}</label>
+                <label htmlFor="eraser-size">الحجم: {eraserSize}</label>
                 <input
                   type="range"
                   id="eraser-size"
@@ -258,14 +224,14 @@ const SignaturePadAdvanced = forwardRef(
             value={penColor}
             onChange={handleColorChange}
             className="sig-color-picker"
-            title="Pen Color"
+            title="لون القلم"
           />
           <div className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-1"></div>
           <div className="flex-grow"></div>
           <button
             onClick={handleClear}
             className="sig-tool-btn danger"
-            title="Clear All"
+            title="مسح الكل"
             disabled={isEmpty}
           >
             {ICONS.clear}
@@ -309,10 +275,10 @@ const SignaturePadAdvanced = forwardRef(
                 }}
               >
                 <h3 className="text-xl font-bold text-center">
-                  Add Text to Signature
+                  إضافة نص للتوقيع
                 </h3>
                 <div className="sig-modal-font-selector">
-                  <label htmlFor="font-select">Font:</label>
+                  <label htmlFor="font-select">الخط:</label>
                   <select
                     id="font-select"
                     value={selectedFont}
@@ -326,7 +292,7 @@ const SignaturePadAdvanced = forwardRef(
                   </select>
                 </div>
                 <div className="sig-modal-font-selector">
-                  <label htmlFor="font-size-range">Size: {textSize}px</label>
+                  <label htmlFor="font-size-range">الحجم: {textSize}px</label>
                   <input
                     type="range"
                     id="font-size-range"
@@ -340,7 +306,7 @@ const SignaturePadAdvanced = forwardRef(
                 <textarea
                   name="text"
                   autoFocus
-                  placeholder="Type here..."
+                  placeholder="اكتب هنا..."
                   value={textToAdd}
                   onChange={(e) => setTextToAdd(e.target.value)}
                   style={{
@@ -351,7 +317,7 @@ const SignaturePadAdvanced = forwardRef(
                 />
                 <div className="sig-modal-controls mt-4">
                   <button type="submit" className="btn-generate-pdf">
-                    Add Text
+                    إضافة نص
                   </button>
                 </div>
               </form>

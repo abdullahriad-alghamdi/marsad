@@ -1,7 +1,5 @@
-
-
-
 import React, { useState, useEffect } from 'react';
+import { FiMinus, FiPlus } from 'react-icons/fi';
 
 interface CounterProps {
     label: string;
@@ -65,9 +63,7 @@ const Counter: React.FC<CounterProps> = ({ label, value, onUpdate }) => {
                     className="p-2 rounded-full bg-gray-200 dark:bg-gray-600 text-light-text dark:text-dark-text hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors"
                     aria-label={`Decrease ${label}`}
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14" />
-                    </svg>
+                    <FiMinus className="w-5 h-5" strokeWidth={2.5} />
                 </button>
                 <div
                     onClick={() => setIsEditing(true)}
@@ -81,9 +77,7 @@ const Counter: React.FC<CounterProps> = ({ label, value, onUpdate }) => {
                     className="p-2 rounded-full bg-gray-200 dark:bg-gray-600 text-light-text dark:text-dark-text hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors"
                     aria-label={`Increase ${label}`}
                 >
-                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
-                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                   </svg>
+                   <FiPlus className="w-5 h-5" strokeWidth={2.5} />
                 </button>
             </div>
         </div>
