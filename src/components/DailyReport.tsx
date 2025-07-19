@@ -7,13 +7,12 @@ import React, {
   ForwardRefRenderFunction,
 } from "react";
 import { toast } from "react-toastify";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
 import DailyReportStyles from "./DailyReportStyles";
 import SignaturePadAdvanced from "./SignaturePadAdvanced";
 import type { ShiftData, ReviewerDefinition, Theme } from "../types";
 import { FiArrowLeft } from "react-icons/fi";
-
-declare var html2canvas: any;
-declare var jspdf: any;
 
 // --- Constants and Type Definitions ---
 
@@ -836,7 +835,9 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                   textAlign: "right",
                 }}
               >
-                {checklistItemsArabic[item as keyof typeof checklistItemsArabic] || item}
+                {checklistItemsArabic[
+                  item as keyof typeof checklistItemsArabic
+                ] || item}
               </td>
               <td
                 className="status-col"
@@ -985,7 +986,11 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
       </table>
       <table
         className="remarks-signature-table"
-        style={{ width: "100%", borderCollapse: "collapse", textAlign: "right" }}
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          textAlign: "right",
+        }}
       >
         <tbody>
           <tr>
@@ -1265,7 +1270,6 @@ function DailyReport({
         windowHeight: form.scrollHeight,
       });
 
-      const { jsPDF } = jspdf;
       const pdf = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
