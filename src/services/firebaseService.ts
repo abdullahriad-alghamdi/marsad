@@ -1,4 +1,4 @@
-import { initializeApp, FirebaseApp } from "firebase/app"; // Changed to modular initializeApp
+import { initializeApp, FirebaseApp } from "firebase/app";
 import {
   getAuth,
   signInAnonymously,
@@ -10,11 +10,11 @@ import {
   ref,
   get,
   set,
-  push,
+  push as dbPush, // Renamed push to dbPush
   remove,
   update,
   Database,
-  DatabaseReference, // Explicitly import DatabaseReference for clarity
+  DatabaseReference,
 } from "firebase/database";
 
 import {
@@ -34,7 +34,7 @@ import {
 } from "../types.ts";
 import { CONFIG } from "../constants.ts";
 
-let app: FirebaseApp; // Changed type to FirebaseApp from modular SDK
+let app: FirebaseApp;
 let auth: Auth;
 let db: Database;
 
@@ -92,7 +92,6 @@ export const initializeFirebase = () => {
 
   firebaseInitializationPromise = new Promise<void>((resolve, reject) => {
     try {
-      // Use modular initializeApp
       app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getDatabase(app);
@@ -485,13 +484,11 @@ export const addNewCountry = async (
   }
 
   try {
-    // Explicitly create the parent reference
     const countriesCollectionRef: DatabaseReference = ref(
       db,
       `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
     );
-    // Then push to that reference
-    const newCountryRef = push(countriesCollectionRef);
+    const newCountryRef = dbPush(countriesCollectionRef); // Use dbPush here
     const newCountryData = {
       arabicName: normalizedAr,
       englishName: normalizedEn,
@@ -527,13 +524,11 @@ export const addNewReviewer = async (
   }
 
   try {
-    // Explicitly create the parent reference
     const reviewersCollectionRef: DatabaseReference = ref(
       db,
       `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
     );
-    // Then push to that reference
-    const newReviewerRef = push(reviewersCollectionRef);
+    const newReviewerRef = dbPush(reviewersCollectionRef); // Use dbPush here
     const newReviewerData = {
       arabicName: normalizedAr,
       englishName: normalizedEn,
@@ -558,7 +553,7 @@ export const addLinkCategory = async (
       db,
       `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}`
     );
-    const newCategoryRef = push(categoriesRef);
+    const newCategoryRef = dbPush(categoriesRef); // Use dbPush here
     const newCategory: LinkCategory = {
       id: newCategoryRef.key!,
       name,
@@ -656,7 +651,7 @@ export const addOrUpdateLink = async (
       await set(linkRef, linkToSave);
     } else {
       // Add new link
-      const newLinkRef = push(linksRef);
+      const newLinkRef = dbPush(linksRef); // Use dbPush here
       linkToSave = { id: newLinkRef.key!, ...linkData } as LinkItem; // Cast to LinkItem
       await set(newLinkRef, linkToSave);
     }
