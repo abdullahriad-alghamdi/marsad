@@ -40,23 +40,24 @@ let auth: Auth;
 let db: Database;
 
 const firebaseConfig = {
-  //   apiKey: "REMOVED",
-  //   authDomain: "marsaddb.firebaseapp.com",
-  //   databaseURL: "https://marsaddb-default-rtdb.asia-southeast1.firebasedatabase.app",
-  //   projectId: "marsaddb",
-  //   storageBucket: "marsaddb.firebasestorage.app",
-  //   messagingSenderId: "110962061467",
-  //   appId: "1:110962061467:web:aa4a19d9034852611d163e",
-  //   measurementId: "G-KJRX070Z15"
+  apiKey: "REMOVED",
+  authDomain: "marsaddb.firebaseapp.com",
+  databaseURL:
+    "https://marsaddb-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "marsaddb",
+  storageBucket: "marsaddb.firebasestorage.app",
+  messagingSenderId: "110962061467",
+  appId: "1:110962061467:web:aa4a19d9034852611d163e",
+  measurementId: "G-KJRX070Z15",
 
-  apiKey: "AIzaSyDry4eRfZwfekJeBKGekEgc6KKSj-nw7Bk",
-  authDomain: "test-9badd.firebaseapp.com",
-  databaseURL: "https://test-9badd-default-rtdb.firebaseio.com",
-  projectId: "test-9badd",
-  storageBucket: "test-9badd.firebasestorage.app",
-  messagingSenderId: "539117389153",
-  appId: "1:539117389153:web:67741df4eef8517951b120",
-  measurementId: "G-0EDYH8C7H7",
+  // apiKey: "AIzaSyDry4eRfZwfekJeBKGekEgc6KKSj-nw7Bk",
+  // authDomain: "test-9badd.firebaseapp.com",
+  // databaseURL: "https://test-9badd-default-rtdb.firebaseio.com",
+  // projectId: "test-9badd",
+  // storageBucket: "test-9badd.firebasestorage.app",
+  // messagingSenderId: "539117389153",
+  // appId: "1:539117389153:web:67741df4eef8517951b120",
+  // measurementId: "G-0EDYH8C7H7",
 };
 
 const getEmptyShiftData = (name: string): ShiftData => ({
@@ -379,17 +380,9 @@ export const deleteShiftFromHistory = async (
 
   if (!historyDay) return sessionHistory;
 
-  const shiftOrder = CONFIG.SHIFT_ORDER;
-  const startIndex = shiftOrder.indexOf(shiftKeyToDelete);
-
-  // Delete the target shift and all subsequent shifts for that day
-  if (startIndex !== -1) {
-    for (let i = startIndex; i < shiftOrder.length; i++) {
-      const keyToDelete = shiftOrder[i];
-      if (historyDay.shifts[keyToDelete]) {
-        delete historyDay.shifts[keyToDelete];
-      }
-    }
+  // Delete only the target shift
+  if (historyDay.shifts[shiftKeyToDelete]) {
+    delete historyDay.shifts[shiftKeyToDelete];
   }
 
   // Check if any shifts are left. If not, delete the entire day.

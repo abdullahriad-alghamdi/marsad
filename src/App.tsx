@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { ToastContainer, toast } from "react-toastify";
 
 // Redux Imports
-import { useAppSelector, useAppDispatch } from "./store/hooks.ts";
+import { useAppSelector, useAppDispatch } from "./store/hooks";
 import {
   initializeAppState,
   updateTheme,
@@ -277,7 +277,7 @@ export default function App() {
     (dateKey: string, shiftKey: ShiftKey) => {
       setModalState({
         type: "confirm",
-        message: `هل أنت متأكد من حذف هذه المناوبة وكل المناوبات التالية لها في هذا اليوم؟`,
+        message: `هل أنت متأكد من حذف هذه المناوبة؟`,
         onConfirm: async () => {
           dispatch(deleteShiftFromHistory({ dateKey, shiftKey }));
         },
@@ -532,6 +532,7 @@ export default function App() {
       case "reports":
         return (
           <DailyReport
+            currentShiftKey={currentShiftKey}
             currentShiftName={CONFIG.SHIFT_NAMES_AR[currentShiftKey]}
             shiftDataForReport={currentShiftData}
             allReviewers={allReviewers}

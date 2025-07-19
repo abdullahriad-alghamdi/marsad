@@ -11,7 +11,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DailyReportStyles from "./DailyReportStyles";
 import SignaturePadAdvanced from "./SignaturePadAdvanced";
-import type { ShiftData, ReviewerDefinition, Theme } from "../types";
+import type { ShiftData, ReviewerDefinition, Theme, ShiftKey } from "../types";
 import { FiArrowLeft } from "react-icons/fi";
 
 // --- Constants and Type Definitions ---
@@ -67,6 +67,7 @@ const initialChecklistState = checklistItems.reduce((acc, item) => {
 }, {} as { [key: string]: { status: string | null; actionTaken: boolean; details: string } });
 
 interface DailyReportProps {
+  currentShiftKey: ShiftKey;
   currentShiftName: string;
   shiftDataForReport: ShiftData;
   allReviewers: ReviewerDefinition[];
@@ -90,10 +91,10 @@ interface FormState {
   signatures: { pad1: string; pad2: string; pad3: string };
 }
 
-const shiftTimeMap: { [key: string]: string } = {
-  "آخر الليل": "12 - 8",
-  الصباح: "8 - 4",
-  "أول الليل": "4 - 12",
+const shiftTimeRangesEn: { [key in ShiftKey]: string } = {
+  night: "12:00 AM - 07:59 AM",
+  morning: "08:00 AM - 03:59 PM",
+  evening: "04:00 PM - 11:59 PM",
 };
 
 // --- Helper Functions ---
@@ -592,17 +593,17 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
   <div
     className="pdf-template-container"
     ref={ref}
-    dir="rtl"
+    dir="ltr"
     style={{
       width: "210mm",
       minHeight: "297mm",
       padding: "10mm",
       boxSizing: "border-box",
-      backgroundColor: "#fff", // Ensure white background
-      color: "#000", // Ensure black text color
-      fontFamily: "Arial, sans-serif", // Consistent font
-      fontSize: "10pt", // Consistent font size
-      display: "none", // Initially hidden, made visible only for PDF generation
+      backgroundColor: "#fff",
+      color: "#000",
+      fontFamily: "Arial, sans-serif",
+      fontSize: "10pt",
+      display: "none",
     }}
   >
     <div id="report-form">
@@ -612,7 +613,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
           width: "100%",
           borderCollapse: "collapse",
           marginBottom: "10mm",
-          textAlign: "right",
+          textAlign: "left",
         }}
       >
         <tbody>
@@ -625,7 +626,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              التاريخ
+              Date:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               {state.headerData.date}
@@ -638,7 +639,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              وقت المناوبة:
+              Shift Time:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               {state.headerData.shiftTime}
@@ -653,7 +654,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              المدينة/الموقع:
+              City/Location:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               {state.headerData.cityEn}
@@ -666,7 +667,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              الصالة:
+              Terminal:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               {state.headerData.terminal}
@@ -681,7 +682,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              اسم المراجع:
+              Reviewer Name:
             </td>
             <td
               colSpan={3}
@@ -699,7 +700,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
               }}
             >
-              المنصب:
+              Position:
             </td>
             <td
               colSpan={3}
@@ -716,7 +717,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
           width: "100%",
           borderCollapse: "collapse",
           marginBottom: "10mm",
-          textAlign: "right",
+          textAlign: "left",
         }}
       >
         <thead>
@@ -731,7 +732,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              العنصر
+              Item
             </th>
             <th
               colSpan={5}
@@ -742,7 +743,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              الحالة
+              Status
             </th>
             <th
               rowSpan={2}
@@ -754,7 +755,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              التفاصيل / ملاحظات
+              Details / Remarks
             </th>
           </tr>
           <tr>
@@ -764,13 +765,12 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 border: "1px solid #ccc",
                 padding: "1mm",
                 textAlign: "center",
-
                 fontSize: "8pt",
               }}
             >
-              يعمل/
+              Working/
               <br />
-              متوفر
+              Available
             </th>
             <th
               className="status-col h-not-working"
@@ -781,9 +781,9 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              لا يعمل/
+              Not Working/
               <br />
-              غير متوفر
+              Unavailable
             </th>
             <th
               className="status-col h-needs-repair"
@@ -794,9 +794,9 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              يحتاج إصلاح/
+              Needs Repair/
               <br />
-              إعادة تعبئة
+              Refill
             </th>
             <th
               className="status-col h-na"
@@ -807,9 +807,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              لا
-              <br />
-              ينطبق
+              N/A
             </th>
             <th
               className="status-col h-action-taken"
@@ -820,7 +818,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 fontSize: "8pt",
               }}
             >
-              تم اتخاذ إجراء
+              Action Taken
             </th>
           </tr>
         </thead>
@@ -832,12 +830,10 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 style={{
                   border: "1px solid #ccc",
                   padding: "2mm",
-                  textAlign: "right",
+                  textAlign: "left",
                 }}
               >
-                {checklistItemsArabic[
-                  item as keyof typeof checklistItemsArabic
-                ] || item}
+                {item}
               </td>
               <td
                 className="status-col"
@@ -894,7 +890,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 style={{
                   border: "1px solid #ccc",
                   padding: "2mm",
-                  textAlign: "right",
+                  textAlign: "left",
                 }}
               >
                 {state.checklist[item].details}
@@ -922,7 +918,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              عدد الزوار
+              Visitors
             </th>
             <th
               style={{
@@ -932,7 +928,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              توزيع الخرائط
+              Maps Distributed
             </th>
             <th
               style={{
@@ -942,7 +938,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              الباقات
+              Packages
             </th>
             <th
               style={{
@@ -962,7 +958,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
-              لحظة اليوم
+              Moment of the Day
             </th>
           </tr>
           <tr>
@@ -986,11 +982,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
       </table>
       <table
         className="remarks-signature-table"
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          textAlign: "right",
-        }}
+        style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}
       >
         <tbody>
           <tr>
@@ -1004,7 +996,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 width: "15%",
               }}
             >
-              ملاحظات:
+              Remarks:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               <div className="remarks-box" style={{ minHeight: "30mm" }}>
@@ -1022,7 +1014,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 verticalAlign: "top",
               }}
             >
-              التوقيع:
+              Signatures:
             </td>
             <td style={{ padding: "2mm", border: "1px solid #ccc" }}>
               <div
@@ -1079,6 +1071,7 @@ const PdfTemplate = forwardRef(PdfTemplateComponent);
 // --- Main Component Definition ---
 
 function DailyReport({
+  currentShiftKey,
   currentShiftName,
   shiftDataForReport,
   allReviewers,
@@ -1093,20 +1086,18 @@ function DailyReport({
     );
     return {
       headerData: {
-        date: new Date()
-          .toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })
-          .replace(/\//g, " / "),
+        date: new Date().toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }),
         cityAr: "Dammam",
         cityEn: "Dammam",
         reviewerNameAr: "",
         reviewerNameEn: "",
         positionAr: "Employees",
         positionEn: "Employees",
-        shiftTime: shiftTimeMap[currentShiftName] || currentShiftName,
+        shiftTime: shiftTimeRangesEn[currentShiftKey] || currentShiftName,
         terminal: "International Arrival",
       },
       checklist: initialChecklistState,
@@ -1123,7 +1114,7 @@ function DailyReport({
       selectedReviewers: [],
       signatures: { pad1: "", pad2: "", pad3: "" },
     };
-  }, [currentShiftName, shiftDataForReport]);
+  }, [currentShiftKey, currentShiftName, shiftDataForReport]);
 
   const [formState, setFormState] = useState<FormState>(getInitialState());
 
@@ -1134,7 +1125,7 @@ function DailyReport({
 
   useEffect(() => {
     setFormState(getInitialState());
-  }, [currentShiftName, shiftDataForReport, getInitialState]);
+  }, [currentShiftKey, currentShiftName, shiftDataForReport, getInitialState]);
 
   const handleInputChange = (
     section: keyof FormState,
