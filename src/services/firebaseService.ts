@@ -1,4 +1,6 @@
-import { initializeApp, FirebaseApp } from "firebase/app";
+import firebase from "firebase/compat/app";
+import "firebase/compat/auth";
+import "firebase/compat/database";
 import {
   getAuth,
   signInAnonymously,
@@ -10,11 +12,10 @@ import {
   ref,
   get,
   set,
-  push as dbPush, // Renamed push to dbPush
+  push,
   remove,
   update,
   Database,
-  DatabaseReference,
 } from "firebase/database";
 
 import {
@@ -34,7 +35,7 @@ import {
 } from "../types.ts";
 import { CONFIG } from "../constants.ts";
 
-let app: FirebaseApp;
+let app: firebase.app.App;
 let auth: Auth;
 let db: Database;
 
@@ -92,7 +93,7 @@ export const initializeFirebase = () => {
 
   firebaseInitializationPromise = new Promise<void>((resolve, reject) => {
     try {
-      app = initializeApp(firebaseConfig);
+      app = firebase.initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getDatabase(app);
 
@@ -484,11 +485,12 @@ export const addNewCountry = async (
   }
 
   try {
-    const countriesCollectionRef: DatabaseReference = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
-    );
-    const newCountryRef = dbPush(countriesCollectionRef); // Use dbPush here
+    const countriesRef = firebase
+      .database()
+      .ref(
+        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
+      );
+    const newCountryRef = push(countriesRef);
     const newCountryData = {
       arabicName: normalizedAr,
       englishName: normalizedEn,
@@ -524,11 +526,12 @@ export const addNewReviewer = async (
   }
 
   try {
-    const reviewersCollectionRef: DatabaseReference = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
-    );
-    const newReviewerRef = dbPush(reviewersCollectionRef); // Use dbPush here
+    const reviewersRef = firebase
+      .database()
+      .ref(
+        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
+      );
+    const newReviewerRef = push(reviewersRef);
     const newReviewerData = {
       arabicName: normalizedAr,
       englishName: normalizedEn,
@@ -539,138 +542,5 @@ export const addNewReviewer = async (
   } catch (error) {
     console.error("Error adding new reviewer to Firebase:", error);
     return { success: false, error: "فشل إضافة المراجع إلى قاعدة البيانات." };
-  }
-};
-
-// --- Link Category Functions ---
-
-export const addLinkCategory = async (
-  name: string,
-  order: number
-): Promise<LinkCategory> => {
-  try {
-    const categoriesRef = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}`
-    );
-    const newCategoryRef = dbPush(categoriesRef); // Use dbPush here
-    const newCategory: LinkCategory = {
-      id: newCategoryRef.key!,
-      name,
-      order,
-    };
-    await set(newCategoryRef, newCategory);
-    return newCategory;
-  } catch (error) {
-    console.error("Error adding link category:", error);
-    throw new Error("Failed to add link category.");
-  }
-};
-
-export const updateLinkCategory = async (
-  id: string,
-  name: string
-): Promise<void> => {
-  try {
-    const categoryRef = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}/${id}`
-    );
-    await update(categoryRef, { name });
-  } catch (error) {
-    console.error("Error updating link category:", error);
-    throw new Error("Failed to update link category.");
-  }
-};
-
-export const deleteLinkCategory = async (id: string): Promise<void> => {
-  try {
-    // Before deleting the category, check if there are any links associated with it
-    const linksRef = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINKS_PATH}`
-    );
-    const snapshot = await get(linksRef);
-    const linksData = snapshot.val() || {};
-    const hasAssociatedLinks = Object.values(linksData).some(
-      (link: any) => link.categoryId === id
-    );
-
-    if (hasAssociatedLinks) {
-      throw new Error("Cannot delete category with associated links.");
-    }
-
-    const categoryRef = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}/${id}`
-    );
-    await remove(categoryRef);
-  } catch (error) {
-    console.error("Error deleting link category:", error);
-    throw error; // Re-throw the error to be caught by the thunk
-  }
-};
-
-export const updateLinkCategoryOrder = async (
-  updates: Array<{ id: string; order: number }>
-): Promise<void> => {
-  try {
-    const firebaseUpdates: { [key: string]: number } = {};
-    updates.forEach((item) => {
-      firebaseUpdates[
-        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINK_CATEGORIES_PATH}/${item.id}/order`
-      ] = item.order;
-    });
-    await update(ref(db), firebaseUpdates);
-  } catch (error) {
-    console.error("Error updating link category order:", error);
-    throw new Error("Failed to update link category order.");
-  }
-};
-
-// --- Link Functions ---
-
-export const addOrUpdateLink = async (
-  linkData: Omit<LinkItem, "id" | "imagePublicId"> & {
-    id?: string;
-    imageToUpload?: string;
-    imagePublicId?: string;
-  }
-): Promise<LinkItem> => {
-  try {
-    const linksRef = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINKS_PATH}`
-    );
-    let linkToSave: LinkItem;
-
-    if (linkData.id) {
-      // Update existing link
-      const linkRef = ref(linksRef, linkData.id);
-      linkToSave = { ...linkData, id: linkData.id } as LinkItem; // Cast to LinkItem
-      await set(linkRef, linkToSave);
-    } else {
-      // Add new link
-      const newLinkRef = dbPush(linksRef); // Use dbPush here
-      linkToSave = { id: newLinkRef.key!, ...linkData } as LinkItem; // Cast to LinkItem
-      await set(newLinkRef, linkToSave);
-    }
-    return linkToSave;
-  } catch (error) {
-    console.error("Error adding or updating link:", error);
-    throw error;
-  }
-};
-
-export const deleteLink = async (id: string): Promise<void> => {
-  try {
-    const linkRef = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_LINKS_PATH}/${id}`
-    );
-    await remove(linkRef);
-  } catch (error) {
-    console.error("Error deleting link:", error);
-    throw new Error("Failed to delete link.");
   }
 };
