@@ -485,12 +485,13 @@ export const addNewCountry = async (
   }
 
   try {
-    // Use modular SDK's ref and push
-    const countriesRef = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
+    // Correct usage of modular SDK's push: pass the db instance and the full path
+    const newCountryRef = push(
+      ref(
+        db,
+        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
+      )
     );
-    const newCountryRef = push(countriesRef);
     const newCountryData = {
       arabicName: normalizedAr,
       englishName: normalizedEn,
@@ -526,12 +527,13 @@ export const addNewReviewer = async (
   }
 
   try {
-    // Use modular SDK's ref and push
-    const reviewersRef = ref(
-      db,
-      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
+    // Correct usage of modular SDK's push: pass the db instance and the full path
+    const newReviewerRef = push(
+      ref(
+        db,
+        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
+      )
     );
-    const newReviewerRef = push(reviewersRef);
     const newReviewerData = {
       arabicName: normalizedAr,
       englishName: normalizedEn,
