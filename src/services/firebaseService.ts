@@ -1,6 +1,4 @@
-import firebase from "firebase/compat/app";
-import "firebase/compat/auth";
-import "firebase/compat/database"; // Keep this for firebase.initializeApp, but avoid firebase.database() for new refs
+import { initializeApp, FirebaseApp } from "firebase/app"; // Changed to modular initializeApp
 import {
   getAuth,
   signInAnonymously,
@@ -12,10 +10,11 @@ import {
   ref,
   get,
   set,
-  push, // This is the modular push
+  push,
   remove,
   update,
   Database,
+  DatabaseReference, // Explicitly import DatabaseReference for clarity
 } from "firebase/database";
 
 import {
@@ -35,7 +34,7 @@ import {
 } from "../types.ts";
 import { CONFIG } from "../constants.ts";
 
-let app: firebase.app.App;
+let app: FirebaseApp; // Changed type to FirebaseApp from modular SDK
 let auth: Auth;
 let db: Database;
 
@@ -93,7 +92,8 @@ export const initializeFirebase = () => {
 
   firebaseInitializationPromise = new Promise<void>((resolve, reject) => {
     try {
-      app = firebase.initializeApp(firebaseConfig);
+      // Use modular initializeApp
+      app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getDatabase(app);
 
@@ -485,13 +485,13 @@ export const addNewCountry = async (
   }
 
   try {
-    // Correct usage of modular SDK's push: pass the db instance and the full path
-    const newCountryRef = push(
-      ref(
-        db,
-        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
-      )
+    // Explicitly create the parent reference
+    const countriesCollectionRef: DatabaseReference = ref(
+      db,
+      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
     );
+    // Then push to that reference
+    const newCountryRef = push(countriesCollectionRef);
     const newCountryData = {
       arabicName: normalizedAr,
       englishName: normalizedEn,
@@ -527,13 +527,13 @@ export const addNewReviewer = async (
   }
 
   try {
-    // Correct usage of modular SDK's push: pass the db instance and the full path
-    const newReviewerRef = push(
-      ref(
-        db,
-        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
-      )
+    // Explicitly create the parent reference
+    const reviewersCollectionRef: DatabaseReference = ref(
+      db,
+      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
     );
+    // Then push to that reference
+    const newReviewerRef = push(reviewersCollectionRef);
     const newReviewerData = {
       arabicName: normalizedAr,
       englishName: normalizedEn,
