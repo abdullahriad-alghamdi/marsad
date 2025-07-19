@@ -1,61 +1,757 @@
-import { Shifts, CountryDefinition, HistoryDay, ShiftKey } from '../types';
+import jsPDF from "jspdf";
+import "jspdf-autotable";
+import * as ExcelJS from "exceljs";
+import { CountryDefinition, HistoryDay, ShiftKey, Shifts } from "../types.ts";
+import { CONFIG } from "../constants.ts";
 
-// These would typically be imported from libraries like 'jspdf', 'jspdf-autotable', and 'xlsx'.
-// As they are not in the project setup, we'll declare them as globals to satisfy TypeScript.
-declare var jspdf: any;
-declare var XLSX: any;
+// --- Constants for PDF Styling ---
+const PDF_COLORS = {
+  PRIMARY: "#1da1f2",
+  SECONDARY: "#14171a",
+  LIGHT_GREY: "#f5f8fa",
+  GREY: "#e1e8ed",
+  WHITE: "#ffffff",
+};
 
-/**
- * Formats a date string (like '2023-10-27') into a long Arabic date format.
- * @param dateKey The date string to format.
- * @returns A formatted date string in Arabic.
- */
-export function getFormattedDateAr(dateKey: string): string {
-    const date = new Date(dateKey);
-    // Use Intl for robust date formatting.
-    return new Intl.DateTimeFormat('ar-SA-u-nu-arab', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    }).format(date);
-}
+// --- Helper Functions ---
 
-/**
- * Placeholder for exporting live shift data for a full day to an XLSX file.
- */
-export async function exportFullDayLiveToXLSX(shifts: Shifts, allCountries: CountryDefinition[]): Promise<void> {
-    console.log("Attempting to export live data to XLSX:", { shifts, allCountries });
-    // In a real implementation, you would use a library like 'xlsx' to build and download a spreadsheet.
-    // For now, this is a placeholder.
-    return Promise.resolve();
-}
+const getEnglishCountryName = (
+  arabicName: string,
+  allCountries: CountryDefinition[]
+): string => {
+  const country = allCountries.find((c) => c.arabicName === arabicName);
+  return country ? country.englishName : arabicName;
+};
 
-/**
- * Placeholder for exporting live shift data for a full day to a PDF file.
- */
-export async function exportFullDayLiveToPDF(shifts: Shifts, allCountries: CountryDefinition[]): Promise<void> {
-    console.log("Attempting to export live data to PDF:", { shifts, allCountries });
-    // In a real implementation, you would use a library like 'jspdf' and 'jspdf-autotable' to create a PDF.
-    // For now, this is a placeholder.
-    return Promise.resolve();
-}
+const getEnglishShiftName = (shiftKey: ShiftKey): string => {
+  return CONFIG.SHIFT_NAMES_EN[shiftKey] || shiftKey;
+};
 
+export const getFormattedDateAr = (dateString: string) => {
+  const options: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  };
+  try {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return dateString;
+    return date.toLocaleDateString("ar-EG", options);
+  } catch (e) {
+    return dateString;
+  }
+};
 
-/**
- * Placeholder for exporting a historical shift from a specific day to a PDF file.
- */
-export async function exportHistoricalShiftToPDF(dateKey: string, shiftKey: ShiftKey, dayData: HistoryDay, allCountries: CountryDefinition[]): Promise<void> {
-    console.log("Attempting to export historical shift to PDF:", { dateKey, shiftKey, dayData, allCountries });
-    // Placeholder logic.
-    return Promise.resolve();
-}
+const getEnglishFormattedDate = (dateString: string): string => {
+  const options: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  };
+  try {
+    let date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      date = new Date();
+    }
+    return date.toLocaleDateString("en-US", options);
+  } catch (e) {
+    return new Date().toLocaleDateString("en-US", options);
+  }
+};
 
-/**
- * Placeholder for exporting a historical day's data to a PDF file.
- */
-export async function exportHistoricalDayToPDF(dateKey: string, dayData: HistoryDay, allCountries: CountryDefinition[]): Promise<void> {
-    console.log("Attempting to export historical day to PDF:", { dateKey, dayData, allCountries });
-    // Placeholder logic.
-    return Promise.resolve();
-}
+const getExcelFormattedDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  const today = new Date();
+  const d = isNaN(date.getTime())
+    ? String(today.getDate()).padStart(2, "0")
+    : String(date.getDate()).padStart(2, "0");
+  const m = isNaN(date.getTime())
+    ? today.toLocaleString("en-US", { month: "short" })
+    : date.toLocaleString("en-US", { month: "short" });
+  const y = isNaN(date.getTime())
+    ? String(today.getFullYear()).slice(-2)
+    : String(date.getFullYear()).slice(-2);
+  return `${d}-${m}-${y}`;
+};
+
+// --- Data Preparation Functions (Unchanged) ---
+
+const prepareFullDayLiveReportData = (
+  shifts: Shifts,
+  allCountries: CountryDefinition[]
+) => {
+  const report = {
+    reportDateEn: getEnglishFormattedDate(
+      new Date().toISOString().slice(0, 10)
+    ),
+    overallTotal: {
+      visitors: 0,
+      concierges: 0,
+      ratings: 0,
+      maps: 0,
+      mod: 0,
+      countriesAggregated: {} as Record<string, number>,
+      countriesList: [] as { name: string; visitors: number }[],
+    },
+    shiftsDetailed: [] as any[],
+  };
+
+  CONFIG.SHIFT_ORDER.forEach((shiftKey) => {
+    const liveShiftData = shifts[shiftKey];
+    if (liveShiftData) {
+      const shiftTotalVisitors = liveShiftData.countries.reduce(
+        (sum, c) => sum + c.visitors,
+        0
+      );
+
+      report.shiftsDetailed.push({
+        nameEn: getEnglishShiftName(shiftKey),
+        totalVisitors: shiftTotalVisitors,
+        concierges: liveShiftData.concierges || 0,
+        ratings: liveShiftData.ratings || 0,
+        maps: liveShiftData.maps || 0,
+        mod: liveShiftData.mod || 0,
+        countries: (liveShiftData.countries || [])
+          .map((c) => ({
+            name: getEnglishCountryName(c.name, allCountries),
+            visitors: c.visitors,
+          }))
+          .sort((a, b) => b.visitors - a.visitors),
+      });
+
+      report.overallTotal.visitors += shiftTotalVisitors;
+      report.overallTotal.concierges += liveShiftData.concierges || 0;
+      report.overallTotal.ratings += liveShiftData.ratings || 0;
+      report.overallTotal.maps += liveShiftData.maps || 0;
+      report.overallTotal.mod += liveShiftData.mod || 0;
+
+      (liveShiftData.countries || []).forEach((country) => {
+        const enCountryName = getEnglishCountryName(country.name, allCountries);
+        report.overallTotal.countriesAggregated[enCountryName] =
+          (report.overallTotal.countriesAggregated[enCountryName] || 0) +
+          (country.visitors || 0);
+      });
+    }
+  });
+
+  report.overallTotal.countriesList = Object.entries(
+    report.overallTotal.countriesAggregated
+  )
+    .map(([name, visitors]) => ({ name, visitors }))
+    .sort((a, b) => b.visitors - a.visitors);
+
+  return report;
+};
+
+const prepareHistoricalShiftDataForExport = (
+  historyDay: HistoryDay,
+  shiftKey: ShiftKey,
+  allCountries: CountryDefinition[]
+) => {
+  const shiftData = historyDay.shifts[shiftKey];
+  if (!shiftData) return null;
+  return {
+    shiftNameEn: getEnglishShiftName(shiftKey),
+    concierges: shiftData.concierges || 0,
+    ratings: shiftData.ratings || 0,
+    maps: shiftData.maps || 0,
+    mod: shiftData.mod || 0,
+    countries: (shiftData.countries || [])
+      .map((country) => ({
+        name: getEnglishCountryName(country.name, allCountries),
+        visitors: country.visitors || 0,
+      }))
+      .sort((a, b) => b.visitors - a.visitors),
+    totalVisitors: shiftData.totalVisitors || 0,
+  };
+};
+
+const prepareHistoricalDayDataForExport = (
+  dateKey: string,
+  historyDay: HistoryDay,
+  allCountries: CountryDefinition[]
+) => {
+  if (!historyDay || !historyDay.total) return null;
+
+  const englishShifts: { [key in ShiftKey]?: any } = {};
+  CONFIG.SHIFT_ORDER.forEach((sKey) => {
+    if (historyDay.shifts[sKey]) {
+      englishShifts[sKey] = prepareHistoricalShiftDataForExport(
+        historyDay,
+        sKey,
+        allCountries
+      );
+    }
+  });
+
+  return {
+    dateEn: getEnglishFormattedDate(dateKey),
+    total: {
+      ...historyDay.total,
+      countries: (historyDay.total.countries || [])
+        .map((country) => ({
+          name: getEnglishCountryName(country.name, allCountries),
+          visitors: country.visitors || 0,
+        }))
+        .sort((a, b) => b.visitors - a.visitors),
+    },
+    shifts: englishShifts,
+  };
+};
+
+// --- XLSX Export ---
+export const exportFullDayLiveToXLSX = async (
+  shifts: Shifts,
+  allCountries: CountryDefinition[]
+) => {
+  const data = prepareFullDayLiveReportData(shifts, allCountries);
+  const xlsxReportDate = getExcelFormattedDate(
+    new Date().toISOString().slice(0, 10)
+  );
+
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet("Marsad Live Report", {
+    views: [{ rightToLeft: false }],
+  });
+
+  // --- Define Styles ---
+  const headerStyle: Partial<ExcelJS.Style> = {
+    font: { name: "Arial", size: 11, bold: true, color: { argb: "FFFFFFFF" } },
+    fill: {
+      type: "pattern" as const,
+      pattern: "solid" as const,
+      fgColor: { argb: "FF0070C0" },
+    }, // Darker Blue
+    alignment: { horizontal: "center" as const, vertical: "middle" as const },
+    border: {
+      top: { style: "thin" as const },
+      left: { style: "thin" as const },
+      bottom: { style: "thin" as const },
+      right: { style: "thin" as const },
+    },
+  };
+  const cellStyle: Partial<ExcelJS.Style> = {
+    border: {
+      top: { style: "thin" as const, color: { argb: "FFD3D3D3" } },
+      left: { style: "thin" as const, color: { argb: "FFD3D3D3" } },
+      bottom: { style: "thin" as const, color: { argb: "FFD3D3D3" } },
+      right: { style: "thin" as const, color: { argb: "FFD3D3D3" } },
+    },
+    alignment: {
+      vertical: "middle" as const,
+      horizontal: "left" as const,
+      indent: 1,
+    },
+  };
+  const centerCellStyle: Partial<ExcelJS.Style> = {
+    ...cellStyle,
+    alignment: {
+      ...cellStyle.alignment,
+      horizontal: "center" as const,
+      indent: 0,
+    },
+  };
+  const totalRowStyle: Partial<ExcelJS.Style> = {
+    font: { bold: true, size: 11 },
+    fill: {
+      type: "pattern" as const,
+      pattern: "solid" as const,
+      fgColor: { argb: "FFF2F2F2" },
+    },
+    border: {
+      top: { style: "medium" as const },
+      left: { style: "thin" as const },
+      bottom: { style: "medium" as const },
+      right: { style: "thin" as const },
+    },
+    alignment: {
+      vertical: "middle" as const,
+      horizontal: "left" as const,
+      indent: 1,
+    },
+  };
+  const centerTotalRowStyle: Partial<ExcelJS.Style> = {
+    ...totalRowStyle,
+    alignment: {
+      ...totalRowStyle.alignment,
+      horizontal: "center" as const,
+      indent: 0,
+    },
+  };
+
+  // --- Add Content and Apply Styles ---
+
+  // Title & Date
+  const titleRow = worksheet.addRow(["Marsad - Full Day Live Report"]);
+  worksheet.mergeCells("A1:F1");
+  titleRow.getCell(1).style = {
+    font: { name: "Arial", size: 18, bold: true },
+    alignment: { horizontal: "left" as const, vertical: "middle" as const },
+  };
+  titleRow.height = 30;
+
+  const dateRow = worksheet.addRow([`Report Date: ${xlsxReportDate}`]);
+  worksheet.mergeCells("A2:B2");
+  dateRow.getCell(1).font = { bold: true };
+  worksheet.addRow([]);
+
+  // Visitor Totals by Country
+  const countrySectionTitle = worksheet.addRow(["Visitor Totals by Country"]);
+  countrySectionTitle.getCell(1).style = {
+    font: { name: "Arial", size: 14, bold: true },
+  };
+  const countryHeader = worksheet.addRow(["Country", "Total Visitors"]);
+  countryHeader.eachCell((cell) => (cell.style = headerStyle));
+
+  data.overallTotal.countriesList.forEach((c) => {
+    const row = worksheet.addRow([c.name, c.visitors]);
+    row.getCell(1).style = cellStyle;
+    row.getCell(2).style = centerCellStyle;
+  });
+  worksheet.addRow([]);
+
+  // Details by Shift
+  const shiftSectionTitle = worksheet.addRow(["Details by Shift"]);
+  shiftSectionTitle.getCell(1).style = {
+    font: { name: "Arial", size: 14, bold: true },
+  };
+  const shiftHeader = worksheet.addRow([
+    "Shift Name",
+    "Visitors",
+    "Concierge",
+    "Ratings",
+    "Maps",
+    "Mod",
+  ]);
+  shiftHeader.eachCell((cell) => (cell.style = headerStyle));
+
+  data.shiftsDetailed.forEach((s) => {
+    const row = worksheet.addRow([
+      s.nameEn,
+      s.totalVisitors,
+      s.concierges,
+      s.ratings,
+      s.maps,
+      s.mod,
+    ]);
+    row.getCell(1).style = cellStyle;
+    for (let i = 2; i <= 6; i++) {
+      row.getCell(i).style = centerCellStyle;
+    }
+  });
+
+  const totalRow = worksheet.addRow([
+    "Total",
+    data.overallTotal.visitors,
+    data.overallTotal.concierges,
+    data.overallTotal.ratings,
+    data.overallTotal.maps,
+    data.overallTotal.mod,
+  ]);
+  totalRow.getCell(1).style = totalRowStyle;
+  for (let i = 2; i <= 6; i++) {
+    totalRow.getCell(i).style = centerTotalRowStyle;
+  }
+
+  // --- Finalize and Download ---
+  worksheet.columns = [
+    { width: 35 },
+    { width: 15 },
+    { width: 12 },
+    { width: 12 },
+    { width: 12 },
+    { width: 12 },
+  ];
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `Marsad_FullDayLive_${new Date()
+    .toLocaleDateString("en-CA")
+    .replace(/-/g, "")}.xlsx`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
+// --- PDF Export ---
+
+// --- PDF Helper Functions ---
+const setupDoc = () => {
+  const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
+  return doc;
+};
+
+const drawHeader = (doc: jsPDF, title: string, reportDate: string) => {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  doc.setFontSize(18);
+  doc.setTextColor(PDF_COLORS.PRIMARY);
+  doc.text("Marsad Report", 20, 18);
+  doc.setFontSize(12);
+  doc.setTextColor(PDF_COLORS.SECONDARY);
+  doc.text(title, pageWidth - 20, 15, { align: "right" });
+  doc.text(reportDate, pageWidth - 20, 22, { align: "right" });
+  doc.setDrawColor(PDF_COLORS.GREY);
+  doc.line(20, 28, pageWidth - 20, 28);
+};
+
+const addFooters = (doc: jsPDF) => {
+  const pageCount = (doc.internal as any).getNumberOfPages();
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(10);
+    doc.setTextColor(PDF_COLORS.SECONDARY);
+    const footerText = `Page ${i} of ${pageCount}`;
+    doc.line(20, pageHeight - 18, pageWidth - 20, pageHeight - 18);
+    doc.text(footerText, pageWidth / 2, pageHeight - 12, { align: "center" });
+  }
+};
+
+const getStyledTableConfig = () => ({
+  theme: "grid" as const,
+  styles: { cellPadding: 2.5, fontSize: 10 },
+  headStyles: {
+    fillColor: PDF_COLORS.PRIMARY,
+    textColor: PDF_COLORS.WHITE,
+    fontStyle: "bold" as const,
+    fontSize: 11,
+    halign: "center" as const,
+  },
+  alternateRowStyles: { fillColor: PDF_COLORS.LIGHT_GREY },
+  margin: { left: 20, right: 20, top: 35 },
+});
+
+// --- PDF Generation Functions ---
+
+export const exportFullDayLiveToPDF = (
+  shifts: Shifts,
+  allCountries: CountryDefinition[]
+) => {
+  const data = prepareFullDayLiveReportData(shifts, allCountries);
+  const doc = setupDoc();
+  const reportTitle = "Full Day Live Report";
+  const reportDateStr = `Date: ${data.reportDateEn}`;
+
+  const didDrawPageHook = (_hookData: any) => {
+    drawHeader(doc, reportTitle, reportDateStr);
+  };
+
+  // --- Page 1: Summary ---
+  drawHeader(doc, reportTitle, reportDateStr);
+  let yOffset = 40;
+
+  doc.setFontSize(14);
+  doc.setTextColor(PDF_COLORS.SECONDARY);
+  doc.text("Day Totals", 20, yOffset);
+  yOffset += 5;
+  doc.setFillColor(PDF_COLORS.LIGHT_GREY);
+  doc.roundedRect(
+    20,
+    yOffset,
+    doc.internal.pageSize.getWidth() - 40,
+    18,
+    3,
+    3,
+    "F"
+  );
+  doc.setFontSize(11);
+  const statsText = `Total Visitors: ${data.overallTotal.visitors}  |  Concierge: ${data.overallTotal.concierges}  |  Ratings: ${data.overallTotal.ratings}  |  Maps: ${data.overallTotal.maps}  |  Mod: ${data.overallTotal.mod}`;
+  doc.text(statsText, doc.internal.pageSize.getWidth() / 2, yOffset + 10, {
+    align: "center",
+  });
+  yOffset += 28;
+
+  doc.setFontSize(14);
+  doc.text("Visitor Breakdown by Country (Day Total)", 20, yOffset);
+  yOffset += 8;
+  if (data.overallTotal.countriesList.length > 0) {
+    (doc as any).autoTable({
+      ...getStyledTableConfig(),
+      startY: yOffset,
+      head: [["Country", "Total Visitors"]],
+      body: data.overallTotal.countriesList.map((c: any) => [
+        c.name,
+        c.visitors,
+      ]),
+      columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
+      didDrawPage: didDrawPageHook,
+    });
+  } else {
+    doc.text("No country data for the day.", 20, yOffset);
+  }
+
+  // --- Subsequent Pages: One for each shift ---
+  data.shiftsDetailed.forEach((shift: any) => {
+    // Only generate a page for shifts that have data.
+    if (
+      shift.totalVisitors === 0 &&
+      shift.concierges === 0 &&
+      shift.ratings === 0 &&
+      shift.maps === 0 &&
+      shift.mod === 0
+    ) {
+      return;
+    }
+
+    doc.addPage();
+    didDrawPageHook({}); // This calls drawHeader for the new page.
+    yOffset = 40; // Reset yOffset for the new page.
+
+    doc.setFontSize(14);
+    doc.setTextColor(PDF_COLORS.PRIMARY);
+    doc.text(shift.nameEn, 20, yOffset);
+    yOffset += 7;
+
+    doc.setFillColor(PDF_COLORS.LIGHT_GREY);
+    doc.roundedRect(
+      22,
+      yOffset,
+      doc.internal.pageSize.getWidth() - 44,
+      14,
+      3,
+      3,
+      "F"
+    );
+    doc.setFontSize(11);
+    doc.setTextColor(PDF_COLORS.SECONDARY);
+    const shiftStatsText = `Visitors: ${shift.totalVisitors} | Concierge: ${shift.concierges} | Ratings: ${shift.ratings} | Maps: ${shift.maps} | Mod: ${shift.mod}`;
+    doc.text(
+      shiftStatsText,
+      doc.internal.pageSize.getWidth() / 2,
+      yOffset + 8,
+      { align: "center" }
+    );
+    yOffset += 24;
+
+    if (shift.countries.length > 0) {
+      (doc as any).autoTable({
+        ...getStyledTableConfig(),
+        startY: yOffset,
+        head: [["Country", "Visitors"]],
+        body: shift.countries.map((c: any) => [c.name, c.visitors]),
+        columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
+        margin: { ...getStyledTableConfig().margin, left: 22, right: 22 },
+        didDrawPage: didDrawPageHook,
+      });
+    } else {
+      doc.text("No country data for this shift.", 22, yOffset);
+    }
+  });
+
+  addFooters(doc);
+  doc.save(
+    `Marsad_FullDayLive_${new Date()
+      .toLocaleDateString("en-CA")
+      .replace(/-/g, "")}.pdf`
+  );
+};
+
+export const exportHistoricalShiftToPDF = (
+  dateKey: string,
+  shiftKey: ShiftKey,
+  historyDay: HistoryDay,
+  allCountries: CountryDefinition[]
+) => {
+  const data = prepareHistoricalShiftDataForExport(
+    historyDay,
+    shiftKey,
+    allCountries
+  );
+  if (!data) return;
+
+  const doc = setupDoc();
+  const reportTitle = data.shiftNameEn;
+  const reportDateStr = `Date: ${getEnglishFormattedDate(dateKey)}`;
+  let yOffset = 40;
+
+  const didDrawPageHook = (_hookData: any) => {
+    drawHeader(doc, reportTitle, reportDateStr);
+  };
+
+  drawHeader(doc, reportTitle, reportDateStr);
+
+  doc.setFontSize(14);
+  doc.setTextColor(PDF_COLORS.SECONDARY);
+  doc.text("Shift Statistics", 20, yOffset);
+  yOffset += 5;
+  doc.setFillColor(PDF_COLORS.LIGHT_GREY);
+  doc.roundedRect(
+    20,
+    yOffset,
+    doc.internal.pageSize.getWidth() - 40,
+    18,
+    3,
+    3,
+    "F"
+  );
+  doc.setFontSize(11);
+  const statsText = `Concierge: ${data.concierges}  |  Ratings: ${data.ratings}  |  Maps: ${data.maps}  |  Mod: ${data.mod}`;
+  doc.text(statsText, doc.internal.pageSize.getWidth() / 2, yOffset + 10, {
+    align: "center",
+  });
+  yOffset += 28;
+
+  doc.setFontSize(14);
+  doc.text("Visitor Breakdown by Country", 20, yOffset);
+  yOffset += 8;
+
+  const tableRows = data.countries.map((c) => [c.name, c.visitors]);
+  if (tableRows.length > 0) {
+    tableRows.push([
+      {
+        content: `Total Visitors`,
+        styles: { fontStyle: "bold", halign: "left" },
+      },
+      {
+        content: data.totalVisitors,
+        styles: { fontStyle: "bold", halign: "center" },
+      },
+    ] as any);
+  }
+
+  (doc as any).autoTable({
+    ...getStyledTableConfig(),
+    startY: yOffset,
+    head: [["Country", "Number of Visitors"]],
+    body: tableRows,
+    columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
+    didDrawPage: didDrawPageHook,
+  });
+
+  addFooters(doc);
+  doc.save(
+    `Marsad_Hist_${data.shiftNameEn.replace(/\s+/g, "_")}_${dateKey.replace(
+      /-/g,
+      ""
+    )}.pdf`
+  );
+};
+
+export const exportHistoricalDayToPDF = (
+  dateKey: string,
+  historyDay: HistoryDay,
+  allCountries: CountryDefinition[]
+) => {
+  const dayReportData = prepareHistoricalDayDataForExport(
+    dateKey,
+    historyDay,
+    allCountries
+  );
+  if (!dayReportData) return;
+
+  const doc = setupDoc();
+  const total = dayReportData.total;
+  const reportTitle = "Historical Day Summary";
+  const reportDateStr = `Date: ${dayReportData.dateEn}`;
+  let yOffset = 40;
+
+  const didDrawPageHook = (_hookData: any) => {
+    drawHeader(doc, reportTitle, reportDateStr);
+  };
+
+  drawHeader(doc, reportTitle, reportDateStr);
+
+  doc.setFontSize(14);
+  doc.setTextColor(PDF_COLORS.SECONDARY);
+  doc.text("Day Totals", 20, yOffset);
+  yOffset += 5;
+  doc.setFillColor(PDF_COLORS.LIGHT_GREY);
+  doc.roundedRect(
+    20,
+    yOffset,
+    doc.internal.pageSize.getWidth() - 40,
+    18,
+    3,
+    3,
+    "F"
+  );
+  doc.setFontSize(11);
+  const statsText = `Total Visitors: ${total.visitors} | Concierge: ${total.concierges} | Ratings: ${total.ratings} | Maps: ${total.maps} | Mod: ${total.mod}`;
+  doc.text(statsText, doc.internal.pageSize.getWidth() / 2, yOffset + 10, {
+    align: "center",
+  });
+  yOffset += 28;
+
+  doc.setFontSize(14);
+  doc.text("Visitor Breakdown by Country (Day Total)", 20, yOffset);
+  yOffset += 8;
+  if (total.countries.length > 0) {
+    (doc as any).autoTable({
+      ...getStyledTableConfig(),
+      startY: yOffset,
+      head: [["Country", "Total Visitors"]],
+      body: total.countries.map((c: any) => [c.name, c.visitors]),
+      columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
+      didDrawPage: didDrawPageHook,
+    });
+    yOffset = (doc as any).autoTable.previous.finalY + 15;
+  }
+
+  if (yOffset > doc.internal.pageSize.getHeight() - 40) {
+    doc.addPage();
+    didDrawPageHook({});
+    yOffset = 40;
+  }
+  doc.setFontSize(16);
+  doc.text("Details by Shift", 20, yOffset);
+  yOffset += 10;
+
+  CONFIG.SHIFT_ORDER.forEach((shiftKey) => {
+    const shiftDataEn = dayReportData.shifts[shiftKey];
+    if (shiftDataEn) {
+      if (yOffset > doc.internal.pageSize.getHeight() - 80) {
+        doc.addPage();
+        didDrawPageHook({});
+        yOffset = 40;
+      }
+
+      doc.setFontSize(14);
+      doc.setTextColor(PDF_COLORS.PRIMARY);
+      doc.text(shiftDataEn.shiftNameEn, 20, yOffset);
+      yOffset += 7;
+
+      doc.setFillColor(PDF_COLORS.LIGHT_GREY);
+      doc.roundedRect(
+        22,
+        yOffset,
+        doc.internal.pageSize.getWidth() - 44,
+        14,
+        3,
+        3,
+        "F"
+      );
+      doc.setFontSize(11);
+      doc.setTextColor(PDF_COLORS.SECONDARY);
+      const shiftStatsText = `Visitors: ${shiftDataEn.totalVisitors} | Concierge: ${shiftDataEn.concierges} | Ratings: ${shiftDataEn.ratings} | Maps: ${shiftDataEn.maps} | Mod: ${shiftDataEn.mod}`;
+      doc.text(
+        shiftStatsText,
+        doc.internal.pageSize.getWidth() / 2,
+        yOffset + 8,
+        { align: "center" }
+      );
+      yOffset += 24;
+
+      if (shiftDataEn.countries.length > 0) {
+        (doc as any).autoTable({
+          ...getStyledTableConfig(),
+          startY: yOffset,
+          head: [["Country", "Visitors"]],
+          body: shiftDataEn.countries.map((c: any) => [c.name, c.visitors]),
+          columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
+          margin: { ...getStyledTableConfig().margin, left: 22, right: 22 },
+          didDrawPage: didDrawPageHook,
+        });
+        yOffset = (doc as any).autoTable.previous.finalY + 12;
+      }
+    }
+  });
+
+  addFooters(doc);
+  doc.save(`Marsad_Hist_Day_Summary_${dateKey.replace(/-/g, "")}.pdf`);
+};
