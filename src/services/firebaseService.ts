@@ -1,6 +1,6 @@
 import firebase from "firebase/compat/app";
 import "firebase/compat/auth";
-import "firebase/compat/database";
+import "firebase/compat/database"; // Keep this for firebase.initializeApp, but avoid firebase.database() for new refs
 import {
   getAuth,
   signInAnonymously,
@@ -12,7 +12,7 @@ import {
   ref,
   get,
   set,
-  push,
+  push, // This is the modular push
   remove,
   update,
   Database,
@@ -485,11 +485,11 @@ export const addNewCountry = async (
   }
 
   try {
-    const countriesRef = firebase
-      .database()
-      .ref(
-        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
-      );
+    // Use modular SDK's ref and push
+    const countriesRef = ref(
+      db,
+      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_COUNTRIES_PATH}`
+    );
     const newCountryRef = push(countriesRef);
     const newCountryData = {
       arabicName: normalizedAr,
@@ -526,11 +526,11 @@ export const addNewReviewer = async (
   }
 
   try {
-    const reviewersRef = firebase
-      .database()
-      .ref(
-        `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
-      );
+    // Use modular SDK's ref and push
+    const reviewersRef = ref(
+      db,
+      `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/${CONFIG.FIREBASE_RTDB_REVIEWERS_PATH}`
+    );
     const newReviewerRef = push(reviewersRef);
     const newReviewerData = {
       arabicName: normalizedAr,
