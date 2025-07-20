@@ -197,17 +197,17 @@ const LinksPage: React.FC<LinksPageProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={onManageCategories}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors whitespace-nowrap"
           >
             <FiList className="w-5 h-5" strokeWidth={1.5} />
             <span>إدارة التصنيفات</span>
           </button>
           <button
             onClick={onAddLink}
-            className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors whitespace-nowrap"
           >
             <FiPlus className="w-5 h-5" strokeWidth={1.5} />
             <span>إضافة رابط جديد</span>
