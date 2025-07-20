@@ -159,16 +159,13 @@ export default function App() {
     [shifts, currentShiftKey]
   );
 
-  const dayTotalVisitors = useMemo(() => {
-    let total = 0;
-    CONFIG.SHIFT_ORDER.forEach((key) => {
-      total += (shifts[key]?.countries || []).reduce(
-        (sum, c) => sum + c.visitors,
-        0
-      );
-    });
-    return total;
-  }, [shifts]);
+  const currentShiftTotalVisitors = useMemo(() => {
+    if (!currentShiftData) return 0;
+    return (currentShiftData.countries || []).reduce(
+      (sum, c) => sum + c.visitors,
+      0
+    );
+  }, [currentShiftData]);
 
   const availableYears = useMemo(
     () =>
@@ -500,10 +497,10 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <DashboardCard
               title="عدد الزوار"
-              className="flex flex-col items-center justify-center min-h-[20rem]"
+              className="flex flex-col items-center justify-center min-h-[15rem]"
             >
               <p className="text-8xl font-bold text-light-text dark:text-dark-text">
-                {dayTotalVisitors}
+                {currentShiftTotalVisitors}
               </p>
             </DashboardCard>
 
