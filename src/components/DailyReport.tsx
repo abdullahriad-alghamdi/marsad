@@ -1344,8 +1344,10 @@ function DailyReport({
       left: form.style.left,
       top: form.style.top,
       zIndex: form.style.zIndex,
-      display: form.style.display, // Save original display
+      display: form.style.display,
     };
+    const originalBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // Prevent scrollbar flicker
 
     try {
       const loadedImages = await Promise.all(signatureImagePromises);
@@ -1427,6 +1429,7 @@ function DailyReport({
       form.style.top = originalStyle.top;
       form.style.zIndex = originalStyle.zIndex;
       form.style.display = originalStyle.display;
+      document.body.style.overflow = originalBodyOverflow;
     }
   };
 
