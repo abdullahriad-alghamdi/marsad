@@ -333,12 +333,15 @@ const DailyReportStyles = () => (
             transform: translateX(-4px);
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             .interactive-form { padding: 1rem 0.5rem 120px 0.5rem; }
             .card { padding: 1.5rem; }
             .grid-2-col, .grid-responsive-5-col { grid-template-columns: 1fr; gap: 1.5rem; }
             
             .tabs-container {
+                display: none;
+            }
+            .app-header h1 {
                 display: none;
             }
         }

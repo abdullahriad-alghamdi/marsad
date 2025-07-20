@@ -78,14 +78,14 @@ const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="grid grid-cols-[1fr_auto] md:grid-cols-[auto_1fr_auto] items-center gap-4 mb-6 pb-4 border-b border-border">
+    <header className="grid grid-cols-[1fr_auto] lg:grid-cols-[auto_1fr_auto] items-center gap-4 mb-6 pb-4 border-b border-border">
       <div className="justify-self-start">
         <h1 className="text-4xl md:text-5xl font-bold text-primary whitespace-nowrap">
           مرصد
         </h1>
       </div>
 
-      <nav className="hidden md:flex justify-center items-center gap-x-2">
+      <nav className="hidden lg:flex justify-center items-center gap-x-2">
         {navButtons.map((nav) => (
           <button
             key={nav.page}
@@ -104,7 +104,7 @@ const Header: React.FC<HeaderProps> = ({
 
       <div className="justify-self-end flex items-center">
         {/* Desktop Icons */}
-        <div className="hidden md:flex items-center gap-2 md:gap-4">
+        <div className="hidden lg:flex items-center gap-2 lg:gap-4">
           {currentPage === "dashboard" && (
             <button
               onClick={onClockToggle}
@@ -126,7 +126,7 @@ const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Mobile Burger Menu */}
-        <div ref={menuRef} className="md:hidden relative">
+        <div ref={menuRef} className="lg:hidden relative">
           <button
             onClick={handleMenuToggle}
             className="p-2 rounded-full hover:bg-primary/20 transition-colors"
