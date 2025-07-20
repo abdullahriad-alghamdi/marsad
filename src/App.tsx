@@ -25,6 +25,7 @@ import {
   addOrUpdateLink,
   deleteLink,
   setCurrentPage as setReduxCurrentPage,
+  updateDateFormat,
 } from "./store/appSlice";
 
 import {
@@ -79,6 +80,7 @@ export default function App() {
     status,
     currentShiftKey,
     theme,
+    dateFormat,
     shifts,
     sessionHistory,
     allCountries,
@@ -113,9 +115,22 @@ export default function App() {
       return;
     }
 
-    const checkAndSetShift = () => {
+    const checkAndSetShift = async () => {
       const timeBasedShift = getCurrentShiftKeyByTime();
       if (timeBasedShift !== currentShiftKey) {
+        // A shift transition has occurred.
+        // Save data before transitioning.
+        await dispatch(saveCurrentShiftsToHistory());
+
+        // ONLY clear data if it's the end of the day (evening -> night)
+        if (
+          currentShiftKey === CONFIG.SHIFT_KEYS.EVENING &&
+          timeBasedShift === CONFIG.SHIFT_KEYS.NIGHT
+        ) {
+          await dispatch(clearAllShifts());
+        }
+
+        // Finally, update to the new shift
         dispatch(updateCurrentShift(timeBasedShift));
         showNotification(
           `تم التغيير إلى مناوبة "${CONFIG.SHIFT_NAMES_AR[timeBasedShift]}" تلقائياً`,
@@ -124,7 +139,6 @@ export default function App() {
       }
     };
 
-    checkAndSetShift();
     const intervalId = setInterval(checkAndSetShift, 60000); // Check every minute
     return () => clearInterval(intervalId);
   }, [status, currentShiftKey, dispatch, showNotification]);
@@ -144,11 +158,18 @@ export default function App() {
     () => shifts?.[currentShiftKey],
     [shifts, currentShiftKey]
   );
-  const currentShiftTotalVisitors = useMemo(
-    () =>
-      currentShiftData?.countries.reduce((sum, c) => sum + c.visitors, 0) ?? 0,
-    [currentShiftData]
-  );
+
+  const dayTotalVisitors = useMemo(() => {
+    let total = 0;
+    CONFIG.SHIFT_ORDER.forEach((key) => {
+      total += (shifts[key]?.countries || []).reduce(
+        (sum, c) => sum + c.visitors,
+        0
+      );
+    });
+    return total;
+  }, [shifts]);
+
   const availableYears = useMemo(
     () =>
       Array.from(
@@ -165,12 +186,10 @@ export default function App() {
     dispatch(updateTheme(newTheme));
   }, [theme, dispatch]);
 
-  const handleShiftChange = useCallback(
-    (shiftKey: ShiftKey) => {
-      dispatch(updateCurrentShift(shiftKey));
-    },
-    [dispatch]
-  );
+  const handleDateFormatToggle = useCallback(() => {
+    const newFormat = dateFormat === "gregorian" ? "hijri" : "gregorian";
+    dispatch(updateDateFormat(newFormat));
+  }, [dateFormat, dispatch]);
 
   const handleCounterChange = useCallback(
     async (
@@ -245,7 +264,7 @@ export default function App() {
     }
   }, [shifts, allCountries, showNotification]);
 
-  const handleExportPdf = useCallback(() => {
+  const handleExportPdf = useCallback(async () => {
     showNotification("بدء تصدير PDF...", "info");
     try {
       exportService.exportFullDayLiveToPDF(shifts, allCountries);
@@ -259,19 +278,6 @@ export default function App() {
   const handleSaveToHistory = useCallback(async () => {
     dispatch(saveCurrentShiftsToHistory());
   }, [dispatch]);
-
-  const handleClearAllShifts = useCallback(async () => {
-    dispatch(clearAllShifts());
-  }, [dispatch]);
-
-  const handleRequestClearAllShifts = useCallback(() => {
-    setModalState({
-      type: "confirm",
-      message:
-        "هل أنت متأكد من أنك تريد مسح جميع بيانات المناوبات الحالية؟ لا يمكن التراجع عن هذا الإجراء.",
-      onConfirm: handleClearAllShifts,
-    });
-  }, [handleClearAllShifts]);
 
   const handleDeleteHistoryShift = useCallback(
     (dateKey: string, shiftKey: ShiftKey) => {
@@ -313,292 +319,284 @@ export default function App() {
     [dispatch]
   );
 
-  const handleDeleteHistoryByMonth = useCallback(
-    (year: number, month: number) => {
-      const keysToDelete = Object.keys(sessionHistory).filter((key) => {
-        const d = new Date(key);
-        return d.getFullYear() === year && d.getMonth() === month - 1;
-      });
-
-      if (keysToDelete.length > 0) {
-        handleDeleteSelectedHistoryDays(keysToDelete);
-      } else {
-        showNotification(`لا توجد بيانات مسجلة لشهر ${month}/${year}.`, "info");
-      }
-    },
-    [sessionHistory, handleDeleteSelectedHistoryDays, showNotification]
-  );
-
-  const handleAddNewCountry = useCallback(
-    async (arabicName: string, englishName: string) => {
-      const resultAction = await dispatch(
-        addNewCountryDefinition({ arabicName, englishName })
-      );
-      if (addNewCountryDefinition.fulfilled.match(resultAction)) {
-        return resultAction.payload;
-      }
-      return null;
-    },
-    [dispatch]
-  );
-
-  const handleAddNewReviewer = useCallback(
-    async (arabicName: string, englishName: string) => {
-      const resultAction = await dispatch(
-        addNewReviewerDefinition({ arabicName, englishName })
-      );
-      if (addNewReviewerDefinition.fulfilled.match(resultAction)) {
-        return resultAction.payload;
-      }
-      return null;
-    },
-    [dispatch]
-  );
-
-  // --- Links Feature Handlers ---
-  const handleAddCategory = useCallback(
-    (name: string) => {
-      dispatch(addLinkCategory(name));
-    },
-    [dispatch]
-  );
-
-  const handleUpdateCategory = useCallback(
-    (id: string, name: string) => {
-      dispatch(updateLinkCategory({ id, name }));
-    },
-    [dispatch]
-  );
-
-  const handleDeleteCategory = useCallback(
-    (id: string) => {
-      dispatch(deleteLinkCategory(id));
-    },
-    [dispatch]
-  );
-
-  const handleUpdateCategoryOrder = useCallback(
-    (orderedCategories: LinkCategory[]) => {
-      dispatch(updateLinkCategoryOrder(orderedCategories));
-    },
-    [dispatch]
-  );
-
-  const handleSaveLink = useCallback(
-    (
-      linkData: Omit<LinkItem, "id" | "imagePublicId"> & {
-        id?: string;
-        imageToUpload?: string;
-        imagePublicId?: string;
-      }
-    ) => {
-      dispatch(addOrUpdateLink(linkData));
-      setModalState({ type: null }); // Close modal from parent after dispatching
-    },
-    [dispatch]
-  );
-
-  const handleDeleteLink = useCallback(
-    (id: string) => {
-      setModalState({
-        type: "confirm",
-        message: "هل أنت متأكد من حذف هذا الرابط؟",
-        onConfirm: () => dispatch(deleteLink(id)),
-      });
-    },
-    [dispatch]
-  );
-
-  const handleCheckPassword = useCallback(
-    (password: string) => {
-      if (password === CONFIG.ADMIN_PASSWORD) {
-        setIsAdvancedDeleteEnabled(true);
-        showNotification("تم تفعيل خيارات الحذف المتقدمة.", "success");
-      } else {
-        showNotification("كلمة المرور غير صحيحة.", "error");
-      }
-    },
-    [showNotification]
-  );
-
-  const handleRequestAdvancedDelete = useCallback(() => {
-    setModalState({
-      type: "passwordPrompt",
-      onConfirm: handleCheckPassword,
+  const handleDeleteHistoryByMonth = (year: number, month: number) => {
+    const keysToDelete = Object.keys(sessionHistory).filter((key) => {
+      const date = new Date(key);
+      return date.getFullYear() === year && date.getMonth() === month - 1;
     });
-  }, [handleCheckPassword]);
 
-  const handleShowCountriesModal = useCallback(
-    (countries: CountryStat[], title: string) => {
-      setModalState({ type: "showCountries", data: { countries, title } });
+    if (keysToDelete.length > 0) {
+      // This will set a 'confirm' modal, effectively replacing the 'deleteMonth' modal
+      handleDeleteSelectedHistoryDays(keysToDelete);
+    } else {
+      // If no data, show info and close the 'deleteMonth' modal
+      showNotification("لا توجد بيانات مسجلة لهذا الشهر.", "info");
+      setModalState({ type: null });
+    }
+  };
+
+  const handleShowDeleteByMonthModal = useCallback(() => {
+    setModalState({
+      type: "deleteMonth",
+      data: { availableYears },
+    });
+  }, [availableYears]);
+
+  const handleShowAddCountryModal = useCallback((searchedName: string = "") => {
+    setModalState({ type: "addCountry", data: { searchedName } });
+  }, []);
+
+  const handleShowAddReviewerModal = useCallback(
+    (searchedName: string = "") => {
+      setModalState({ type: "addReviewer", data: { searchedName } });
     },
     []
   );
 
-  // --- Render Logic ---
-  const renderPage = () => {
-    switch (currentPage) {
-      case "dashboard":
-        return (
-          <main>
-            {isClockVisible && <Clock />}
-
-            <ShiftTabs
-              currentShiftKey={currentShiftKey}
-              onShiftChange={handleShiftChange}
-            />
-
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
-              <div className="lg:col-span-2">
-                <DashboardCard
-                  title="عدد الزوار"
-                  className="h-full flex flex-col"
-                >
-                  <div className="flex-grow flex items-center justify-center">
-                    <div className="text-9xl font-bold text-center text-primary">
-                      {currentShiftTotalVisitors}
-                    </div>
-                  </div>
-                </DashboardCard>
-              </div>
-              <div className="lg:col-span-3">
-                <DashboardCard title="الإحصائيات المساندة" className="h-full">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
-                    {CONFIG.COUNTER_KEYS.map((key) => (
-                      <Counter
-                        key={key}
-                        label={CONFIG.COUNTER_NAMES_AR[key]}
-                        value={currentShiftData[key]}
-                        onUpdate={(op, val) =>
-                          handleCounterChange(key, op, val)
-                        }
-                      />
-                    ))}
-                  </div>
-                </DashboardCard>
-              </div>
-            </div>
-
-            <VisitorRegistration
-              shiftData={currentShiftData}
-              allCountries={allCountries}
-              onAddOrUpdateCountry={handleAddOrUpdateCountry}
-              onDeleteCountry={handleDeleteCountry}
-              onUpdateVisitors={handleUpdateCountryVisitors}
-              onShowAddCountryModal={() =>
-                setModalState({ type: "addCountry" })
-              }
-              showNotification={showNotification}
-            />
-
-            <SessionSummary shifts={shifts} currentShiftKey={currentShiftKey} />
-
-            <Controls
-              onExportExcel={handleExportExcel}
-              onExportPdf={handleExportPdf}
-              onSaveToHistory={handleSaveToHistory}
-              onResetShifts={handleRequestClearAllShifts}
-            />
-
-            <SessionHistoryView
-              history={sessionHistory}
-              onDeleteShift={handleDeleteHistoryShift}
-              onDeleteDay={handleDeleteHistoryDay}
-              onDeleteSelectedDays={handleDeleteSelectedHistoryDays}
-              onShowDeleteByMonthModal={() =>
-                setModalState({ type: "deleteMonth", data: { availableYears } })
-              }
-              onExportShift={(dateKey, shiftKey) =>
-                exportService.exportHistoricalShiftToPDF(
-                  dateKey,
-                  shiftKey,
-                  sessionHistory[dateKey],
-                  allCountries
-                )
-              }
-              onExportDay={(dateKey) =>
-                exportService.exportHistoricalDayToPDF(
-                  dateKey,
-                  sessionHistory[dateKey],
-                  allCountries
-                )
-              }
-              onShowCountriesModal={handleShowCountriesModal}
-              isAdvancedDeleteEnabled={isAdvancedDeleteEnabled}
-              onRequestAdvancedDelete={handleRequestAdvancedDelete}
-            />
-          </main>
-        );
-      case "reports":
-        return (
-          <DailyReport
-            currentShiftKey={currentShiftKey}
-            currentShiftName={CONFIG.SHIFT_NAMES_AR[currentShiftKey]}
-            shiftDataForReport={currentShiftData}
-            allReviewers={allReviewers}
-            onShowAddReviewerModal={() =>
-              setModalState({ type: "addReviewer" })
-            }
-            onNavigate={(page) => dispatch(setReduxCurrentPage(page))}
-            theme={theme}
-          />
-        );
-      case "links":
-        return (
-          <LinksPage
-            links={links}
-            categories={linkCategories}
-            onAddLink={() => setModalState({ type: "addEditLink" })}
-            onEditLink={(link) =>
-              setModalState({ type: "addEditLink", data: { link } })
-            }
-            onDeleteLink={handleDeleteLink}
-            onManageCategories={() =>
-              setModalState({ type: "manageCategories" })
-            }
-          />
-        );
-      default:
-        return null;
+  const handleAddNewCountry = async (
+    arabicName: string,
+    englishName: string
+  ) => {
+    const resultAction = await dispatch(
+      addNewCountryDefinition({ arabicName, englishName })
+    );
+    if (addNewCountryDefinition.fulfilled.match(resultAction)) {
+      return resultAction.payload;
     }
+    return null;
   };
 
+  const handleAddNewReviewer = async (
+    arabicName: string,
+    englishName: string
+  ) => {
+    const resultAction = await dispatch(
+      addNewReviewerDefinition({ arabicName, englishName })
+    );
+    if (addNewReviewerDefinition.fulfilled.match(resultAction)) {
+      return resultAction.payload;
+    }
+    return null;
+  };
+
+  const handleShowCountriesModal = (
+    countries: CountryStat[],
+    title: string
+  ) => {
+    setModalState({ type: "showCountries", data: { countries, title } });
+  };
+
+  const handleRequestAdvancedDelete = () => {
+    setModalState({
+      type: "passwordPrompt",
+      onConfirm: (password) => {
+        if (password === CONFIG.ADMIN_PASSWORD) {
+          setIsAdvancedDeleteEnabled(true);
+          showNotification("تم تفعيل وضع الحذف المتقدم.", "success");
+        } else {
+          showNotification("كلمة المرور غير صحيحة.", "error");
+        }
+      },
+    });
+  };
+
+  // --- Link Management Handlers ---
+  const handleShowAddEditLinkModal = (link?: LinkItem) => {
+    setModalState({ type: "addEditLink", data: { link } });
+  };
+  const handleShowManageCategoriesModal = () => {
+    setModalState({ type: "manageCategories" });
+  };
+
+  const handleSaveLink = (
+    linkData: Omit<LinkItem, "id" | "imagePublicId"> & {
+      id?: string;
+      imageToUpload?: string;
+      imagePublicId?: string;
+    }
+  ) => {
+    dispatch(addOrUpdateLink(linkData)).then((result) => {
+      if (addOrUpdateLink.fulfilled.match(result)) {
+        setModalState({ type: null });
+      }
+    });
+  };
+
+  const handleDeleteLink = (id: string) => {
+    setModalState({
+      type: "confirm",
+      message: "هل أنت متأكد من حذف هذا الرابط؟",
+      onConfirm: () => {
+        dispatch(deleteLink(id));
+      },
+    });
+  };
+
+  const handleAddCategory = (name: string) => {
+    dispatch(addLinkCategory(name));
+  };
+  const handleUpdateCategory = (id: string, name: string) => {
+    dispatch(updateLinkCategory({ id, name }));
+  };
+  const handleDeleteCategory = (id: string) => {
+    dispatch(deleteLinkCategory(id));
+  };
+  const handleUpdateCategoryOrder = (categories: LinkCategory[]) => {
+    dispatch(updateLinkCategoryOrder(categories));
+  };
+
+  // --- Render Logic ---
   if (status === "loading" || status === "idle") {
     return (
-      <div className="min-h-screen flex flex-col justify-center items-center bg-light-bg dark:bg-dark-bg">
-        <div className="relative flex justify-center items-center h-40 w-40 md:h-48 md:w-48">
-          <div className="animate-spin-slow absolute h-full w-full border-4 border-primary/20 border-t-primary rounded-full"></div>
-          <h1 className="text-5xl md:text-6xl font-bold text-primary">مرصد</h1>
+      <div className="flex flex-col justify-center items-center h-screen bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text">
+        <h1 className="text-6xl font-bold text-primary mb-4">مرصد</h1>
+        <div className="flex items-center justify-center space-x-2" dir="ltr">
+          <div
+            className="w-3 h-3 bg-primary rounded-full animate-bounce"
+            style={{ animationDelay: "0.0s" }}
+          ></div>
+          <div
+            className="w-3 h-3 bg-primary rounded-full animate-bounce"
+            style={{ animationDelay: "0.15s" }}
+          ></div>
+          <div
+            className="w-3 h-3 bg-primary rounded-full animate-bounce"
+            style={{ animationDelay: "0.3s" }}
+          ></div>
         </div>
-        <p className="mt-8 text-xl font-semibold text-primary animate-pulse">
-          جار التحميل...
-        </p>
       </div>
     );
   }
 
-  if (status === "failed" || !shifts || !currentShiftData) {
+  if (status === "failed") {
     return (
-      <div className="min-h-screen flex justify-center items-center text-danger text-xl">
-        حدث خطأ فادح أثناء تحميل التطبيق.
+      <div className="flex justify-center items-center h-screen">
+        <p>فشل تحميل التطبيق. يرجى المحاولة مرة أخرى لاحقًا.</p>
       </div>
     );
   }
 
   return (
-    <>
-      <ToastContainer
-        position="top-left"
-        autoClose={3500}
-        hideProgressBar={false}
-        newestOnTop={true}
-        closeOnClick
-        rtl={true}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
+    <div className="container mx-auto p-4 md:p-6 text-light-text dark:text-dark-text min-h-screen">
+      <Header
         theme={theme}
+        onThemeToggle={handleThemeToggle}
+        onClockToggle={() => setIsClockVisible((prev) => !prev)}
+        currentPage={currentPage}
+        onNavigate={(page) => dispatch(setReduxCurrentPage(page))}
       />
+
+      {currentPage === "dashboard" && isClockVisible && (
+        <Clock
+          dateFormat={dateFormat}
+          onDateFormatToggle={handleDateFormatToggle}
+        />
+      )}
+
+      {currentPage === "dashboard" && currentShiftData && (
+        <div className="animate-fade-in-down">
+          <ShiftTabs currentShiftKey={currentShiftKey} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <DashboardCard
+              title="عدد الزوار"
+              className="flex flex-col items-center justify-center min-h-[20rem]"
+            >
+              <p className="text-8xl font-bold text-light-text dark:text-dark-text">
+                {dayTotalVisitors}
+              </p>
+            </DashboardCard>
+
+            <DashboardCard title="الإحصائيات المساندة">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {CONFIG.COUNTER_KEYS.map((key) => (
+                  <Counter
+                    key={key}
+                    label={CONFIG.COUNTER_NAMES_AR[key]}
+                    value={currentShiftData[key]}
+                    onUpdate={(op, val) => handleCounterChange(key, op, val)}
+                  />
+                ))}
+              </div>
+            </DashboardCard>
+
+            <div className="lg:col-span-2">
+              <VisitorRegistration
+                shiftData={currentShiftData}
+                allCountries={allCountries}
+                onAddOrUpdateCountry={handleAddOrUpdateCountry}
+                onDeleteCountry={handleDeleteCountry}
+                onUpdateVisitors={handleUpdateCountryVisitors}
+                onShowAddCountryModal={handleShowAddCountryModal}
+                showNotification={showNotification}
+              />
+            </div>
+
+            <div className="lg:col-span-2">
+              <SessionSummary
+                shifts={shifts}
+                currentShiftKey={currentShiftKey}
+              />
+            </div>
+          </div>
+
+          <Controls
+            onExportExcel={handleExportExcel}
+            onExportPdf={handleExportPdf}
+            onSaveToHistory={handleSaveToHistory}
+          />
+
+          <SessionHistoryView
+            history={sessionHistory}
+            onDeleteShift={handleDeleteHistoryShift}
+            onDeleteDay={handleDeleteHistoryDay}
+            onDeleteSelectedDays={handleDeleteSelectedHistoryDays}
+            onShowDeleteByMonthModal={handleShowDeleteByMonthModal}
+            onExportShift={(dateKey, shiftKey) =>
+              exportService.exportHistoricalShiftToPDF(
+                dateKey,
+                shiftKey,
+                sessionHistory[dateKey],
+                allCountries
+              )
+            }
+            onExportDay={(dateKey) =>
+              exportService.exportHistoricalDayToPDF(
+                dateKey,
+                sessionHistory[dateKey],
+                allCountries
+              )
+            }
+            onShowCountriesModal={handleShowCountriesModal}
+            isAdvancedDeleteEnabled={isAdvancedDeleteEnabled}
+            onRequestAdvancedDelete={handleRequestAdvancedDelete}
+            dateFormat={dateFormat}
+          />
+        </div>
+      )}
+
+      {currentPage === "reports" && currentShiftData && (
+        <DailyReport
+          currentShiftKey={currentShiftKey}
+          currentShiftName={CONFIG.SHIFT_NAMES_AR[currentShiftKey]}
+          shiftDataForReport={currentShiftData}
+          allReviewers={allReviewers}
+          onShowAddReviewerModal={handleShowAddReviewerModal}
+          theme={theme}
+          onNavigate={(page) => dispatch(setReduxCurrentPage(page))}
+        />
+      )}
+
+      {currentPage === "links" && (
+        <LinksPage
+          links={links}
+          categories={linkCategories}
+          onAddLink={() => handleShowAddEditLinkModal()}
+          onEditLink={(link: LinkItem) => handleShowAddEditLinkModal(link)}
+          onDeleteLink={handleDeleteLink}
+          onManageCategories={handleShowManageCategoriesModal}
+        />
+      )}
 
       <Modal
         modalState={modalState}
@@ -614,16 +612,18 @@ export default function App() {
         onUpdateCategoryOrder={handleUpdateCategoryOrder}
       />
 
-      <div className="container mx-auto p-4 md:p-6 max-w-screen-xl">
-        <Header
-          theme={theme}
-          onThemeToggle={handleThemeToggle}
-          onClockToggle={() => setIsClockVisible((v) => !v)}
-          currentPage={currentPage}
-          onNavigate={(page) => dispatch(setReduxCurrentPage(page))}
-        />
-        {renderPage()}
-      </div>
-    </>
+      <ToastContainer
+        position="top-left"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={true}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme={theme}
+      />
+    </div>
   );
 }

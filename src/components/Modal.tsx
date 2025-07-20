@@ -4,7 +4,7 @@ import ReactCrop, {
   makeAspectCrop,
   type Crop,
 } from "react-image-crop";
-import { FiX, FiMenu, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiX, FiMenu, FiEdit2, FiTrash2 } from "react-icons/fi";
 
 import {
   ModalState,
@@ -74,13 +74,16 @@ const Modal: React.FC<ModalProps> = ({
   const [linkImageBase64, setLinkImageBase64] = useState("");
 
   // State for Manage Categories modal
-  const [managedCategories, setManagedCategories] = useState<LinkCategory[]>([]);
+  const [managedCategories, setManagedCategories] = useState<LinkCategory[]>(
+    []
+  );
   const [newCategoryName, setNewCategoryName] = useState("");
-  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(
+    null
+  );
   const [editingCategoryName, setEditingCategoryName] = useState("");
   const dragItem = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
-
 
   // State for Image Cropper
   const [sourceImage, setSourceImage] = useState<string | null>(null);
@@ -100,13 +103,13 @@ const Modal: React.FC<ModalProps> = ({
     setSourceImage(null);
     setCrop(undefined);
   };
-  
+
   const resetCategoryState = () => {
-    setManagedCategories([...linkCategories].sort((a,b) => a.order - b.order));
+    setManagedCategories([...linkCategories].sort((a, b) => a.order - b.order));
     setNewCategoryName("");
     setEditingCategoryId(null);
     setEditingCategoryName("");
-  }
+  };
 
   // This effect handles opening the cropper modal when a source image is set
   useEffect(() => {
@@ -149,8 +152,8 @@ const Modal: React.FC<ModalProps> = ({
         // ADD MODE
         resetLinkState();
       }
-    } else if (type === 'manageCategories') {
-        resetCategoryState();
+    } else if (type === "manageCategories") {
+      resetCategoryState();
     }
   }, [modalState.type, modalState.data, linkCategories]);
 
@@ -191,7 +194,6 @@ const Modal: React.FC<ModalProps> = ({
     if (selectedYear > 0 && selectedMonth > 0) {
       onDeleteByMonth(selectedYear, selectedMonth);
     }
-    closeModal();
   };
 
   const handleLinkSubmit = () => {
@@ -209,43 +211,42 @@ const Modal: React.FC<ModalProps> = ({
   };
 
   // --- Category Management Handlers ---
-    const handleAddCategory = () => {
-        if (newCategoryName.trim() && onAddCategory) {
-            onAddCategory(newCategoryName.trim());
-            setNewCategoryName('');
-        }
-    };
-    
-    const handleStartEditingCategory = (category: LinkCategory) => {
-        setEditingCategoryId(category.id);
-        setEditingCategoryName(category.name);
-    };
+  const handleAddCategory = () => {
+    if (newCategoryName.trim() && onAddCategory) {
+      onAddCategory(newCategoryName.trim());
+      setNewCategoryName("");
+    }
+  };
 
-    const handleCancelEditingCategory = () => {
-        setEditingCategoryId(null);
-        setEditingCategoryName('');
-    };
-    
-    const handleSaveEditingCategory = () => {
-        if (editingCategoryId && editingCategoryName.trim() && onUpdateCategory) {
-            onUpdateCategory(editingCategoryId, editingCategoryName.trim());
-        }
-        handleCancelEditingCategory();
-    };
+  const handleStartEditingCategory = (category: LinkCategory) => {
+    setEditingCategoryId(category.id);
+    setEditingCategoryName(category.name);
+  };
 
-    const handleDragSort = () => {
-        if (dragItem.current === null || dragOverItem.current === null) return;
-        const newCategories = [...managedCategories];
-        const [reorderedItem] = newCategories.splice(dragItem.current, 1);
-        newCategories.splice(dragOverItem.current, 0, reorderedItem);
-        
-        dragItem.current = null;
-        dragOverItem.current = null;
-        
-        setManagedCategories(newCategories);
-        onUpdateCategoryOrder?.(newCategories);
-    };
+  const handleCancelEditingCategory = () => {
+    setEditingCategoryId(null);
+    setEditingCategoryName("");
+  };
 
+  const handleSaveEditingCategory = () => {
+    if (editingCategoryId && editingCategoryName.trim() && onUpdateCategory) {
+      onUpdateCategory(editingCategoryId, editingCategoryName.trim());
+    }
+    handleCancelEditingCategory();
+  };
+
+  const handleDragSort = () => {
+    if (dragItem.current === null || dragOverItem.current === null) return;
+    const newCategories = [...managedCategories];
+    const [reorderedItem] = newCategories.splice(dragItem.current, 1);
+    newCategories.splice(dragOverItem.current, 0, reorderedItem);
+
+    dragItem.current = null;
+    dragOverItem.current = null;
+
+    setManagedCategories(newCategories);
+    onUpdateCategoryOrder?.(newCategories);
+  };
 
   // --- Cropper Functions ---
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -317,7 +318,7 @@ const Modal: React.FC<ModalProps> = ({
     const base64Image = canvas.toDataURL("image/jpeg");
     setLinkImageBase64(base64Image);
     setImagePreview(base64Image);
-    
+
     // Close the cropper and clear the source to prevent re-opening.
     setIsCropping(false);
     setSourceImage(null);
@@ -415,83 +416,117 @@ const Modal: React.FC<ModalProps> = ({
         );
       }
       case "manageCategories": {
-          return (
-              <>
-                  <h3 className="text-2xl font-bold mb-6 text-primary">إدارة التصنيفات</h3>
-                  <div className="flex flex-col gap-4 text-right">
-                      {/* Add new category form */}
-                      <form onSubmit={(e) => { e.preventDefault(); handleAddCategory(); }} className="flex gap-2 mb-4">
-                           <input
-                              type="text"
-                              value={newCategoryName}
-                              onChange={(e) => setNewCategoryName(e.target.value)}
-                              placeholder="اسم التصنيف الجديد..."
-                              className="flex-grow p-3 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
-                          />
-                          <button type="submit" className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors">
-                              إضافة
-                          </button>
-                      </form>
+        return (
+          <>
+            <h3 className="text-2xl font-bold mb-6 text-primary">
+              إدارة التصنيفات
+            </h3>
+            <div className="flex flex-col gap-4 text-right">
+              {/* Add new category form */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleAddCategory();
+                }}
+                className="flex gap-2 mb-4"
+              >
+                <input
+                  type="text"
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                  placeholder="اسم التصنيف الجديد..."
+                  className="flex-grow p-3 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                />
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors"
+                >
+                  إضافة
+                </button>
+              </form>
 
-                      {/* List of categories */}
-                      <div className="space-y-2 max-h-80 overflow-y-auto pr-2 -mr-2">
-                          {managedCategories.map((cat, index) => (
-                              <div
-                                  key={cat.id}
-                                  draggable
-                                  onDragStart={() => (dragItem.current = index)}
-                                  onDragEnter={() => (dragOverItem.current = index)}
-                                  onDragEnd={handleDragSort}
-                                  onDragOver={(e) => e.preventDefault()}
-                                  className={`flex items-center justify-between p-3 rounded-lg cursor-grab transition-all duration-300
-                                      ${dragItem.current === index ? 'opacity-50 scale-105 shadow-lg' : 'bg-light-bg dark:bg-dark-bg'}`}
-                                >
-                                  <div className="flex items-center gap-3 flex-grow">
-                                     <FiMenu className="w-5 h-5 text-gray-400" />
-                                    {editingCategoryId === cat.id ? (
-                                        <form onSubmit={(e) => { e.preventDefault(); handleSaveEditingCategory(); }} className="flex-grow">
-                                            <input
-                                                type="text"
-                                                value={editingCategoryName}
-                                                onChange={(e) => setEditingCategoryName(e.target.value)}
-                                                onBlur={handleSaveEditingCategory}
-                                                onKeyDown={(e) => { if (e.key === 'Escape') handleCancelEditingCategory(); }}
-                                                className="bg-transparent border-b-2 border-primary w-full focus:outline-none"
-                                                autoFocus
-                                            />
-                                        </form>
-                                    ) : (
-                                        <span className="flex-grow">{cat.name}</span>
-                                    )}
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                      <button onClick={() => handleStartEditingCategory(cat)} className="p-1 rounded-full text-gray-500 hover:text-primary hover:bg-primary/10 transition-colors">
-                                          <FiEdit2 className="w-5 h-5" />
-                                      </button>
-                                      <button onClick={() => onDeleteCategory?.(cat.id)} className="p-1 rounded-full text-gray-500 hover:text-danger hover:bg-danger/10 transition-colors">
-                                          <FiTrash2 className="w-5 h-5" />
-                                      </button>
-                                  </div>
-                              </div>
-                          ))}
-                      </div>
-                  </div>
-                  <div className="flex justify-center gap-4 mt-8">
+              {/* List of categories */}
+              <div className="space-y-2 max-h-80 overflow-y-auto pr-2 -mr-2">
+                {managedCategories.map((cat, index) => (
+                  <div
+                    key={cat.id}
+                    draggable
+                    onDragStart={() => (dragItem.current = index)}
+                    onDragEnter={() => (dragOverItem.current = index)}
+                    onDragEnd={handleDragSort}
+                    onDragOver={(e) => e.preventDefault()}
+                    className={`flex items-center justify-between p-3 rounded-lg cursor-grab transition-all duration-300
+                                      ${
+                                        dragItem.current === index
+                                          ? "opacity-50 scale-105 shadow-lg"
+                                          : "bg-light-bg dark:bg-dark-bg"
+                                      }`}
+                  >
+                    <div className="flex items-center gap-3 flex-grow">
+                      <FiMenu className="w-5 h-5 text-gray-400" />
+                      {editingCategoryId === cat.id ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            handleSaveEditingCategory();
+                          }}
+                          className="flex-grow"
+                        >
+                          <input
+                            type="text"
+                            value={editingCategoryName}
+                            onChange={(e) =>
+                              setEditingCategoryName(e.target.value)
+                            }
+                            onBlur={handleSaveEditingCategory}
+                            onKeyDown={(e) => {
+                              if (e.key === "Escape")
+                                handleCancelEditingCategory();
+                            }}
+                            className="bg-transparent border-b-2 border-primary w-full focus:outline-none"
+                            autoFocus
+                          />
+                        </form>
+                      ) : (
+                        <span className="flex-grow">{cat.name}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
                       <button
-                          onClick={closeModal}
-                          className="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                        onClick={() => handleStartEditingCategory(cat)}
+                        className="p-1 rounded-full text-gray-500 hover:text-primary hover:bg-primary/10 transition-colors"
                       >
-                          إغلاق
+                        <FiEdit2 className="w-5 h-5" />
                       </button>
+                      <button
+                        onClick={() => onDeleteCategory?.(cat.id)}
+                        className="p-1 rounded-full text-gray-500 hover:text-danger hover:bg-danger/10 transition-colors"
+                      >
+                        <FiTrash2 className="w-5 h-5" />
+                      </button>
+                    </div>
                   </div>
-              </>
-          );
+                ))}
+              </div>
+            </div>
+            <div className="flex justify-center gap-4 mt-8">
+              <button
+                onClick={closeModal}
+                className="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+              >
+                إغلاق
+              </button>
+            </div>
+          </>
+        );
       }
       case "addEditLink": {
         if (isCropping) {
           return (
             <>
-              <h3 className="text-2xl font-bold mb-4 text-primary">قص الصورة</h3>
+              <h3 className="text-2xl font-bold mb-4 text-primary">
+                قص الصورة
+              </h3>
               {sourceImage && (
                 <div className="flex flex-col items-center gap-4">
                   <ReactCrop
@@ -500,11 +535,7 @@ const Modal: React.FC<ModalProps> = ({
                     aspect={aspect}
                     className="max-w-full"
                   >
-                    <img
-                      src={sourceImage}
-                      onLoad={onImageLoad}
-                      alt="Crop me"
-                    />
+                    <img src={sourceImage} onLoad={onImageLoad} alt="Crop me" />
                   </ReactCrop>
                 </div>
               )}

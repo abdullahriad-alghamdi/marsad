@@ -71,13 +71,13 @@ const DailyReportStyles = () => (
 
         .input-group { display: flex; flex-direction: column; gap: 0.75rem; }
         .input-group label { font-weight: 600; font-size: 1.1rem; color: var(--label-color); }
-        .input-group input[type="text"], .input-group textarea {
+        .input-group input[type="text"], .input-group input[type="number"], .input-group textarea {
             width: 100%; padding: 0.85rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem;
             transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box;
             background-color: var(--c-bg);
             color: var(--c-text);
         }
-        .input-group input[type="text"]:focus, .input-group textarea:focus {
+        .input-group input[type="text"]:focus, .input-group input[type="number"]:focus, .input-group textarea:focus {
             outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 25%, transparent);
         }
         .input-group textarea { resize: vertical; min-height: 80px; }
@@ -92,7 +92,6 @@ const DailyReportStyles = () => (
             box-shadow: 0 4px 12px rgba(0,0,0,0.05);
             border-radius: var(--border-radius);
             margin-bottom: 2rem;
-            overflow: hidden;
             border: 1px solid var(--border-color);
         }
         .dark .tabs-container {
@@ -100,8 +99,8 @@ const DailyReportStyles = () => (
         }
         .tab-button {
             flex: 1;
-            padding: 1rem;
-            font-size: 1.1rem;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
             font-weight: 700;
             text-align: center;
             cursor: pointer;
@@ -276,29 +275,46 @@ const DailyReportStyles = () => (
 
         /* Controls Bar */
         .controls-bar {
-            position: fixed; bottom: 0; left: 0; right: 0; background: color-mix(in srgb, var(--card-bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            padding: 1rem 2rem; border-top: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem; z-index: 10;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: color-mix(in srgb, var(--card-bg) 90%, transparent);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 1rem;
+            z-index: 10;
         }
-
-        .btn-generate-pdf {
-            display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1.75rem; font-size: 1.1rem;
-            border-radius: 8px; border: 1px solid transparent; cursor: pointer; font-weight: 700; transition: all 0.2s;
-            background-color: var(--primary-color); color: white;
-        }
-
-        .btn-generate-pdf:hover { background-color: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
-
-        .btn-secondary-report {
+        .btn-generate-pdf, .btn-secondary-report {
             display: flex;
             align-items: center;
             gap: 0.75rem;
             padding: 0.8rem 1.75rem;
             font-size: 1.1rem;
             border-radius: 8px;
-            border: 1px solid var(--border-color);
+            border: 1px solid transparent;
             cursor: pointer;
             font-weight: 700;
             transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-generate-pdf {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-generate-pdf:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .btn-secondary-report {
+            border: 1px solid var(--border-color);
             background-color: var(--card-bg);
             color: var(--text-color);
         }
@@ -306,9 +322,9 @@ const DailyReportStyles = () => (
             background-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
             border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
             transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
-        .btn-secondary-report svg {
+        .btn-secondary-report svg, .btn-generate-pdf svg {
             width: 1.25rem;
             height: 1.25rem;
             transition: transform 0.2s ease-out;
@@ -318,22 +334,31 @@ const DailyReportStyles = () => (
         }
 
         @media (max-width: 768px) {
-            .interactive-form { padding: 1rem 0.5rem 150px 0.5rem; gap: 1.5rem; }
+            .interactive-form { padding: 1rem 0.5rem 120px 0.5rem; }
             .card { padding: 1.5rem; }
             .grid-2-col, .grid-responsive-5-col { grid-template-columns: 1fr; gap: 1.5rem; }
-            .controls-bar { flex-direction: column-reverse; align-items: stretch; text-align: center; }
-            .btn-generate-pdf, .btn-secondary-report { justify-content: center; }
+            
+            .tabs-container {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tab-button {
+                padding: 1rem;
+            }
+             .controls-bar {
+                padding: 0.75rem 1rem;
+            }
         }
 
         /* --- PDF Template Styles --- */
         /* These styles are specifically for the hidden HTML element that html2canvas captures.
            They should use explicit values instead of CSS variables for maximum reliability and consistency. */
         .pdf-template-container {
-            /* Basic A4 dimensions in pixels for a standard 96 DPI, adjusted for padding */
-            /* 210mm = 794px, 297mm = 1123px. Total padding of 20mm (10mm left/right, 10mm top/bottom) */
-            width: 794px; /* A4 width */
-            min-height: 1123px; /* A4 height */
-            padding: 37.79px; /* Equivalent to 10mm at 96dpi (1mm = 3.779px) */
+            width: 210mm; /* A4 width */
+            min-height: 297mm; /* A4 height */
+            padding: 0; /* No padding for maximum width */
             background: white; /* Ensure a white background for print */
             color: black; /* Ensure black text for print */
             font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;

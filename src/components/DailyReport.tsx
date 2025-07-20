@@ -10,9 +10,11 @@ import { toast } from "react-toastify";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DailyReportStyles from "./DailyReportStyles";
-import SignaturePadAdvanced from "./SignaturePadAdvanced";
+import SignaturePadAdvanced, {
+  SignaturePadAdvancedRef,
+} from "./SignaturePadAdvanced";
 import type { ShiftData, ReviewerDefinition, Theme, ShiftKey } from "../types";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowRight, FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
 
 // --- Constants and Type Definitions ---
 
@@ -145,19 +147,23 @@ const InputGroup = ({
   name,
   value,
   onChange,
+  type = "text",
   children,
 }: {
   label: string;
   name?: string;
   value?: string;
-  onChange?: any;
+  onChange?: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => void;
+  type?: string;
   children?: React.ReactNode;
 }) => (
   <div className="input-group">
     <label htmlFor={name}>{label}</label>
     {children || (
       <input
-        type="text"
+        type={type}
         id={name}
         name={name}
         value={value}
@@ -175,8 +181,12 @@ const ChecklistItemAccordion = ({
   onToggle,
 }: {
   item: string;
-  data: any;
-  onChange: any;
+  data: { status: string | null; actionTaken: boolean; details: string };
+  onChange: (
+    item: string,
+    field: "status" | "details" | "actionTaken",
+    value: string | boolean
+  ) => void;
   isOpen: boolean;
   onToggle: () => void;
 }) => {
@@ -321,7 +331,30 @@ const ReviewerSelector: React.FC<{
   );
 };
 
-const InteractiveForm: React.FC<any> = (props) => {
+interface InteractiveFormProps {
+  state: FormState;
+  generatePdf: () => Promise<void>;
+  handleInputChange: (
+    section: keyof FormState,
+    name: string,
+    value: string
+  ) => void;
+  handleChecklistChange: (
+    item: string,
+    field: "status" | "details" | "actionTaken",
+    value: string | boolean
+  ) => void;
+  handleSelectedReviewersChange: (reviewers: ReviewerDefinition[]) => void;
+  handleSignatureChange: (padIndex: number, dataUrl: string) => void;
+  onNavigate: (page: "dashboard" | "reports") => void;
+  allReviewers: ReviewerDefinition[];
+  onShowAddReviewerModal: (searchedName?: string) => void;
+  signaturePadRef1: React.RefObject<SignaturePadAdvancedRef | null>;
+  signaturePadRef2: React.RefObject<SignaturePadAdvancedRef | null>;
+  signaturePadRef3: React.RefObject<SignaturePadAdvancedRef | null>;
+}
+
+const InteractiveForm: React.FC<InteractiveFormProps> = (props) => {
   const {
     state,
     generatePdf,
@@ -334,42 +367,50 @@ const InteractiveForm: React.FC<any> = (props) => {
   const [openChecklistItem, setOpenChecklistItem] = useState<string | null>(
     null
   );
-  const [activeTab, setActiveTab] = useState("basics");
+  const [currentStep, setCurrentStep] = useState(0);
 
-  const TABS = {
-    BASICS: { id: "basics", label: "الأساسيات" },
-    CHECKLIST: { id: "checklist", label: "قائمة التحقق" },
-    STATS: { id: "stats", label: "الإحصائيات" },
-    FINAL: { id: "final", label: "التفاصيل النهائية" },
-  };
+  const WIZARD_STEPS = [
+    { id: "basics", label: "المعلومات الأساسية" },
+    { id: "checklist", label: "قائمة الفحص اليومي" },
+    { id: "stats", label: "الإحصائيات الرقمية" },
+    { id: "final", label: "الملاحظات والتواقيع" },
+  ];
+
+  const handleNext = () =>
+    setCurrentStep((prev) => Math.min(prev + 1, WIZARD_STEPS.length - 1));
+  const handlePrev = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
+  const isLastStep = currentStep === WIZARD_STEPS.length - 1;
 
   return (
     <div className="interactive-form" dir="rtl">
       <header className="app-header">
-        <h1>التقرير اليومي</h1>
+        <h1 className="hidden md:block">التقرير اليومي</h1>
+        <h2 className="md:hidden text-2xl font-bold text-center text-primary mb-4">
+          {WIZARD_STEPS[currentStep].label}
+        </h2>
       </header>
 
       <div className="tabs-container">
-        {Object.values(TABS).map((tab) => (
+        {WIZARD_STEPS.map((step, index) => (
           <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`tab-button ${activeTab === tab.id ? "active" : ""}`}
+            key={step.id}
+            onClick={() => setCurrentStep(index)}
+            className={`tab-button ${currentStep === index ? "active" : ""}`}
           >
-            {tab.label}
+            {step.label}
           </button>
         ))}
       </div>
 
       <div className="tab-content-wrapper">
-        {activeTab === TABS.BASICS.id && (
+        {currentStep === 0 && (
           <FormSection title="تفاصيل التقرير">
             <div className="grid-2-col">
               <InputGroup
                 label="التاريخ"
                 name="date"
                 value={state.headerData.date}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange("headerData", e.target.name, e.target.value)
                 }
               />
@@ -377,7 +418,7 @@ const InteractiveForm: React.FC<any> = (props) => {
                 label="وقت المناوبة"
                 name="shiftTime"
                 value={state.headerData.shiftTime}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange("headerData", e.target.name, e.target.value)
                 }
               />
@@ -386,7 +427,7 @@ const InteractiveForm: React.FC<any> = (props) => {
               label="المدينة/الموقع"
               name="cityAr"
               value={state.headerData.cityAr}
-              onChange={(e: any) =>
+              onChange={(e) =>
                 handleInputChange("headerData", e.target.name, e.target.value)
               }
             />
@@ -394,7 +435,7 @@ const InteractiveForm: React.FC<any> = (props) => {
               label="الصالة"
               name="terminal"
               value={state.headerData.terminal}
-              onChange={(e: any) =>
+              onChange={(e) =>
                 handleInputChange("headerData", e.target.name, e.target.value)
               }
             />
@@ -408,14 +449,14 @@ const InteractiveForm: React.FC<any> = (props) => {
               label="المنصب"
               name="positionAr"
               value={state.headerData.positionAr}
-              onChange={(e: any) =>
+              onChange={(e) =>
                 handleInputChange("headerData", e.target.name, e.target.value)
               }
             />
           </FormSection>
         )}
 
-        {activeTab === TABS.CHECKLIST.id && (
+        {currentStep === 1 && (
           <FormSection title="قائمة التحقق">
             <div className="accordion-container">
               {checklistItems.map((item) => (
@@ -436,14 +477,15 @@ const InteractiveForm: React.FC<any> = (props) => {
           </FormSection>
         )}
 
-        {activeTab === TABS.STATS.id && (
+        {currentStep === 2 && (
           <FormSection title="الإحصائيات اليومية">
             <div className="grid-2-col">
               <InputGroup
                 label="خرائط مع شرح"
                 name="mapsWithExplain"
+                type="number"
                 value={state.numericalData.mapsWithExplain}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange(
                     "numericalData",
                     e.target.name,
@@ -454,8 +496,9 @@ const InteractiveForm: React.FC<any> = (props) => {
               <InputGroup
                 label="خرائط بدون شرح"
                 name="mapsWithoutExplanation"
+                type="number"
                 value={state.numericalData.mapsWithoutExplanation}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange(
                     "numericalData",
                     e.target.name,
@@ -468,8 +511,9 @@ const InteractiveForm: React.FC<any> = (props) => {
               <InputGroup
                 label="عدد الزوار"
                 name="visitorsCount"
+                type="number"
                 value={state.numericalData.visitorsCount}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange(
                     "numericalData",
                     e.target.name,
@@ -480,8 +524,9 @@ const InteractiveForm: React.FC<any> = (props) => {
               <InputGroup
                 label="خرائط"
                 name="mapsDistribution"
+                type="number"
                 value={state.numericalData.mapsDistribution}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange(
                     "numericalData",
                     e.target.name,
@@ -492,8 +537,9 @@ const InteractiveForm: React.FC<any> = (props) => {
               <InputGroup
                 label="باقات"
                 name="packages"
+                type="number"
                 value={state.numericalData.packages}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange(
                     "numericalData",
                     e.target.name,
@@ -504,8 +550,9 @@ const InteractiveForm: React.FC<any> = (props) => {
               <InputGroup
                 label="CRM"
                 name="crm"
+                type="number"
                 value={state.numericalData.crm}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange(
                     "numericalData",
                     e.target.name,
@@ -516,8 +563,9 @@ const InteractiveForm: React.FC<any> = (props) => {
               <InputGroup
                 label="لحظة اليوم"
                 name="mod"
+                type="number"
                 value={state.numericalData.mod}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange(
                     "numericalData",
                     e.target.name,
@@ -529,13 +577,13 @@ const InteractiveForm: React.FC<any> = (props) => {
           </FormSection>
         )}
 
-        {activeTab === TABS.FINAL.id && (
-          <FormSection title="التفاصيل النهائية">
+        {currentStep === 3 && (
+          <FormSection title="الملاحظات والتواقيع">
             <InputGroup label="ملاحظات" name="remarks">
               <textarea
                 name="remarks"
                 value={state.remarks}
-                onChange={(e: any) =>
+                onChange={(e) =>
                   handleInputChange("remarks", "remarks", e.target.value)
                 }
                 rows={4}
@@ -575,21 +623,38 @@ const InteractiveForm: React.FC<any> = (props) => {
           className="btn-secondary-report"
           onClick={() => onNavigate("dashboard")}
         >
-          <FiArrowLeft strokeWidth={2} />
-          <span>العودة للوحة التحكم</span>
+          <FiArrowRight strokeWidth={2} />
+          <span className="hidden sm:inline">العودة للوحة التحكم</span>
         </button>
-        <button className="btn-generate-pdf" onClick={generatePdf}>
-          حفظ الملف
-        </button>
+
+        <div className="flex items-center gap-4">
+          {currentStep > 0 && (
+            <button className="btn-secondary-report" onClick={handlePrev}>
+              <FiChevronsRight strokeWidth={2} />
+              <span>السابق</span>
+            </button>
+          )}
+
+          {isLastStep ? (
+            <button className="btn-generate-pdf" onClick={generatePdf}>
+              حفظ الملف
+            </button>
+          ) : (
+            <button className="btn-generate-pdf" onClick={handleNext}>
+              <span>التالي</span>
+              <FiChevronsLeft strokeWidth={2} />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
 };
 
-const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
-  { state },
-  ref
-) => (
+const PdfTemplateComponent: ForwardRefRenderFunction<
+  HTMLDivElement,
+  { state: FormState }
+> = ({ state }, ref) => (
   <div
     className="pdf-template-container"
     ref={ref}
@@ -597,7 +662,6 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
     style={{
       width: "210mm",
       minHeight: "297mm",
-      padding: "10mm",
       boxSizing: "border-box",
       backgroundColor: "#fff",
       color: "#000",
@@ -918,6 +982,62 @@ const PdfTemplateComponent: ForwardRefRenderFunction<HTMLDivElement, any> = (
                 backgroundColor: "#f2f2f2",
               }}
             >
+              Maps with explain
+            </th>
+            <th
+              style={{
+                border: "1px solid #ccc",
+                padding: "3mm",
+                textAlign: "center",
+                backgroundColor: "#f2f2f2",
+              }}
+            >
+              Maps without explanation
+            </th>
+          </tr>
+          <tr>
+            <td
+              style={{
+                border: "1px solid #ccc",
+                padding: "2mm",
+                fontSize: "16px",
+                fontWeight: "bold",
+              }}
+            >
+              {state.numericalData.mapsWithExplain}
+            </td>
+            <td
+              style={{
+                border: "1px solid #ccc",
+                padding: "2mm",
+                fontSize: "16px",
+                fontWeight: "bold",
+              }}
+            >
+              {state.numericalData.mapsWithoutExplanation}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table
+        className="data-table-main"
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          marginBottom: "10mm",
+          textAlign: "center",
+        }}
+      >
+        <tbody>
+          <tr>
+            <th
+              style={{
+                border: "1px solid #ccc",
+                padding: "3mm",
+                textAlign: "center",
+                backgroundColor: "#f2f2f2",
+              }}
+            >
               Visitors
             </th>
             <th
@@ -1076,7 +1196,6 @@ function DailyReport({
   shiftDataForReport,
   allReviewers,
   onShowAddReviewerModal,
-  theme,
   onNavigate,
 }: DailyReportProps) {
   const getInitialState = useCallback((): FormState => {
@@ -1118,9 +1237,9 @@ function DailyReport({
 
   const [formState, setFormState] = useState<FormState>(getInitialState());
 
-  const signaturePadRef1 = useRef<any>(null);
-  const signaturePadRef2 = useRef<any>(null);
-  const signaturePadRef3 = useRef<any>(null);
+  const signaturePadRef1 = useRef<SignaturePadAdvancedRef | null>(null);
+  const signaturePadRef2 = useRef<SignaturePadAdvancedRef | null>(null);
+  const signaturePadRef3 = useRef<SignaturePadAdvancedRef | null>(null);
   const pdfTemplateRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1266,7 +1385,7 @@ function DailyReport({
       const pdfHeight = pdf.internal.pageSize.getHeight();
 
       const canvasAspectRatio = canvas.width / canvas.height;
-      const margin = 10; // Increased margin
+      const margin = 0; // No margin for wider content
       const contentWidth = pdfWidth - margin * 2;
       const contentHeight = pdfHeight - margin * 2;
 
@@ -1323,7 +1442,6 @@ function DailyReport({
     signaturePadRef1,
     signaturePadRef2,
     signaturePadRef3,
-    theme,
     onNavigate,
   };
 
