@@ -1,21 +1,31 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { toast } from 'react-toastify';
-import * as firebaseService from '../services/firebaseService';
-import { AppState, ShiftKey, CounterKey, ShiftData, CountryDefinition, ReviewerDefinition, LinkCategory, LinkItem } from '../types';
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import { toast } from "react-toastify";
+import * as firebaseService from "../services/firebaseService";
+import {
+  AppState,
+  ShiftKey,
+  CounterKey,
+  ShiftData,
+  CountryDefinition,
+  ReviewerDefinition,
+  LinkCategory,
+  LinkItem,
+  Theme,
+} from "../types";
 
-type AppStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
+type AppStatus = "idle" | "loading" | "succeeded" | "failed";
 
 interface AppSliceState extends AppState {
   status: AppStatus;
   error: string | null;
-  currentPage: 'dashboard' | 'reports' | 'links';
+  currentPage: "dashboard" | "reports" | "links";
 }
 
 const initialState: AppSliceState = {
   ...firebaseService.getDefaultAppState(),
-  status: 'idle',
+  status: "idle",
   error: null,
-  currentPage: 'dashboard',
+  currentPage: "dashboard",
 };
 
 // --- Async Thunks ---
@@ -28,7 +38,9 @@ export const initializeAppState = createAsyncThunk(
       const data = await firebaseService.loadInitialData();
       return data;
     } catch (error) {
-      toast.error("فشل تحميل البيانات الأولية. سيتم استخدام الإعدادات الافتراضية.");
+      toast.error(
+        "فشل تحميل البيانات الأولية. سيتم استخدام الإعدادات الافتراضية."
+      );
       return rejectWithValue("فشل تحميل البيانات الأولية من Firebase.");
     }
   }
@@ -36,10 +48,19 @@ export const initializeAppState = createAsyncThunk(
 
 export const updateTheme = createAsyncThunk(
   "app/updateTheme",
-  async (newTheme: "light" | "dark", { dispatch }) => {
+  async (newTheme: Theme, { dispatch }) => {
     dispatch(appSlice.actions.setTheme(newTheme));
     await firebaseService.updateTheme(newTheme);
     return newTheme;
+  }
+);
+
+export const updateDateFormat = createAsyncThunk(
+  "app/updateDateFormat",
+  async (newFormat: "gregorian" | "hijri", { dispatch }) => {
+    dispatch(appSlice.actions.setDateFormat(newFormat));
+    await firebaseService.updateDateFormat(newFormat);
+    return newFormat;
   }
 );
 
@@ -305,9 +326,7 @@ export const addNewCountryDefinition = createAsyncThunk(
       state.app.allCountries
     );
     if (result.success && result.newCountry) {
-      toast.success(
-        `تمت إضافة الدولة ${result.newCountry.arabicName} بنجاح.`
-      );
+      toast.success(`تمت إضافة الدولة ${result.newCountry.arabicName} بنجاح.`);
       return result.newCountry;
     }
     toast.error(result.error || "حدث خطأ غير متوقع.");
@@ -341,98 +360,110 @@ export const addNewReviewerDefinition = createAsyncThunk(
 // --- Links Thunks ---
 
 export const addLinkCategory = createAsyncThunk(
-    'app/addLinkCategory',
-    async (name: string, { getState, rejectWithValue }) => {
-        if (!name.trim()) return rejectWithValue('اسم التصنيف لا يمكن أن يكون فارغًا.');
-        const state = getState() as { app: AppSliceState };
-        const order = state.app.linkCategories.length;
-        try {
-            const newCategory = await firebaseService.addLinkCategory(name, order);
-            toast.success(`تمت إضافة التصنيف "${name}".`);
-            return newCategory;
-        } catch (error) {
-            toast.error('فشل إضافة التصنيف.');
-            return rejectWithValue('فشل إضافة التصنيف.');
-        }
+  "app/addLinkCategory",
+  async (name: string, { getState, rejectWithValue }) => {
+    if (!name.trim())
+      return rejectWithValue("اسم التصنيف لا يمكن أن يكون فارغًا.");
+    const state = getState() as { app: AppSliceState };
+    const order = state.app.linkCategories.length;
+    try {
+      const newCategory = await firebaseService.addLinkCategory(name, order);
+      toast.success(`تمت إضافة التصنيف "${name}".`);
+      return newCategory;
+    } catch (error) {
+      toast.error("فشل إضافة التصنيف.");
+      return rejectWithValue("فشل إضافة التصنيف.");
     }
+  }
 );
 
 export const updateLinkCategory = createAsyncThunk(
-    'app/updateLinkCategory',
-    async ({ id, name }: { id: string; name: string }, { rejectWithValue }) => {
-        if (!name.trim()) return rejectWithValue('اسم التصنيف لا يمكن أن يكون فارغًا.');
-        try {
-            await firebaseService.updateLinkCategory(id, name);
-            toast.success(`تم تحديث التصنيف إلى "${name}".`);
-            return { id, name };
-        } catch (error) {
-            toast.error('فشل تحديث التصنيف.');
-            return rejectWithValue('فشل تحديث التصنيف.');
-        }
+  "app/updateLinkCategory",
+  async ({ id, name }: { id: string; name: string }, { rejectWithValue }) => {
+    if (!name.trim())
+      return rejectWithValue("اسم التصنيف لا يمكن أن يكون فارغًا.");
+    try {
+      await firebaseService.updateLinkCategory(id, name);
+      toast.success(`تم تحديث التصنيف إلى "${name}".`);
+      return { id, name };
+    } catch (error) {
+      toast.error("فشل تحديث التصنيف.");
+      return rejectWithValue("فشل تحديث التصنيف.");
     }
+  }
 );
 
 export const deleteLinkCategory = createAsyncThunk(
-    'app/deleteLinkCategory',
-    async (id: string, { getState, rejectWithValue }) => {
-        const state = getState() as { app: AppSliceState };
-        if (state.app.links.some(link => link.categoryId === id)) {
-            toast.error('لا يمكن حذف تصنيف يحتوي على روابط.');
-            return rejectWithValue('التصنيف ليس فارغًا.');
-        }
-        try {
-            await firebaseService.deleteLinkCategory(id);
-            toast.success('تم حذف التصنيف.');
-            return id;
-        } catch (error) {
-            toast.error('فشل حذف التصنيف.');
-            return rejectWithValue('فشل حذف التصنيف.');
-        }
+  "app/deleteLinkCategory",
+  async (id: string, { getState, rejectWithValue }) => {
+    const state = getState() as { app: AppSliceState };
+    if (state.app.links.some((link) => link.categoryId === id)) {
+      toast.error("لا يمكن حذف تصنيف يحتوي على روابط.");
+      return rejectWithValue("التصنيف ليس فارغًا.");
     }
+    try {
+      await firebaseService.deleteLinkCategory(id);
+      toast.success("تم حذف التصنيف.");
+      return id;
+    } catch (error) {
+      toast.error("فشل حذف التصنيف.");
+      return rejectWithValue("فشل حذف التصنيف.");
+    }
+  }
 );
 
 export const updateLinkCategoryOrder = createAsyncThunk(
-    'app/updateLinkCategoryOrder',
-    async (orderedCategories: LinkCategory[], { rejectWithValue }) => {
-        try {
-            const updates = orderedCategories.map((cat, index) => ({ id: cat.id, order: index }));
-            await firebaseService.updateLinkCategoryOrder(updates);
-            return orderedCategories.map((cat, index) => ({ ...cat, order: index }));
-        } catch (error) {
-            toast.error('فشل تحديث ترتيب التصنيفات.');
-            return rejectWithValue('فشل تحديث ترتيب التصنيفات.');
-        }
+  "app/updateLinkCategoryOrder",
+  async (orderedCategories: LinkCategory[], { rejectWithValue }) => {
+    try {
+      const updates = orderedCategories.map((cat, index) => ({
+        id: cat.id,
+        order: index,
+      }));
+      await firebaseService.updateLinkCategoryOrder(updates);
+      return orderedCategories.map((cat, index) => ({ ...cat, order: index }));
+    } catch (error) {
+      toast.error("فشل تحديث ترتيب التصنيفات.");
+      return rejectWithValue("فشل تحديث ترتيب التصنيفات.");
     }
+  }
 );
 
-
 export const addOrUpdateLink = createAsyncThunk(
-    'app/addOrUpdateLink',
-    async (linkData: Omit<LinkItem, 'id' | 'imagePublicId'> & { id?: string, imageToUpload?: string, imagePublicId?: string }, { rejectWithValue }) => {
-        try {
-            const savedLink = await firebaseService.addOrUpdateLink(linkData);
-            toast.success(`تم حفظ الرابط "${savedLink.name}".`);
-            return savedLink;
-        } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : 'فشل حفظ الرابط.';
-            toast.error(`فشل الرفع: ${errorMessage}`);
-            return rejectWithValue(errorMessage);
-        }
+  "app/addOrUpdateLink",
+  async (
+    linkData: Omit<LinkItem, "id" | "imagePublicId"> & {
+      id?: string;
+      imageToUpload?: string;
+      imagePublicId?: string;
+    },
+    { rejectWithValue }
+  ) => {
+    try {
+      const savedLink = await firebaseService.addOrUpdateLink(linkData);
+      toast.success(`تم حفظ الرابط "${savedLink.name}".`);
+      return savedLink;
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "فشل حفظ الرابط.";
+      toast.error(`فشل الرفع: ${errorMessage}`);
+      return rejectWithValue(errorMessage);
     }
+  }
 );
 
 export const deleteLink = createAsyncThunk(
-    'app/deleteLink',
-    async (id: string, { rejectWithValue }) => {
-        try {
-            await firebaseService.deleteLink(id);
-            toast.success('تم حذف الرابط.');
-            return id;
-        } catch (error) {
-            toast.error('فشل حذف الرابط.');
-            return rejectWithValue('فشل حذف الرابط.');
-        }
+  "app/deleteLink",
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await firebaseService.deleteLink(id);
+      toast.success("تم حذف الرابط.");
+      return id;
+    } catch (error) {
+      toast.error("فشل حذف الرابط.");
+      return rejectWithValue("فشل حذف الرابط.");
     }
+  }
 );
 
 // --- Slice Definition ---
@@ -441,8 +472,11 @@ const appSlice = createSlice({
   name: "app",
   initialState,
   reducers: {
-    setTheme: (state, action: PayloadAction<"light" | "dark">) => {
+    setTheme: (state, action: PayloadAction<Theme>) => {
       state.theme = action.payload;
+    },
+    setDateFormat: (state, action: PayloadAction<"gregorian" | "hijri">) => {
+      state.dateFormat = action.payload;
     },
     setCurrentShiftKey: (state, action: PayloadAction<ShiftKey>) => {
       state.currentShiftKey = action.payload;
@@ -464,7 +498,10 @@ const appSlice = createSlice({
       const { shiftKey, counterKey, value } = action.payload;
       state.shifts[shiftKey][counterKey] = value;
     },
-    setCurrentPage: (state, action: PayloadAction<"dashboard" | "reports" | "links">) => {
+    setCurrentPage: (
+      state,
+      action: PayloadAction<"dashboard" | "reports" | "links">
+    ) => {
       state.currentPage = action.payload;
     },
   },
@@ -479,6 +516,7 @@ const appSlice = createSlice({
           state.status = "succeeded";
           state.currentShiftKey = action.payload.currentShiftKey;
           state.theme = action.payload.theme;
+          state.dateFormat = action.payload.dateFormat;
           state.shifts = action.payload.shifts;
           state.sessionHistory = action.payload.sessionHistory;
           state.allCountries = action.payload.allCountries;
@@ -558,38 +596,60 @@ const appSlice = createSlice({
         }
       )
       // Link Reducers
-      .addCase(addLinkCategory.fulfilled, (state, action: PayloadAction<LinkCategory>) => {
+      .addCase(
+        addLinkCategory.fulfilled,
+        (state, action: PayloadAction<LinkCategory>) => {
           state.linkCategories.push(action.payload);
           state.linkCategories.sort((a, b) => a.order - b.order);
-      })
-      .addCase(updateLinkCategory.fulfilled, (state, action: PayloadAction<{id: string, name: string}>) => {
-          const index = state.linkCategories.findIndex(c => c.id === action.payload.id);
+        }
+      )
+      .addCase(
+        updateLinkCategory.fulfilled,
+        (state, action: PayloadAction<{ id: string; name: string }>) => {
+          const index = state.linkCategories.findIndex(
+            (c) => c.id === action.payload.id
+          );
           if (index !== -1) {
-              state.linkCategories[index].name = action.payload.name;
+            state.linkCategories[index].name = action.payload.name;
           }
-      })
-      .addCase(updateLinkCategoryOrder.fulfilled, (state, action: PayloadAction<LinkCategory[]>) => {
+        }
+      )
+      .addCase(
+        updateLinkCategoryOrder.fulfilled,
+        (state, action: PayloadAction<LinkCategory[]>) => {
           state.linkCategories = action.payload;
-      })
-      .addCase(deleteLinkCategory.fulfilled, (state, action: PayloadAction<string>) => {
-          state.linkCategories = state.linkCategories.filter(c => c.id !== action.payload);
-      })
-      .addCase(addOrUpdateLink.fulfilled, (state, action: PayloadAction<LinkItem>) => {
-          const index = state.links.findIndex(l => l.id === action.payload.id);
+        }
+      )
+      .addCase(
+        deleteLinkCategory.fulfilled,
+        (state, action: PayloadAction<string>) => {
+          state.linkCategories = state.linkCategories.filter(
+            (c) => c.id !== action.payload
+          );
+        }
+      )
+      .addCase(
+        addOrUpdateLink.fulfilled,
+        (state, action: PayloadAction<LinkItem>) => {
+          const index = state.links.findIndex(
+            (l) => l.id === action.payload.id
+          );
           if (index !== -1) {
-              state.links[index] = action.payload;
+            state.links[index] = action.payload;
           } else {
-              state.links.push(action.payload);
+            state.links.push(action.payload);
           }
-      })
+        }
+      )
       .addCase(deleteLink.fulfilled, (state, action: PayloadAction<string>) => {
-          state.links = state.links.filter(l => l.id !== action.payload);
+        state.links = state.links.filter((l) => l.id !== action.payload);
       });
   },
 });
 
 export const {
   setTheme,
+  setDateFormat,
   setCurrentShiftKey,
   setShiftData,
   updateCounterOptimistic,

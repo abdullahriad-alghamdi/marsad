@@ -18,7 +18,8 @@
     "react-image-crop": "^11.0.10",
     "react-redux": "^9.2.0",
     "react-signature-canvas": "^1.0.7",
-    "react-toastify": "^10.0.6"
+    "react-toastify": "^10.0.6",
+    "country-flag-icons": "^1.5.11"
   },
   "devDependencies": {
     "@types/jspdf": "^2.0.0",

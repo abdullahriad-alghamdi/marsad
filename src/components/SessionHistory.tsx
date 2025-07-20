@@ -3,8 +3,8 @@ import { SessionHistory, ShiftKey, HistoryDay, CountryStat } from "../types.ts";
 import { CONFIG } from "../constants.ts";
 import * as exportService from "../services/exportService.ts";
 import DashboardCard from "./DashboardCard";
-import { FiDownload, FiTrash2, FiChevronDown, FiLock } from 'react-icons/fi';
-import { BsCalendarX } from 'react-icons/bs';
+import { FiDownload, FiTrash2, FiChevronDown, FiLock } from "react-icons/fi";
+import { BsCalendarX } from "react-icons/bs";
 
 // Component for a single, collapsible day in the history view
 const HistoryDayItem: React.FC<{
@@ -20,6 +20,7 @@ const HistoryDayItem: React.FC<{
   onExportDay: (dateKey: string) => void;
   onShowCountriesModal: (countries: CountryStat[], title: string) => void;
   isSelectionEnabled: boolean;
+  dateFormat: "gregorian" | "hijri";
 }> = ({
   dateKey,
   sessionData,
@@ -33,6 +34,7 @@ const HistoryDayItem: React.FC<{
   onExportDay,
   onShowCountriesModal,
   isSelectionEnabled,
+  dateFormat,
 }) => {
   if (!sessionData) return null;
 
@@ -117,6 +119,16 @@ const HistoryDayItem: React.FC<{
     );
   };
 
+  const totalCountries = sessionData.total.countries || [];
+  const totalCountriesList = totalCountries
+    .slice(0, 5)
+    .map((c) => `${c.name}: ${c.visitors}`)
+    .join("، ");
+  const totalCountriesText =
+    totalCountries.length > 5
+      ? `${totalCountriesList}...`
+      : totalCountriesList || "لا يوجد";
+
   return (
     <div className="bg-light-card dark:bg-dark-card rounded-lg shadow-md mb-4 overflow-hidden border border-border">
       <div
@@ -136,7 +148,7 @@ const HistoryDayItem: React.FC<{
             />
           )}
           <span className={isExpanded ? "font-bold text-3xl" : ""}>
-            {exportService.getFormattedDateAr(dateKey)}
+            {exportService.getFormattedDateAr(dateKey, dateFormat)}
           </span>
         </div>
         {!isExpanded && (
@@ -180,7 +192,7 @@ const HistoryDayItem: React.FC<{
                 <th className="p-3">التقييمات</th>
                 <th className="p-3">الخرائط</th>
                 <th className="p-3">لحظة اليوم</th>
-                <th className="p-3">الدول (أعلى 5)</th>
+                <th className="p-3">الدول</th>
                 <th className="p-3 text-left">إجراءات</th>
               </tr>
             </thead>
@@ -193,7 +205,33 @@ const HistoryDayItem: React.FC<{
                 <td className="p-3">{sessionData.total.ratings}</td>
                 <td className="p-3">{sessionData.total.maps}</td>
                 <td className="p-3">{sessionData.total.mod}</td>
-                <td className="p-3"></td>
+                <td
+                  className="p-3 max-w-xs"
+                  title={
+                    totalCountries.length > 0
+                      ? `انقر لعرض القائمة الكاملة (${totalCountries.length} دولة)`
+                      : "لا يوجد دول"
+                  }
+                >
+                  <p
+                    className={`truncate ${
+                      totalCountries.length > 0
+                        ? "cursor-pointer hover:text-primary hover:underline"
+                        : ""
+                    }`}
+                    onClick={(e) => {
+                      if (totalCountries.length > 0) {
+                        e.stopPropagation();
+                        onShowCountriesModal(
+                          totalCountries,
+                          `قائمة الدول الكاملة - المجموع اليومي`
+                        );
+                      }
+                    }}
+                  >
+                    {totalCountriesText}
+                  </p>
+                </td>
                 <td className="p-3 text-left">
                   <div className="flex items-center justify-end gap-2">
                     <button
@@ -240,6 +278,7 @@ interface SessionHistoryViewProps {
   onShowCountriesModal: (countries: CountryStat[], title: string) => void;
   isAdvancedDeleteEnabled: boolean;
   onRequestAdvancedDelete: () => void;
+  dateFormat: "gregorian" | "hijri";
 }
 
 const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
@@ -253,6 +292,7 @@ const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
   onShowCountriesModal,
   isAdvancedDeleteEnabled,
   onRequestAdvancedDelete,
+  dateFormat,
 }) => {
   const [filterDate, setFilterDate] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -477,6 +517,7 @@ const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
             onExportDay={onExportDay}
             onShowCountriesModal={onShowCountriesModal}
             isSelectionEnabled={isAdvancedDeleteEnabled}
+            dateFormat={dateFormat}
           />
         ))}
       </div>

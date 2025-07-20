@@ -15,7 +15,7 @@ export interface CountryStat {
   visitors: number;
 }
 
-export type CounterKey = 'concierges' | 'ratings' | 'maps' | 'mod';
+export type CounterKey = "concierges" | "ratings" | "maps" | "mod";
 
 export interface ShiftData {
   name: string;
@@ -57,7 +57,7 @@ export interface SessionHistory {
   [dateKey: string]: HistoryDay;
 }
 
-export type Theme = 'light' | 'dark';
+export type Theme = "light" | "dark";
 
 export interface LinkCategory {
   id: string;
@@ -74,21 +74,32 @@ export interface LinkItem {
 }
 
 export interface AppState {
-    currentShiftKey: ShiftKey;
-    theme: Theme;
-    shifts: Shifts;
-    sessionHistory: SessionHistory;
-    allCountries: CountryDefinition[];
-    allReviewers: ReviewerDefinition[];
-    links: LinkItem[];
-    linkCategories: LinkCategory[];
+  currentShiftKey: ShiftKey;
+  theme: Theme;
+  dateFormat: "gregorian" | "hijri";
+  shifts: Shifts;
+  sessionHistory: SessionHistory;
+  allCountries: CountryDefinition[];
+  allReviewers: ReviewerDefinition[];
+  links: LinkItem[];
+  linkCategories: LinkCategory[];
 }
 
-export type ModalType = 'alert' | 'confirm' | 'addCountry' | 'addReviewer' | 'deleteMonth' | 'passwordPrompt' | 'showCountries' | 'addEditLink' | 'manageCategories' | null;
+export type ModalType =
+  | "alert"
+  | "confirm"
+  | "addCountry"
+  | "addReviewer"
+  | "deleteMonth"
+  | "passwordPrompt"
+  | "showCountries"
+  | "addEditLink"
+  | "manageCategories"
+  | null;
 
 export interface ModalState {
-    type: ModalType;
-    message?: string;
-    onConfirm?: (value?: any) => void;
-    data?: any;
+  type: ModalType;
+  message?: string;
+  onConfirm?: (value?: any) => void;
+  data?: any;
 }
