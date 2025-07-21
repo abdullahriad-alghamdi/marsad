@@ -9,6 +9,7 @@
     "@reduxjs/toolkit": "^2.8.2",
     "exceljs": "^4.4.0",
     "firebase": "^10.14.1",
+    "flag-icons": "^7.2.3",
     "html2canvas": "^1.4.1",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",
@@ -18,8 +19,7 @@
     "react-image-crop": "^11.0.10",
     "react-redux": "^9.2.0",
     "react-signature-canvas": "^1.0.7",
-    "react-toastify": "^10.0.6",
-    "country-flag-icons": "^1.5.11"
+    "react-toastify": "^10.0.6"
   },
   "devDependencies": {
     "@types/jspdf": "^2.0.0",
