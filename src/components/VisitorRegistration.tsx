@@ -120,7 +120,6 @@ const countryNameToCodeMap: Record<string, keyof typeof Flags> = {
   "Canary Islands": "IC",
   Indonesia: "ID",
   Ireland: "IE",
-  Israel: "IL",
   "Isle of Man": "IM",
   India: "IN",
   "British Indian Ocean Territory": "IO",

@@ -172,7 +172,7 @@ export const updateCountryVisitors = createAsyncThunk(
     else if (operation === "set" && value !== undefined)
       country.visitors = Math.max(0, value);
 
-    newCountries.sort((a, b) => b.visitors - a.visitors);
+    newCountries.sort((a, b) => a.name.localeCompare(b.name, "ar"));
     const updatedShift: ShiftData = {
       ...originalShift,
       countries: newCountries,
