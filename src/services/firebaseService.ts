@@ -271,7 +271,7 @@ export const addOrUpdateCountry = async (
   } else {
     newCountries.push({ name, visitors });
   }
-  newCountries.sort((a, b) => b.visitors - a.visitors);
+  newCountries.sort((a, b) => a.name.localeCompare(b.name, "ar"));
 
   const updatedShift = { ...shiftData, countries: newCountries };
   const countriesRef = ref(
