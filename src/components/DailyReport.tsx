@@ -832,9 +832,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<
                 fontSize: "8pt",
               }}
             >
-              Working/
-              <br />
-              Available
+              Working or Available
             </th>
             <th
               className="status-col h-not-working"
@@ -845,9 +843,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<
                 fontSize: "8pt",
               }}
             >
-              Not Working/
-              <br />
-              Unavailable
+              Neither Working or available
             </th>
             <th
               className="status-col h-needs-repair"
@@ -858,9 +854,7 @@ const PdfTemplateComponent: ForwardRefRenderFunction<
                 fontSize: "8pt",
               }}
             >
-              Needs Repair/
-              <br />
-              Refill
+              Needs Repair or Refill
             </th>
             <th
               className="status-col h-na"
