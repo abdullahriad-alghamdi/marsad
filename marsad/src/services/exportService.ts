@@ -1,4 +1,9 @@
-import { CountryDefinition, HistoryDay, ShiftKey, Shifts } from "../types.ts";
+import type {
+  CountryDefinition,
+  HistoryDay,
+  ShiftKey,
+  Shifts,
+} from "../types/types.ts";
 import { CONFIG } from "../constants.ts";
 
 // Type declarations for window-loaded libraries

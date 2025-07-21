@@ -1,6 +1,0 @@
-{
-  "name": "نسخة من Marsad",
-  "description": "An advanced dashboard to track daily visitors and operational statistics across multiple shifts. It supports data persistence via Firebase, session history, detailed summaries, and data export functionalities to PDF and Excel, with a bilingual interface supporting Arabic and English.",
-  "prompt": "",
-  "requestFramePermissions": []
-}

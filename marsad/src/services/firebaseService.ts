@@ -5,7 +5,7 @@ import {
   getAuth,
   signInAnonymously,
   onAuthStateChanged,
-  Auth,
+  type Auth,
 } from "firebase/auth";
 import {
   getDatabase,
@@ -18,7 +18,7 @@ import {
   Database,
 } from "firebase/database";
 
-import {
+import type {
   AppState,
   CountryDefinition,
   CountryStat,
@@ -33,7 +33,7 @@ import {
   LinkItem,
   LinkCategory,
   Theme,
-} from "../types.ts";
+} from "../types/types";
 import { CONFIG } from "../constants.ts";
 
 let app: firebase.app.App;

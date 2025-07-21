@@ -1,6 +1,6 @@
 import React, { forwardRef } from "react";
 import { CONFIG } from "../constants.ts";
-import { ShiftKey } from "../types.ts";
+import type { ShiftKey } from "../types/types.ts";
 
 interface ShiftTabsProps {
   currentShiftKey: ShiftKey;
