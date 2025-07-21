@@ -1,7 +1,11 @@
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import {
+  createSlice,
+  createAsyncThunk,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
 import { toast } from "react-toastify";
 import * as firebaseService from "../services/firebaseService";
-import {
+import type {
   AppState,
   ShiftKey,
   CounterKey,
@@ -11,7 +15,7 @@ import {
   LinkCategory,
   LinkItem,
   Theme,
-} from "../types";
+} from "../types/types.ts";
 
 type AppStatus = "idle" | "loading" | "succeeded" | "failed";
 

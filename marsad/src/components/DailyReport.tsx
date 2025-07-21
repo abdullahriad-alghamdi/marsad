@@ -4,16 +4,21 @@ import React, {
   useRef,
   forwardRef,
   useCallback,
-  ForwardRefRenderFunction,
+  type ForwardRefRenderFunction,
 } from "react";
 import { toast } from "react-toastify";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DailyReportStyles from "./DailyReportStyles";
 import SignaturePadAdvanced, {
-  SignaturePadAdvancedRef,
+  type SignaturePadAdvancedRef,
 } from "./SignaturePadAdvanced";
-import type { ShiftData, ReviewerDefinition, Theme, ShiftKey } from "../types";
+import type {
+  ShiftData,
+  ReviewerDefinition,
+  Theme,
+  ShiftKey,
+} from "../types/types";
 import { FiArrowRight, FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
 
 // --- Constants and Type Definitions ---

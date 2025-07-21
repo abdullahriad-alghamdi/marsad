@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Shifts, ShiftKey, CounterKey } from "../types.ts";
+import type { Shifts, ShiftKey, CounterKey } from "../types/types.ts";
 import { CONFIG } from "../constants.ts";
 import DashboardCard from "./DashboardCard.tsx";
 import {

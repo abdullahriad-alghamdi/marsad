@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Theme } from "../types.ts";
+import type { Theme } from "../types/types.ts";
 import {
   FiClock,
   FiSun,

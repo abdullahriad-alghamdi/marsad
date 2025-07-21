@@ -28,14 +28,14 @@ import {
   updateDateFormat,
 } from "./store/appSlice";
 
-import {
+import type {
   ModalState,
   ShiftKey,
   CounterKey,
   CountryStat,
   LinkItem,
   LinkCategory,
-} from "./types.ts";
+} from "./types/types.ts";
 import { CONFIG } from "./constants";
 import * as exportService from "./services/exportService";
 

@@ -1,8 +1,13 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { SessionHistory, ShiftKey, HistoryDay, CountryStat } from "../types.ts";
+import type {
+  SessionHistory,
+  ShiftKey,
+  HistoryDay,
+  CountryStat,
+} from "../types/types.ts";
 import { CONFIG } from "../constants.ts";
 import * as exportService from "../services/exportService.ts";
-import DashboardCard from "./DashboardCard";
+import DashboardCard from "./DashboardCard.tsx";
 import { FiDownload, FiTrash2, FiChevronDown, FiLock } from "react-icons/fi";
 import { BsCalendarX } from "react-icons/bs";
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { CountryDefinition, ShiftData } from "../types.ts";
-import DashboardCard from "./DashboardCard";
+import type { CountryDefinition, ShiftData } from "../types/types.ts";
+import DashboardCard from "./DashboardCard.tsx";
 import { FiPlusCircle, FiMinusCircle, FiTrash2 } from "react-icons/fi";
 
 // A comprehensive map for country flags based on their English names.

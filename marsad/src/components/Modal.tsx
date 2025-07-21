@@ -6,14 +6,14 @@ import ReactCrop, {
 } from "react-image-crop";
 import { FiX, FiMenu, FiEdit2, FiTrash2 } from "react-icons/fi";
 
-import {
+import type {
   ModalState,
   CountryDefinition,
   CountryStat,
   ReviewerDefinition,
   LinkItem,
   LinkCategory,
-} from "../types.ts";
+} from "../types/types.ts";
 import { Cloudinary } from "@cloudinary/url-gen";
 import { fill } from "@cloudinary/url-gen/actions/resize";
 import { CONFIG } from "../constants.ts";

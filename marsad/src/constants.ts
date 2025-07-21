@@ -1,4 +1,4 @@
-import { ShiftKey } from "./types.ts";
+import type { ShiftKey } from "./types/types.ts";
 
 export const CONFIG = {
   SHIFT_KEYS: {
