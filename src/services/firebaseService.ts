@@ -41,24 +41,14 @@ let auth: Auth;
 let db: Database;
 
 const firebaseConfig = {
-  // apiKey: "REMOVED",
-  // authDomain: "marsaddb.firebaseapp.com",
-  // databaseURL:
-  //   "https://marsaddb-default-rtdb.asia-southeast1.firebasedatabase.app",
-  // projectId: "marsaddb",
-  // storageBucket: "marsaddb.firebasestorage.app",
-  // messagingSenderId: "110962061467",
-  // appId: "1:110962061467:web:aa4a19d9034852611d163e",
-  // measurementId: "G-KJRX070Z15",
-
-  apiKey: "AIzaSyDry4eRfZwfekJeBKGekEgc6KKSj-nw7Bk",
-  authDomain: "test-9badd.firebaseapp.com",
-  databaseURL: "https://test-9badd-default-rtdb.firebaseio.com",
-  projectId: "test-9badd",
-  storageBucket: "test-9badd.firebasestorage.app",
-  messagingSenderId: "539117389153",
-  appId: "1:539117389153:web:67741df4eef8517951b120",
-  measurementId: "G-0EDYH8C7H7",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 const getEmptyShiftData = (name: string): ShiftData => ({
@@ -625,6 +615,13 @@ export const updateLinkCategoryOrder = async (
 // --- Link Functions ---
 
 const uploadToCloudinary = async (base64Image: string): Promise<string> => {
+  if (!CONFIG.CLOUDINARY_CLOUD_NAME || !CONFIG.CLOUDINARY_UPLOAD_PRESET) {
+    const errorMessage =
+      "Cloudinary configuration is missing. Check VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in your .env file.";
+    console.error(errorMessage);
+    throw new Error(errorMessage);
+  }
+
   const url = `https://api.cloudinary.com/v1_1/${CONFIG.CLOUDINARY_CLOUD_NAME}/image/upload`;
   const formData = new FormData();
   formData.append("file", base64Image);
