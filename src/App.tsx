@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { ToastContainer, toast } from "react-toastify";
 
 // Redux Imports
-import { useAppSelector, useAppDispatch } from "./store/hooks";
+import { useAppSelector, useAppDispatch } from "./store/hooks.ts";
 import {
   initializeAppState,
   updateTheme,
@@ -26,7 +26,7 @@ import {
   deleteLink,
   setCurrentPage as setReduxCurrentPage,
   updateDateFormat,
-} from "./store/appSlice";
+} from "./store/appSlice.ts";
 
 import type {
   ModalState,
@@ -36,22 +36,22 @@ import type {
   LinkItem,
   LinkCategory,
 } from "./types/types.ts";
-import { CONFIG } from "./constants";
-import * as exportService from "./services/exportService";
+import { CONFIG } from "./constants.ts";
+import * as exportService from "./services/exportService.ts";
 
 // Import View Components
-import Header from "./components/Header";
-import Clock from "./components/Clock";
-import ShiftTabs from "./components/ShiftTabs";
-import DashboardCard from "./components/DashboardCard";
-import Counter from "./components/Counter";
-import VisitorRegistration from "./components/VisitorRegistration";
-import SessionSummary from "./components/SessionSummary";
-import Controls from "./components/Controls";
-import SessionHistoryView from "./components/SessionHistory";
-import Modal from "./components/Modal";
-import DailyReport from "./components/DailyReport";
-import LinksPage from "./components/LinksPage";
+import Header from "./components/Header.tsx";
+import Clock from "./components/Clock.tsx";
+import ShiftTabs from "./components/ShiftTabs.tsx";
+import DashboardCard from "./components/DashboardCard.tsx";
+import Counter from "./components/Counter.tsx";
+import VisitorRegistration from "./components/VisitorRegistration.tsx";
+import SessionSummary from "./components/SessionSummary.tsx";
+import Controls from "./components/Controls.tsx";
+import SessionHistoryView from "./components/SessionHistory.tsx";
+import Modal from "./components/Modal.tsx";
+import DailyReport from "./components/DailyReport.tsx";
+import LinksPage from "./components/LinksPage.tsx";
 
 /**
  * Determines the current shift key based on the time of day.
@@ -78,6 +78,7 @@ export default function App() {
   const dispatch = useAppDispatch();
   const {
     status,
+    currentPage,
     currentShiftKey,
     theme,
     dateFormat,
@@ -87,7 +88,6 @@ export default function App() {
     allReviewers,
     links,
     linkCategories,
-    currentPage,
   } = useAppSelector((state) => state.app);
 
   const [isClockVisible, setIsClockVisible] = useState(
@@ -162,7 +162,7 @@ export default function App() {
   const currentShiftTotalVisitors = useMemo(() => {
     if (!currentShiftData) return 0;
     return (currentShiftData.countries || []).reduce(
-      (sum, c) => sum + c.visitors,
+      (sum: number, c: CountryStat) => sum + c.visitors,
       0
     );
   }, [currentShiftData]);

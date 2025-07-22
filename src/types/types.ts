@@ -83,6 +83,7 @@ export interface AppState {
   allReviewers: ReviewerDefinition[];
   links: LinkItem[];
   linkCategories: LinkCategory[];
+  lastActivityTimestamp: string;
 }
 
 export type ModalType =

@@ -4,7 +4,7 @@ import {
   type PayloadAction,
 } from "@reduxjs/toolkit";
 import { toast } from "react-toastify";
-import * as firebaseService from "../services/firebaseService";
+import * as firebaseService from "../services/firebaseService.ts";
 import type {
   AppState,
   ShiftKey,
@@ -110,8 +110,12 @@ export const updateCounter = createAsyncThunk(
     dispatch(appSlice.actions.updateCounterOptimistic(optimisticUpdatePayload));
 
     try {
-      await firebaseService.setCounterValue(shiftKey, counterKey, newValue);
-      return { shiftKey, counterKey, value: newValue };
+      const newTimestamp = await firebaseService.setCounterValue(
+        shiftKey,
+        counterKey,
+        newValue
+      );
+      return { shiftKey, counterKey, value: newValue, timestamp: newTimestamp };
     } catch (error) {
       toast.error("فشل تحديث العداد. جارِ التراجع.");
       return rejectWithValue({ shiftKey, counterKey, value: originalValue });
@@ -133,14 +137,14 @@ export const addOrUpdateCountry = createAsyncThunk(
     const currentShift = state.app.shifts[shiftKey];
     const allCountries = state.app.allCountries;
     if (!currentShift) return rejectWithValue("المناوبة غير موجودة");
-    const updatedShift = await firebaseService.addOrUpdateCountry(
+    const result = await firebaseService.addOrUpdateCountry(
       shiftKey,
       currentShift,
       countryName,
       visitors,
       allCountries
     );
-    if (updatedShift) return { shiftKey, updatedShift };
+    if (result) return { shiftKey, ...result };
     toast.error(`الدولة "${countryName}" غير موجودة.`);
     return rejectWithValue("الدولة غير موجودة");
   }
@@ -185,8 +189,11 @@ export const updateCountryVisitors = createAsyncThunk(
     dispatch(appSlice.actions.setShiftData({ shiftKey, data: updatedShift }));
 
     try {
-      await firebaseService.updateCountryVisitors(shiftKey, newCountries);
-      return { shiftKey, updatedShift };
+      const newTimestamp = await firebaseService.updateCountryVisitors(
+        shiftKey,
+        newCountries
+      );
+      return { shiftKey, updatedShift, timestamp: newTimestamp };
     } catch (error) {
       toast.error("فشل تحديث عدد الزوار. جارِ التراجع.");
       return rejectWithValue({ shiftKey, originalShift });
@@ -215,9 +222,12 @@ export const deleteCountry = createAsyncThunk(
     dispatch(appSlice.actions.setShiftData({ shiftKey, data: updatedShift }));
 
     try {
-      await firebaseService.deleteCountryFromShift(shiftKey, newCountries);
+      const newTimestamp = await firebaseService.deleteCountryFromShift(
+        shiftKey,
+        newCountries
+      );
       toast.success(`تم حذف ${deleted.name} بنجاح.`);
-      return { shiftKey, updatedShift };
+      return { shiftKey, updatedShift, timestamp: newTimestamp };
     } catch (error) {
       toast.error("فشل حذف الدولة. جارِ التراجع.");
       return rejectWithValue({ shiftKey, originalShift });
@@ -229,11 +239,12 @@ export const saveCurrentShiftsToHistory = createAsyncThunk(
   "app/saveToHistory",
   async (_, { getState, rejectWithValue }) => {
     const state = getState() as { app: AppSliceState };
-    const { shifts, sessionHistory } = state.app;
+    const { shifts, sessionHistory, lastActivityTimestamp } = state.app;
     try {
       const updatedHistory = await firebaseService.saveAllShiftsToHistory(
         shifts,
-        sessionHistory
+        sessionHistory,
+        lastActivityTimestamp
       );
       toast.success("تم حفظ الجلسة بنجاح.");
       return updatedHistory;
@@ -248,9 +259,9 @@ export const clearAllShifts = createAsyncThunk(
   "app/clearAllShifts",
   async (_, { rejectWithValue }) => {
     try {
-      const clearedShifts = await firebaseService.clearAllShiftData();
+      const { shifts, timestamp } = await firebaseService.clearAllShiftData();
       toast.success("تم مسح جميع بيانات المناوبات.");
-      return clearedShifts;
+      return { shifts, timestamp };
     } catch (error) {
       toast.error("فشل مسح المناوبات.");
       return rejectWithValue("فشل مسح المناوبات");
@@ -518,20 +529,15 @@ const appSlice = createSlice({
         initializeAppState.fulfilled,
         (state, action: PayloadAction<AppState>) => {
           state.status = "succeeded";
-          state.currentShiftKey = action.payload.currentShiftKey;
-          state.theme = action.payload.theme;
-          state.dateFormat = action.payload.dateFormat;
-          state.shifts = action.payload.shifts;
-          state.sessionHistory = action.payload.sessionHistory;
-          state.allCountries = action.payload.allCountries;
-          state.allReviewers = action.payload.allReviewers;
-          state.links = action.payload.links;
-          state.linkCategories = action.payload.linkCategories;
+          Object.assign(state, action.payload);
         }
       )
       .addCase(initializeAppState.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
+      })
+      .addCase(updateCounter.fulfilled, (state, action) => {
+        state.lastActivityTimestamp = action.payload.timestamp;
       })
       .addCase(updateCounter.rejected, (state, action) => {
         const payload = action.payload as {
@@ -543,6 +549,9 @@ const appSlice = createSlice({
           state.shifts[payload.shiftKey][payload.counterKey] = payload.value; // Revert
         }
       })
+      .addCase(updateCountryVisitors.fulfilled, (state, action) => {
+        state.lastActivityTimestamp = action.payload.timestamp;
+      })
       .addCase(updateCountryVisitors.rejected, (state, action) => {
         const payload = action.payload as {
           shiftKey: ShiftKey;
@@ -551,6 +560,9 @@ const appSlice = createSlice({
         if (payload) {
           state.shifts[payload.shiftKey] = payload.originalShift; // Revert
         }
+      })
+      .addCase(deleteCountry.fulfilled, (state, action) => {
+        state.lastActivityTimestamp = action.payload.timestamp;
       })
       .addCase(deleteCountry.rejected, (state, action) => {
         const payload = action.payload as {
@@ -564,13 +576,15 @@ const appSlice = createSlice({
       .addCase(addOrUpdateCountry.fulfilled, (state, action) => {
         if (action.payload) {
           state.shifts[action.payload.shiftKey] = action.payload.updatedShift;
+          state.lastActivityTimestamp = action.payload.timestamp;
         }
       })
       .addCase(saveCurrentShiftsToHistory.fulfilled, (state, action) => {
         state.sessionHistory = action.payload;
       })
       .addCase(clearAllShifts.fulfilled, (state, action) => {
-        state.shifts = action.payload;
+        state.shifts = action.payload.shifts;
+        state.lastActivityTimestamp = action.payload.timestamp;
       })
       .addCase(deleteShiftFromHistory.fulfilled, (state, action) => {
         state.sessionHistory = action.payload;
