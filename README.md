@@ -1,6 +1,6 @@
 # Marsad - مرصد Observator
 
-![Marsad App](https://i.imgur.com/your-app-logo.png) <!-- Replace with a real logo/screenshot URL -->
+![Marsad App](https://drive.google.com/file/d/1lUnL4Kh-0RbFk5nQlNf414EJSpTPgvaJ/view?usp=sharing)
 
 **A real-time, shift-based visitor and activity tracking dashboard designed for operational excellence.**
 
