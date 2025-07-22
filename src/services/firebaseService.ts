@@ -33,7 +33,7 @@ import type {
   LinkItem,
   LinkCategory,
   Theme,
-} from "../types/types";
+} from "../types/types.ts";
 import { CONFIG } from "../constants.ts";
 
 let app: firebase.app.App;
@@ -84,6 +84,7 @@ export const getDefaultAppState = (): AppState => ({
   allReviewers: [],
   links: [],
   linkCategories: [],
+  lastActivityTimestamp: new Date().toISOString(),
 });
 
 let firebaseInitializationPromise: Promise<void> | null = null;
@@ -151,6 +152,8 @@ export const loadInitialData = async (): Promise<AppState> => {
         allReviewers: reviewers,
         links: links,
         linkCategories: linkCategories,
+        lastActivityTimestamp:
+          data.lastActivityTimestamp || new Date().toISOString(),
       };
     } else {
       const defaultState = getDefaultAppState();
@@ -162,6 +165,7 @@ export const loadInitialData = async (): Promise<AppState> => {
         allReviewers: undefined,
         links: undefined,
         linkCategories: undefined,
+        lastActivityTimestamp: undefined,
       });
       return defaultState;
     }
@@ -245,12 +249,15 @@ export const setCounterValue = async (
   shiftKey: ShiftKey,
   counterKey: CounterKey,
   value: number
-) => {
-  const counterRef = ref(
-    db,
+): Promise<string> => {
+  const now = new Date().toISOString();
+  const updates: { [key: string]: any } = {};
+  updates[
     `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/${counterKey}`
-  );
-  await set(counterRef, value);
+  ] = value;
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] = now;
+  await update(ref(db), updates);
+  return now;
 };
 
 export const addOrUpdateCountry = async (
@@ -259,7 +266,7 @@ export const addOrUpdateCountry = async (
   name: string,
   visitors: number,
   allCountries: CountryDefinition[]
-): Promise<ShiftData | null> => {
+): Promise<{ updatedShift: ShiftData; timestamp: string } | null> => {
   if (!allCountries.some((c) => c.arabicName === name)) {
     return null; // Country doesn't exist
   }
@@ -273,49 +280,64 @@ export const addOrUpdateCountry = async (
   }
   newCountries.sort((a, b) => a.name.localeCompare(b.name, "ar"));
 
+  const now = new Date().toISOString();
   const updatedShift = { ...shiftData, countries: newCountries };
-  const countriesRef = ref(
-    db,
-    `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`
-  );
-  await set(countriesRef, newCountries);
-  return updatedShift;
+  const updates: { [key: string]: any } = {};
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`] =
+    newCountries;
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] = now;
+  await update(ref(db), updates);
+
+  return { updatedShift, timestamp: now };
 };
 
 export const updateCountryVisitors = async (
   shiftKey: ShiftKey,
   newCountries: CountryStat[]
-): Promise<void> => {
-  const countriesRef = ref(
-    db,
-    `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`
-  );
-  await set(countriesRef, newCountries);
+): Promise<string> => {
+  const now = new Date().toISOString();
+  const updates: { [key: string]: any } = {};
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`] =
+    newCountries;
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] = now;
+  await update(ref(db), updates);
+  return now;
 };
 
 export const deleteCountryFromShift = async (
   shiftKey: ShiftKey,
   newCountries: CountryStat[]
-) => {
-  const countriesRef = ref(
-    db,
-    `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`
-  );
-  await set(countriesRef, newCountries);
+): Promise<string> => {
+  const now = new Date().toISOString();
+  const updates: { [key: string]: any } = {};
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`] =
+    newCountries;
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] = now;
+  await update(ref(db), updates);
+  return now;
 };
 
-export const clearAllShiftData = async (): Promise<Shifts> => {
+export const clearAllShiftData = async (): Promise<{
+  shifts: Shifts;
+  timestamp: string;
+}> => {
   const defaultShifts = getDefaultAppState().shifts;
-  const shiftsRef = ref(db, `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts`);
-  await set(shiftsRef, defaultShifts);
-  return defaultShifts;
+  const timestamp = new Date().toISOString();
+  const updates: { [key: string]: any } = {};
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts`] = defaultShifts;
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] =
+    timestamp;
+
+  await update(ref(db), updates);
+  return { shifts: defaultShifts, timestamp };
 };
 
 export const saveAllShiftsToHistory = async (
   shifts: Shifts,
-  sessionHistory: SessionHistory
+  sessionHistory: SessionHistory,
+  lastActivityTimestamp: string
 ): Promise<SessionHistory> => {
-  const today = new Date().toISOString().slice(0, 10);
+  const dateOfData = new Date(lastActivityTimestamp).toISOString().slice(0, 10);
   const historyShifts: { [key in ShiftKey]?: any } = {};
 
   CONFIG.SHIFT_ORDER.forEach((key) => {
@@ -376,10 +398,10 @@ export const saveAllShiftsToHistory = async (
     timestamp: new Date().toISOString(),
   };
 
-  const updatedHistory = { ...sessionHistory, [today]: newHistoryDay };
+  const updatedHistory = { ...sessionHistory, [dateOfData]: newHistoryDay };
   const historyDayRef = ref(
     db,
-    `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/sessionHistory/${today}`
+    `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/sessionHistory/${dateOfData}`
   );
   await set(historyDayRef, newHistoryDay);
   return updatedHistory;
