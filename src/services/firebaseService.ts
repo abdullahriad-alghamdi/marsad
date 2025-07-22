@@ -325,10 +325,18 @@ export const clearAllShiftData = async (): Promise<{
 export const saveAllShiftsToHistory = async (
   shifts: Shifts,
   sessionHistory: SessionHistory,
-  lastActivityTimestamp: string
+  timestampToSave: string
 ): Promise<SessionHistory> => {
-  const dateOfData = new Date(lastActivityTimestamp).toISOString().slice(0, 10);
-  const historyShifts: { [key in ShiftKey]?: any } = {};
+  // Create a date object. This object will be in the browser's local timezone.
+  const date = new Date(timestampToSave);
+
+  // Manually construct the YYYY-MM-DD string from local date parts to avoid timezone issues.
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const dateOfData = `${year}-${month}-${day}`;
+
+  const historyShifts: { [key in ShiftKey]?: HistoryShiftData } = {};
 
   CONFIG.SHIFT_ORDER.forEach((key) => {
     const shiftData = shifts[key];
@@ -621,7 +629,6 @@ const uploadToCloudinary = async (base64Image: string): Promise<string> => {
     console.error(errorMessage);
     throw new Error(errorMessage);
   }
-
   const url = `https://api.cloudinary.com/v1_1/${CONFIG.CLOUDINARY_CLOUD_NAME}/image/upload`;
   const formData = new FormData();
   formData.append("file", base64Image);

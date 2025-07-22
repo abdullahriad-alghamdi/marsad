@@ -17,23 +17,42 @@ import type {
   Theme,
 } from "../types/types.ts";
 
+/**
+ * @file appSlice.ts
+ * @description This file defines the Redux slice for the main application state.
+ * It includes the initial state, reducers for synchronous actions, and async thunks
+ * for interacting with Firebase services. It uses an "optimistic update" pattern
+ * for some actions to provide a faster user experience.
+ */
+
+// --- Types ---
 type AppStatus = "idle" | "loading" | "succeeded" | "failed";
 
+// The state for this slice, extending the core AppState with status and error info.
 interface AppSliceState extends AppState {
   status: AppStatus;
   error: string | null;
   currentPage: "dashboard" | "reports" | "links";
+  pendingDeletions: string[];
 }
 
+// The initial state of the application before any data is loaded.
 const initialState: AppSliceState = {
   ...firebaseService.getDefaultAppState(),
   status: "idle",
   error: null,
   currentPage: "dashboard",
+  pendingDeletions: [],
 };
 
 // --- Async Thunks ---
+// Async thunks are used for asynchronous logic, like API calls.
+// They dispatch pending/fulfilled/rejected actions automatically.
 
+/**
+ * Thunk to initialize the application. It initializes Firebase and loads all
+ * necessary data from the database.
+ */
 export const initializeAppState = createAsyncThunk(
   "app/initializeAppState",
   async (_, { rejectWithValue }) => {
@@ -50,15 +69,24 @@ export const initializeAppState = createAsyncThunk(
   }
 );
 
+/**
+ * Thunk to update the application theme. It updates the state locally
+ * and then persists the change to Firebase.
+ */
 export const updateTheme = createAsyncThunk(
   "app/updateTheme",
   async (newTheme: Theme, { dispatch }) => {
+    // Optimistically update the UI immediately.
     dispatch(appSlice.actions.setTheme(newTheme));
+    // Persist the change to the database.
     await firebaseService.updateTheme(newTheme);
     return newTheme;
   }
 );
 
+/**
+ * Thunk to update the date format (Gregorian/Hijri).
+ */
 export const updateDateFormat = createAsyncThunk(
   "app/updateDateFormat",
   async (newFormat: "gregorian" | "hijri", { dispatch }) => {
@@ -68,6 +96,9 @@ export const updateDateFormat = createAsyncThunk(
   }
 );
 
+/**
+ * Thunk to update the currently active shift.
+ */
 export const updateCurrentShift = createAsyncThunk(
   "app/updateCurrentShift",
   async (newShiftKey: ShiftKey, { dispatch }) => {
@@ -77,6 +108,10 @@ export const updateCurrentShift = createAsyncThunk(
   }
 );
 
+/**
+ * Thunk to update a counter value. It performs an optimistic update on the UI
+ * and then sends the change to Firebase. If the Firebase update fails, it reverts the change.
+ */
 export const updateCounter = createAsyncThunk(
   "app/updateCounter",
   async (
@@ -106,18 +141,22 @@ export const updateCounter = createAsyncThunk(
       newValue = Math.max(0, value);
     else return rejectWithValue("عملية غير صالحة");
 
+    // Optimistic Update: Dispatch the change to the UI immediately.
     const optimisticUpdatePayload = { shiftKey, counterKey, value: newValue };
     dispatch(appSlice.actions.updateCounterOptimistic(optimisticUpdatePayload));
 
     try {
+      // Perform the async database operation.
       const newTimestamp = await firebaseService.setCounterValue(
         shiftKey,
         counterKey,
         newValue
       );
+      // On success, return the new timestamp to be stored in the state.
       return { shiftKey, counterKey, value: newValue, timestamp: newTimestamp };
     } catch (error) {
       toast.error("فشل تحديث العداد. جارِ التراجع.");
+      // On failure, reject with the original value to revert the optimistic update.
       return rejectWithValue({ shiftKey, counterKey, value: originalValue });
     }
   }
@@ -170,6 +209,7 @@ export const updateCountryVisitors = createAsyncThunk(
     const originalShift = state.app.shifts[shiftKey];
     if (!originalShift) return rejectWithValue("المناوبة غير موجودة");
 
+    // Create a new array for immutability.
     const newCountries = originalShift.countries.map((c) => ({ ...c }));
     const country = newCountries[countryIndex];
     if (!country) return rejectWithValue("فهرس الدولة خارج الحدود");
@@ -186,6 +226,7 @@ export const updateCountryVisitors = createAsyncThunk(
       countries: newCountries,
     };
 
+    // Optimistic update.
     dispatch(appSlice.actions.setShiftData({ shiftKey, data: updatedShift }));
 
     try {
@@ -196,7 +237,7 @@ export const updateCountryVisitors = createAsyncThunk(
       return { shiftKey, updatedShift, timestamp: newTimestamp };
     } catch (error) {
       toast.error("فشل تحديث عدد الزوار. جارِ التراجع.");
-      return rejectWithValue({ shiftKey, originalShift });
+      return rejectWithValue({ shiftKey, originalShift }); // Revert on failure.
     }
   }
 );
@@ -219,6 +260,7 @@ export const deleteCountry = createAsyncThunk(
       countries: newCountries,
     };
 
+    // Optimistic update.
     dispatch(appSlice.actions.setShiftData({ shiftKey, data: updatedShift }));
 
     try {
@@ -235,16 +277,28 @@ export const deleteCountry = createAsyncThunk(
   }
 );
 
+/**
+ * Thunk to save the current day's shift data to the historical log.
+ */
 export const saveCurrentShiftsToHistory = createAsyncThunk(
   "app/saveToHistory",
-  async (_, { getState, rejectWithValue }) => {
+  async (
+    payload: { dateToSave?: string } | void,
+    { getState, rejectWithValue }
+  ) => {
     const state = getState() as { app: AppSliceState };
-    const { shifts, sessionHistory, lastActivityTimestamp } = state.app;
+    const { shifts, sessionHistory } = state.app;
+
+    const dateToSave = payload?.dateToSave;
+
+    // Use the provided date for automatic saves, or the current date for manual saves.
+    const effectiveTimestamp = dateToSave || new Date().toISOString();
+
     try {
       const updatedHistory = await firebaseService.saveAllShiftsToHistory(
         shifts,
         sessionHistory,
-        lastActivityTimestamp
+        effectiveTimestamp
       );
       toast.success("تم حفظ الجلسة بنجاح.");
       return updatedHistory;
@@ -255,6 +309,9 @@ export const saveCurrentShiftsToHistory = createAsyncThunk(
   }
 );
 
+/**
+ * Thunk to clear all data for the current shifts (e.g., at the start of a new day).
+ */
 export const clearAllShifts = createAsyncThunk(
   "app/clearAllShifts",
   async (_, { rejectWithValue }) => {
@@ -268,6 +325,8 @@ export const clearAllShifts = createAsyncThunk(
     }
   }
 );
+
+// --- History Deletion Thunks ---
 
 export const deleteShiftFromHistory = createAsyncThunk(
   "app/deleteShiftFromHistory",
@@ -327,6 +386,8 @@ export const deleteMultipleDaysFromHistory = createAsyncThunk(
     }
   }
 );
+
+// --- Definitions Thunks (Countries, Reviewers) ---
 
 export const addNewCountryDefinition = createAsyncThunk(
   "app/addNewCountry",
@@ -486,6 +547,7 @@ export const deleteLink = createAsyncThunk(
 const appSlice = createSlice({
   name: "app",
   initialState,
+  // `reducers` are for synchronous actions that directly mutate the state.
   reducers: {
     setTheme: (state, action: PayloadAction<Theme>) => {
       state.theme = action.payload;
@@ -520,8 +582,11 @@ const appSlice = createSlice({
       state.currentPage = action.payload;
     },
   },
+  // `extraReducers` handle actions dispatched by other parts of the app,
+  // particularly the state changes related to async thunks (pending, fulfilled, rejected).
   extraReducers: (builder) => {
     builder
+      // --- Initialization ---
       .addCase(initializeAppState.pending, (state) => {
         state.status = "loading";
       })
@@ -536,6 +601,8 @@ const appSlice = createSlice({
         state.status = "failed";
         state.error = action.payload as string;
       })
+
+      // --- UI & Live Data Updates ---
       .addCase(updateCounter.fulfilled, (state, action) => {
         state.lastActivityTimestamp = action.payload.timestamp;
       })
@@ -586,15 +653,54 @@ const appSlice = createSlice({
         state.shifts = action.payload.shifts;
         state.lastActivityTimestamp = action.payload.timestamp;
       })
+
+      // --- History Deletion with Pending States ---
+      .addCase(deleteShiftFromHistory.pending, (state, action) => {
+        state.pendingDeletions.push(action.meta.arg.dateKey);
+      })
       .addCase(deleteShiftFromHistory.fulfilled, (state, action) => {
         state.sessionHistory = action.payload;
+        state.pendingDeletions = state.pendingDeletions.filter(
+          (k) => k !== action.meta.arg.dateKey
+        );
+      })
+      .addCase(deleteShiftFromHistory.rejected, (state, action) => {
+        state.pendingDeletions = state.pendingDeletions.filter(
+          (k) => k !== action.meta.arg.dateKey
+        );
+      })
+      .addCase(deleteDayFromHistory.pending, (state, action) => {
+        state.pendingDeletions.push(action.meta.arg);
       })
       .addCase(deleteDayFromHistory.fulfilled, (state, action) => {
         state.sessionHistory = action.payload;
+        state.pendingDeletions = state.pendingDeletions.filter(
+          (k) => k !== action.meta.arg
+        );
+      })
+      .addCase(deleteDayFromHistory.rejected, (state, action) => {
+        state.pendingDeletions = state.pendingDeletions.filter(
+          (k) => k !== action.meta.arg
+        );
+      })
+      .addCase(deleteMultipleDaysFromHistory.pending, (state, action) => {
+        state.pendingDeletions.push(...action.meta.arg);
       })
       .addCase(deleteMultipleDaysFromHistory.fulfilled, (state, action) => {
         state.sessionHistory = action.payload;
+        const deletedKeys = new Set(action.meta.arg);
+        state.pendingDeletions = state.pendingDeletions.filter(
+          (k) => !deletedKeys.has(k)
+        );
       })
+      .addCase(deleteMultipleDaysFromHistory.rejected, (state, action) => {
+        const deletedKeys = new Set(action.meta.arg);
+        state.pendingDeletions = state.pendingDeletions.filter(
+          (k) => !deletedKeys.has(k)
+        );
+      })
+
+      // --- Definitions (Countries, Reviewers) ---
       .addCase(
         addNewCountryDefinition.fulfilled,
         (state, action: PayloadAction<CountryDefinition>) => {
