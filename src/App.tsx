@@ -1,7 +1,15 @@
+/**
+ * @file App.tsx
+ * @description This is the root component of the Marsad application.
+ * It orchestrates the entire UI, manages application state via Redux and local state,
+ * and handles core logic like automatic shift changes and navigation.
+ */
+
+// --- React and Library Imports ---
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { ToastContainer, toast } from "react-toastify";
 
-// Redux Imports
+// --- Redux Imports ---
 import { useAppSelector, useAppDispatch } from "./store/hooks.ts";
 import { store } from "./store/index.ts";
 import {
@@ -29,6 +37,7 @@ import {
   updateDateFormat,
 } from "./store/appSlice.ts";
 
+// --- Type and Constant Imports ---
 import type {
   ModalState,
   ShiftKey,
@@ -41,7 +50,7 @@ import type {
 import { CONFIG } from "./constants.ts";
 import * as exportService from "./services/exportService.ts";
 
-// Import View Components
+// --- Component Imports ---
 import Header from "./components/Header.tsx";
 import Clock from "./components/Clock.tsx";
 import ShiftTabs from "./components/ShiftTabs.tsx";
@@ -56,50 +65,54 @@ import DailyReport from "./components/DailyReport.tsx";
 import LinksPage from "./components/LinksPage.tsx";
 
 /**
- * Determines the current shift key based on the time of day for a given date.
- * - Morning: 8:00 AM - 3:59 PM
- * - Evening: 4:00 PM - 11:59 PM
- * - Night: 12:00 AM - 7:59 AM
- * @param {Date} date - The date to check the shift for. Defaults to now.
+ * Determines the current shift key ('night', 'morning', 'evening') based on the time of day.
+ * - Morning: 8:00 AM to 3:59 PM (08:00 - 15:59)
+ * - Evening: 4:00 PM to 11:59 PM (16:00 - 23:59)
+ * - Night: 12:00 AM to 7:59 AM (00:00 - 07:59)
+ * @param {Date} [date=new Date()] - The date to check the shift for. Defaults to the current time.
  * @returns {ShiftKey} The calculated shift key.
  */
 const getCurrentShiftKeyByTime = (date: Date = new Date()): ShiftKey => {
   const hour = date.getHours();
-  // 8am to 4pm (15:59)
-  if (hour >= 8 && hour < 16) {
-    return CONFIG.SHIFT_KEYS.MORNING;
-  }
-  // 4pm to 12am (23:59)
-  if (hour >= 16) {
-    return CONFIG.SHIFT_KEYS.EVENING;
-  }
-  // 12am to 8am (07:59)
-  return CONFIG.SHIFT_KEYS.NIGHT;
+  if (hour >= 8 && hour < 16) return CONFIG.SHIFT_KEYS.MORNING; // 8am to 3:59pm
+  if (hour >= 16) return CONFIG.SHIFT_KEYS.EVENING; // 4pm to 11:59pm
+  return CONFIG.SHIFT_KEYS.NIGHT; // 12am to 7:59am
 };
 
+/**
+ * The main application component.
+ */
 export default function App() {
+  // --- Redux State and Dispatch ---
   const dispatch = useAppDispatch();
   const {
-    status,
-    currentPage,
-    currentShiftKey,
-    theme,
-    dateFormat,
-    shifts,
-    sessionHistory,
-    allCountries,
-    allReviewers,
-    links,
-    linkCategories,
+    status, // Status of the initial data load ('idle', 'loading', 'succeeded', 'failed')
+    currentPage, // The currently active page ('dashboard', 'reports', 'links')
+    currentShiftKey, // The currently active shift ('night', 'morning', 'evening')
+    theme, // UI theme ('light' or 'dark')
+    dateFormat, // Date format ('gregorian' or 'hijri')
+    shifts, // Live data for all three shifts
+    sessionHistory, // Historical data of past sessions
+    allCountries, // List of all defined countries
+    allReviewers, // List of all defined reviewers
+    links, // List of all defined links
+    linkCategories, // List of all link categories
   } = useAppSelector((state) => state.app);
 
+  // --- Local Component State ---
   const [isClockVisible, setIsClockVisible] = useState(
+    // Persist clock visibility in localStorage
     localStorage.getItem("isClockVisible") !== "false"
   );
-  const [modalState, setModalState] = useState<ModalState>({ type: null });
-  const [isAdvancedDeleteEnabled, setIsAdvancedDeleteEnabled] = useState(false);
+  const [modalState, setModalState] = useState<ModalState>({ type: null }); // Manages the currently open modal
+  const [isAdvancedDeleteEnabled, setIsAdvancedDeleteEnabled] = useState(false); // Toggles advanced history deletion features
 
-  // --- Notification Handler ---
+  // --- Memoized Callbacks and Functions ---
+
+  /**
+   * Displays a toast notification.
+   * useCallback ensures the function reference is stable across re-renders.
+   */
   const showNotification = useCallback(
     (message: string, type: "success" | "error" | "info" = "info") => {
       toast(message, { type });
@@ -108,17 +121,33 @@ export default function App() {
   );
 
   // --- Effects ---
+
+  /**
+   * Effect to initialize the application state on first render.
+   * It dispatches the `initializeAppState` thunk which fetches data from Firebase.
+   */
   useEffect(() => {
     dispatch(initializeAppState());
   }, [dispatch]);
 
-  // This effect handles both startup "catch-up" and ongoing automatic shift changes.
+  /**
+   * Core effect for handling automatic shift changes.
+   * This runs on app startup ("catch-up" check) and every minute thereafter.
+   * It ensures data from previous shifts or days is saved if the app was closed.
+   */
   useEffect(() => {
+    // Don't run until the initial data load has succeeded.
     if (status !== "succeeded") {
       return;
     }
 
+    /**
+     * Checks for shift or day boundaries and performs necessary actions like
+     * saving history and clearing data.
+     * @param {boolean} isStartupCheck - If true, performs a "catch-up" check for time passed while the app was closed.
+     */
     const handleAutomaticShiftChange = async (isStartupCheck: boolean) => {
+      // Get the latest state directly from the store to ensure we have the most current data.
       const state = store.getState().app;
       const lastShiftFromState = state.currentShiftKey;
       const lastTimestampFromState = state.lastActivityTimestamp;
@@ -128,31 +157,35 @@ export default function App() {
       const shiftAtLastActivity = getCurrentShiftKeyByTime(lastActivityDate);
       const shiftNow = getCurrentShiftKeyByTime(currentDate);
 
-      // Startup logic to "catch up" on changes that happened while the app was closed
+      const isAnythingToSave = Object.values(state.shifts).some(
+        (s: ShiftData) =>
+          s.concierges > 0 ||
+          s.ratings > 0 ||
+          s.maps > 0 ||
+          s.mod > 0 ||
+          (s.countries && s.countries.length > 0)
+      );
+
+      // --- Startup "Catch-up" Logic ---
       if (isStartupCheck) {
-        // Don't run if the app was just used (e.g., a page refresh)
+        // Avoid running on a simple page refresh (if last activity was < 1 min ago).
         if (currentDate.getTime() - lastActivityDate.getTime() < 60000) {
           return;
         }
 
         const isNewDay =
           lastActivityDate.toDateString() !== currentDate.toDateString();
-        const isAnythingToSave = Object.values(state.shifts).some(
-          (s: ShiftData) =>
-            s.concierges > 0 ||
-            s.ratings > 0 ||
-            s.maps > 0 ||
-            s.mod > 0 ||
-            (s.countries && s.countries.length > 0)
-        );
 
+        // If a new day has started since the last activity...
         if (isNewDay) {
           if (isAnythingToSave) {
             showNotification(
               "مرحباً بعودتك! جاري حفظ بيانات اليوم السابق...",
               "info"
             );
-            await dispatch(saveCurrentShiftsToHistory());
+            await dispatch(
+              saveCurrentShiftsToHistory({ dateToSave: lastTimestampFromState })
+            );
           }
           await dispatch(clearAllShifts());
           dispatch(updateCurrentShift(shiftNow));
@@ -160,12 +193,15 @@ export default function App() {
           return; // End startup check here
         }
 
+        // If it's the same day, but the shift has changed...
         if (shiftAtLastActivity !== shiftNow && isAnythingToSave) {
           showNotification(
             `مرحباً بعودتك! جاري حفظ بيانات مناوبة "${CONFIG.SHIFT_NAMES_AR[shiftAtLastActivity]}"...`,
             "info"
           );
-          await dispatch(saveCurrentShiftsToHistory());
+          await dispatch(
+            saveCurrentShiftsToHistory({ dateToSave: lastTimestampFromState })
+          );
           dispatch(updateCurrentShift(shiftNow));
           showNotification(
             "تم الانتقال إلى المناوبة الجديدة بنجاح.",
@@ -175,10 +211,14 @@ export default function App() {
         }
       }
 
-      // Interval check logic for when the app is left open
+      // --- Ongoing Interval Check Logic (for when the app is left open) ---
       if (!isStartupCheck && shiftNow !== lastShiftFromState) {
-        await dispatch(saveCurrentShiftsToHistory());
+        // Save the data of the shift that just ended.
+        await dispatch(
+          saveCurrentShiftsToHistory({ dateToSave: lastTimestampFromState })
+        );
 
+        // If the day changed (evening -> night), clear all shift data for the new day.
         if (
           lastShiftFromState === CONFIG.SHIFT_KEYS.EVENING &&
           shiftNow === CONFIG.SHIFT_KEYS.NIGHT
@@ -186,6 +226,7 @@ export default function App() {
           await dispatch(clearAllShifts());
         }
 
+        // Update the current shift in the UI.
         dispatch(updateCurrentShift(shiftNow));
         showNotification(
           `تم التغيير إلى مناوبة "${CONFIG.SHIFT_NAMES_AR[shiftNow]}" تلقائياً`,
@@ -200,25 +241,41 @@ export default function App() {
       60000
     ); // Then check every minute.
 
+    // Cleanup interval on component unmount.
     return () => clearInterval(intervalId);
   }, [status, dispatch, showNotification]);
 
+  /**
+   * Effect to toggle the 'dark' class on the HTML element when the theme changes.
+   */
   useEffect(() => {
     if (theme) {
       document.documentElement.classList.toggle("dark", theme === "dark");
     }
   }, [theme]);
 
+  /**
+   * Effect to persist the clock visibility setting to localStorage.
+   */
   useEffect(() => {
     localStorage.setItem("isClockVisible", String(isClockVisible));
   }, [isClockVisible]);
 
-  // --- Derived State ---
+  // --- Derived State (Memoized for performance) ---
+
+  /**
+   * Memoizes the data for the currently active shift.
+   * It only recalculates when `shifts` or `currentShiftKey` changes.
+   */
   const currentShiftData = useMemo(
     () => shifts?.[currentShiftKey],
     [shifts, currentShiftKey]
   );
 
+  /**
+   * Memoizes the total number of visitors for the current shift.
+   * It only recalculates when `currentShiftData` changes.
+   */
   const currentShiftTotalVisitors = useMemo(() => {
     if (!currentShiftData) return 0;
     return (currentShiftData.countries || []).reduce(
@@ -227,6 +284,9 @@ export default function App() {
     );
   }, [currentShiftData]);
 
+  /**
+   * Memoizes the list of available years from the session history for filtering.
+   */
   const availableYears = useMemo(
     () =>
       Array.from(
@@ -237,7 +297,8 @@ export default function App() {
     [sessionHistory]
   );
 
-  // --- Event Handlers ---
+  // --- Event Handlers (wrapped in useCallback for performance) ---
+
   const handleThemeToggle = useCallback(() => {
     const newTheme = theme === "light" ? "dark" : "light";
     dispatch(updateTheme(newTheme));
@@ -383,20 +444,16 @@ export default function App() {
     });
 
     if (keysToDelete.length > 0) {
-      // This will set a 'confirm' modal, effectively replacing the 'deleteMonth' modal
       handleDeleteSelectedHistoryDays(keysToDelete);
     } else {
-      // If no data, show info and close the 'deleteMonth' modal
       showNotification("لا توجد بيانات مسجلة لهذا الشهر.", "info");
       setModalState({ type: null });
     }
   };
 
+  // --- Modal Opening Handlers ---
   const handleShowDeleteByMonthModal = useCallback(() => {
-    setModalState({
-      type: "deleteMonth",
-      data: { availableYears },
-    });
+    setModalState({ type: "deleteMonth", data: { availableYears } });
   }, [availableYears]);
 
   const handleShowAddCountryModal = useCallback((searchedName: string = "") => {
@@ -502,7 +559,9 @@ export default function App() {
     dispatch(updateLinkCategoryOrder(categories));
   };
 
-  // --- Render Logic ---
+  // --- Conditional Rendering ---
+
+  // Loading State
   if (status === "loading" || status === "idle") {
     return (
       <div className="flex flex-col justify-center items-center h-screen bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text">
@@ -525,6 +584,7 @@ export default function App() {
     );
   }
 
+  // Failed State
   if (status === "failed") {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -533,6 +593,7 @@ export default function App() {
     );
   }
 
+  // --- Main Render ---
   return (
     <div className="container mx-auto p-4 md:p-6 text-light-text dark:text-dark-text min-h-screen">
       <Header
@@ -655,6 +716,7 @@ export default function App() {
         />
       )}
 
+      {/* The Modal component is rendered here and its visibility is controlled by modalState */}
       <Modal
         modalState={modalState}
         setModalState={setModalState}
@@ -669,6 +731,7 @@ export default function App() {
         onUpdateCategoryOrder={handleUpdateCategoryOrder}
       />
 
+      {/* ToastContainer for displaying notifications throughout the app */}
       <ToastContainer
         position="top-left"
         autoClose={3000}
