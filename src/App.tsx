@@ -3,6 +3,7 @@ import { ToastContainer, toast } from "react-toastify";
 
 // Redux Imports
 import { useAppSelector, useAppDispatch } from "./store/hooks.ts";
+import { store } from "./store/index.ts";
 import {
   initializeAppState,
   updateTheme,
@@ -35,6 +36,7 @@ import type {
   CountryStat,
   LinkItem,
   LinkCategory,
+  ShiftData,
 } from "./types/types.ts";
 import { CONFIG } from "./constants.ts";
 import * as exportService from "./services/exportService.ts";
@@ -54,14 +56,15 @@ import DailyReport from "./components/DailyReport.tsx";
 import LinksPage from "./components/LinksPage.tsx";
 
 /**
- * Determines the current shift key based on the time of day.
+ * Determines the current shift key based on the time of day for a given date.
  * - Morning: 8:00 AM - 3:59 PM
  * - Evening: 4:00 PM - 11:59 PM
  * - Night: 12:00 AM - 7:59 AM
+ * @param {Date} date - The date to check the shift for. Defaults to now.
  * @returns {ShiftKey} The calculated shift key.
  */
-const getCurrentShiftKeyByTime = (): ShiftKey => {
-  const hour = new Date().getHours();
+const getCurrentShiftKeyByTime = (date: Date = new Date()): ShiftKey => {
+  const hour = date.getHours();
   // 8am to 4pm (15:59)
   if (hour >= 8 && hour < 16) {
     return CONFIG.SHIFT_KEYS.MORNING;
@@ -109,39 +112,96 @@ export default function App() {
     dispatch(initializeAppState());
   }, [dispatch]);
 
-  // This effect handles the automatic shift change based on time.
+  // This effect handles both startup "catch-up" and ongoing automatic shift changes.
   useEffect(() => {
     if (status !== "succeeded") {
       return;
     }
 
-    const checkAndSetShift = async () => {
-      const timeBasedShift = getCurrentShiftKeyByTime();
-      if (timeBasedShift !== currentShiftKey) {
-        // A shift transition has occurred.
-        // Save data before transitioning.
+    const handleAutomaticShiftChange = async (isStartupCheck: boolean) => {
+      const state = store.getState().app;
+      const lastShiftFromState = state.currentShiftKey;
+      const lastTimestampFromState = state.lastActivityTimestamp;
+
+      const lastActivityDate = new Date(lastTimestampFromState);
+      const currentDate = new Date();
+      const shiftAtLastActivity = getCurrentShiftKeyByTime(lastActivityDate);
+      const shiftNow = getCurrentShiftKeyByTime(currentDate);
+
+      // Startup logic to "catch up" on changes that happened while the app was closed
+      if (isStartupCheck) {
+        // Don't run if the app was just used (e.g., a page refresh)
+        if (currentDate.getTime() - lastActivityDate.getTime() < 60000) {
+          return;
+        }
+
+        const isNewDay =
+          lastActivityDate.toDateString() !== currentDate.toDateString();
+        const isAnythingToSave = Object.values(state.shifts).some(
+          (s: ShiftData) =>
+            s.concierges > 0 ||
+            s.ratings > 0 ||
+            s.maps > 0 ||
+            s.mod > 0 ||
+            (s.countries && s.countries.length > 0)
+        );
+
+        if (isNewDay) {
+          if (isAnythingToSave) {
+            showNotification(
+              "مرحباً بعودتك! جاري حفظ بيانات اليوم السابق...",
+              "info"
+            );
+            await dispatch(saveCurrentShiftsToHistory());
+          }
+          await dispatch(clearAllShifts());
+          dispatch(updateCurrentShift(shiftNow));
+          showNotification("تم بدء يوم جديد بنجاح.", "success");
+          return; // End startup check here
+        }
+
+        if (shiftAtLastActivity !== shiftNow && isAnythingToSave) {
+          showNotification(
+            `مرحباً بعودتك! جاري حفظ بيانات مناوبة "${CONFIG.SHIFT_NAMES_AR[shiftAtLastActivity]}"...`,
+            "info"
+          );
+          await dispatch(saveCurrentShiftsToHistory());
+          dispatch(updateCurrentShift(shiftNow));
+          showNotification(
+            "تم الانتقال إلى المناوبة الجديدة بنجاح.",
+            "success"
+          );
+          return; // End startup check here
+        }
+      }
+
+      // Interval check logic for when the app is left open
+      if (!isStartupCheck && shiftNow !== lastShiftFromState) {
         await dispatch(saveCurrentShiftsToHistory());
 
-        // ONLY clear data if it's the end of the day (evening -> night)
         if (
-          currentShiftKey === CONFIG.SHIFT_KEYS.EVENING &&
-          timeBasedShift === CONFIG.SHIFT_KEYS.NIGHT
+          lastShiftFromState === CONFIG.SHIFT_KEYS.EVENING &&
+          shiftNow === CONFIG.SHIFT_KEYS.NIGHT
         ) {
           await dispatch(clearAllShifts());
         }
 
-        // Finally, update to the new shift
-        dispatch(updateCurrentShift(timeBasedShift));
+        dispatch(updateCurrentShift(shiftNow));
         showNotification(
-          `تم التغيير إلى مناوبة "${CONFIG.SHIFT_NAMES_AR[timeBasedShift]}" تلقائياً`,
+          `تم التغيير إلى مناوبة "${CONFIG.SHIFT_NAMES_AR[shiftNow]}" تلقائياً`,
           "info"
         );
       }
     };
 
-    const intervalId = setInterval(checkAndSetShift, 60000); // Check every minute
+    handleAutomaticShiftChange(true); // Run the check once on startup.
+    const intervalId = setInterval(
+      () => handleAutomaticShiftChange(false),
+      60000
+    ); // Then check every minute.
+
     return () => clearInterval(intervalId);
-  }, [status, currentShiftKey, dispatch, showNotification]);
+  }, [status, dispatch, showNotification]);
 
   useEffect(() => {
     if (theme) {
