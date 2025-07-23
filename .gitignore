@@ -72,5 +72,9 @@ yarn-debug.log
 eslint.config.js
 package-lock.json
 .env.local
-
+.env.development.local
+.env.test.local
+.env.production.local
+lg-icon.svg
+.gitignore
 
