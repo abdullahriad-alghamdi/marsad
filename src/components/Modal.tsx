@@ -36,7 +36,7 @@ interface ModalProps {
       imageToUpload?: string;
       imagePublicId?: string;
     }
-  ) => void;
+  ) => Promise<void>;
   linkCategories?: LinkCategory[];
   onAddCategory?: (name: string) => void;
   onUpdateCategory?: (id: string, name: string) => void;
@@ -196,17 +196,26 @@ const Modal: React.FC<ModalProps> = ({
     }
   };
 
-  const handleLinkSubmit = () => {
-    if (onSaveLink) {
+  const handleLinkSubmit = async () => {
+    if (!onSaveLink || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
       const linkData = {
         id: modalState.data?.link?.id,
         name: linkName,
         url: linkUrl,
         categoryId: linkCategoryId,
-        imagePublicId: modalState.data?.link?.imagePublicId, // Pass existing publicId if editing
-        imageToUpload: linkImageBase64, // Pass new base64 image (cropped)
+        imagePublicId: modalState.data?.link?.imagePublicId,
+        imageToUpload: linkImageBase64,
       };
-      onSaveLink(linkData);
+      await onSaveLink(linkData);
+      closeModal();
+    } catch (error) {
+      console.error("Failed to save the link:", error);
+      // Optionally, show an error message to the user
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -626,13 +635,15 @@ const Modal: React.FC<ModalProps> = ({
             <div className="flex justify-center gap-4 mt-8">
               <button
                 onClick={handleLinkSubmit}
-                className="px-8 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors"
+                disabled={isSubmitting}
+                className="px-8 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors disabled:opacity-50"
               >
-                حفظ
+                {isSubmitting ? "جاري الحفظ..." : "حفظ"}
               </button>
               <button
                 onClick={closeModal}
-                className="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                disabled={isSubmitting}
+                className="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors disabled:opacity-50"
               >
                 إلغاء
               </button>
