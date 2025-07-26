@@ -522,18 +522,17 @@ export default function App() {
     setModalState({ type: "manageCategories" });
   };
 
-  const handleSaveLink = (
+  const handleSaveLink = async (
     linkData: Omit<LinkItem, "id" | "imagePublicId"> & {
       id?: string;
       imageToUpload?: string;
       imagePublicId?: string;
     }
-  ) => {
-    dispatch(addOrUpdateLink(linkData)).then((result) => {
-      if (addOrUpdateLink.fulfilled.match(result)) {
-        setModalState({ type: null });
-      }
-    });
+  ): Promise<void> => {
+    const result = await dispatch(addOrUpdateLink(linkData));
+    if (addOrUpdateLink.fulfilled.match(result)) {
+      setModalState({ type: null });
+    }
   };
 
   const handleDeleteLink = (id: string) => {
