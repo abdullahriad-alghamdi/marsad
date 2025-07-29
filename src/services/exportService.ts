@@ -3,12 +3,13 @@ import type {
   HistoryDay,
   ShiftKey,
   Shifts,
+  PDFDocument,
+  ExcelCell,
+  ShiftDataForExport,
+  CountryDataForExport,
+  ShiftForPDF,
 } from "../types/types.ts";
 import { CONFIG } from "../constants.ts";
-
-// Type declarations for window-loaded libraries
-declare const jsPDF: any;
-declare const ExcelJS: any;
 
 // --- Constants for PDF Styling ---
 const PDF_COLORS = {
@@ -50,7 +51,7 @@ export const getFormattedDateAr = (
       return new Intl.DateTimeFormat("ar-SA-u-nu-arab", options).format(date);
     }
     return date.toLocaleDateString("ar-EG", options);
-  } catch (e) {
+  } catch (_e) {
     return dateString;
   }
 };
@@ -67,7 +68,7 @@ const getEnglishFormattedDate = (dateString: string): string => {
       date = new Date();
     }
     return date.toLocaleDateString("en-US", options);
-  } catch (e) {
+  } catch (_e) {
     return new Date().toLocaleDateString("en-US", options);
   }
 };
@@ -106,7 +107,7 @@ const prepareFullDayLiveReportData = (
       countriesAggregated: {} as Record<string, number>,
       countriesList: [] as { name: string; visitors: number }[],
     },
-    shiftsDetailed: [] as any[],
+    shiftsDetailed: [] as ShiftForPDF[],
   };
 
   CONFIG.SHIFT_ORDER.forEach((shiftKey) => {
@@ -186,14 +187,17 @@ const prepareHistoricalDayDataForExport = (
 ) => {
   if (!historyDay || !historyDay.total) return null;
 
-  const englishShifts: { [key in ShiftKey]?: any } = {};
+  const englishShifts: { [key in ShiftKey]?: ShiftDataForExport } = {};
   CONFIG.SHIFT_ORDER.forEach((sKey) => {
     if (historyDay.shifts[sKey]) {
-      englishShifts[sKey] = prepareHistoricalShiftDataForExport(
+      const shiftData = prepareHistoricalShiftDataForExport(
         historyDay,
         sKey,
         allCountries
       );
+      if (shiftData) {
+        englishShifts[sKey] = shiftData;
+      }
     }
   });
 
@@ -222,6 +226,7 @@ export const exportFullDayLiveToXLSX = async (
     new Date().toISOString().slice(0, 10)
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const workbook = new (window as any).ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Marsad Live Report", {
     views: [{ rtl: false }],
@@ -290,7 +295,7 @@ export const exportFullDayLiveToXLSX = async (
     font: { name: "Arial", size: 14, bold: true },
   };
   const countryHeader = worksheet.addRow(["Country", "Total Visitors"]);
-  countryHeader.eachCell((cell: any) => (cell.style = headerStyle));
+  countryHeader.eachCell((cell: ExcelCell) => (cell.style = headerStyle));
 
   data.overallTotal.countriesList.forEach((c) => {
     const row = worksheet.addRow([c.name, c.visitors]);
@@ -312,7 +317,7 @@ export const exportFullDayLiveToXLSX = async (
     "Maps",
     "Mod",
   ]);
-  shiftHeader.eachCell((cell: any) => (cell.style = headerStyle));
+  shiftHeader.eachCell((cell: ExcelCell) => (cell.style = headerStyle));
 
   data.shiftsDetailed.forEach((s) => {
     const row = worksheet.addRow([
@@ -370,12 +375,13 @@ export const exportFullDayLiveToXLSX = async (
 
 // --- PDF Helper Functions ---
 const setupDoc = () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { jsPDF } = (window as any).jspdf;
   const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
   return doc;
 };
 
-const drawHeader = (doc: any, title: string, reportDate: string) => {
+const drawHeader = (doc: PDFDocument, title: string, reportDate: string) => {
   const pageWidth = doc.internal.pageSize.getWidth();
   doc.setFontSize(18);
   doc.setTextColor(PDF_COLORS.PRIMARY);
@@ -388,7 +394,7 @@ const drawHeader = (doc: any, title: string, reportDate: string) => {
   doc.line(20, 28, pageWidth - 20, 28);
 };
 
-const addFooters = (doc: any) => {
+const addFooters = (doc: PDFDocument) => {
   const pageCount = doc.internal.getNumberOfPages();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -428,7 +434,7 @@ export const exportFullDayLiveToPDF = (
   const reportTitle = "Full Day Live Report";
   const reportDateStr = `Date: ${data.reportDateEn}`;
 
-  const didDrawPageHook = (_hookData: any) => {
+  const didDrawPageHook = (_hookData: Record<string, unknown>) => {
     drawHeader(doc, reportTitle, reportDateStr);
   };
 
@@ -465,7 +471,7 @@ export const exportFullDayLiveToPDF = (
       ...getStyledTableConfig(),
       startY: yOffset,
       head: [["Country", "Total Visitors"]],
-      body: data.overallTotal.countriesList.map((c: any) => [
+      body: data.overallTotal.countriesList.map((c: CountryDataForExport) => [
         c.name,
         c.visitors,
       ]),
@@ -477,7 +483,7 @@ export const exportFullDayLiveToPDF = (
   }
 
   // --- Subsequent Pages: One for each shift ---
-  data.shiftsDetailed.forEach((shift: any) => {
+  data.shiftsDetailed.forEach((shift: ShiftForPDF) => {
     // Only generate a page for shifts that have data.
     if (
       shift.totalVisitors === 0 &&
@@ -524,7 +530,10 @@ export const exportFullDayLiveToPDF = (
         ...getStyledTableConfig(),
         startY: yOffset,
         head: [["Country", "Visitors"]],
-        body: shift.countries.map((c: any) => [c.name, c.visitors]),
+        body: shift.countries.map((c: CountryDataForExport) => [
+          c.name,
+          c.visitors,
+        ]),
         columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
         margin: { ...getStyledTableConfig().margin, left: 22, right: 22 },
         didDrawPage: didDrawPageHook,
@@ -560,7 +569,7 @@ export const exportHistoricalShiftToPDF = (
   const reportDateStr = `Date: ${getEnglishFormattedDate(dateKey)}`;
   let yOffset = 40;
 
-  const didDrawPageHook = (_hookData: any) => {
+  const didDrawPageHook = (_hookData: Record<string, unknown>) => {
     drawHeader(doc, reportTitle, reportDateStr);
   };
 
@@ -602,6 +611,7 @@ export const exportHistoricalShiftToPDF = (
         content: data.totalVisitors,
         styles: { fontStyle: "bold", halign: "center" },
       },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ] as any);
   }
 
@@ -640,7 +650,7 @@ export const exportHistoricalDayToPDF = (
   const reportTitle = "Historical Day Summary";
   const reportDateStr = `Date: ${dayReportData.dateEn}`;
 
-  const didDrawPageHook = (_hookData: any) => {
+  const didDrawPageHook = (_hookData: Record<string, unknown>) => {
     drawHeader(doc, reportTitle, reportDateStr);
   };
 
@@ -677,7 +687,10 @@ export const exportHistoricalDayToPDF = (
       ...getStyledTableConfig(),
       startY: yOffset,
       head: [["Country", "Total Visitors"]],
-      body: total.countries.map((c: any) => [c.name, c.visitors]),
+      body: total.countries.map((c: CountryDataForExport) => [
+        c.name,
+        c.visitors,
+      ]),
       columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
       didDrawPage: didDrawPageHook,
     });
@@ -730,7 +743,10 @@ export const exportHistoricalDayToPDF = (
           ...getStyledTableConfig(),
           startY: yOffsetShiftPage,
           head: [["Country", "Visitors"]],
-          body: shiftDataEn.countries.map((c: any) => [c.name, c.visitors]),
+          body: shiftDataEn.countries.map((c: CountryDataForExport) => [
+            c.name,
+            c.visitors,
+          ]),
           columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
           margin: { ...getStyledTableConfig().margin, left: 22, right: 22 },
           didDrawPage: didDrawPageHook,

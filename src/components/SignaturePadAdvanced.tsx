@@ -9,9 +9,12 @@ import { toast } from "react-toastify";
 import SignatureCanvas from "react-signature-canvas";
 import { FiEdit3, FiType, FiTrash2 } from "react-icons/fi";
 import { FaEraser } from "react-icons/fa";
-
-type Tool = "draw" | "text" | "eraser";
-type ModalType = "text" | null;
+import type {
+  SignatureTool,
+  SignatureModalType,
+  SignaturePadAdvancedRef,
+  SignaturePadAdvancedProps,
+} from "../types/types.ts";
 
 const ICONS = {
   draw: <FiEdit3 className="w-6 h-6" />,
@@ -22,26 +25,15 @@ const ICONS = {
 
 const fontOptions = ["Caveat", "Dancing Script", "Permanent Marker", "Tajawal"];
 
-// Export the type for the ref to allow parent components to be strongly typed.
-export interface SignaturePadAdvancedRef {
-  isEmpty: () => boolean;
-  toDataURL: (type?: string, quality?: number) => string;
-}
-
-interface SignaturePadAdvancedProps {
-  value: string;
-  onChange: (dataUrl: string) => void;
-}
-
 const SignaturePadAdvanced = forwardRef<
   SignaturePadAdvancedRef,
   SignaturePadAdvancedProps
 >(({ value, onChange }, ref) => {
-  const sigCanvas = useRef<any>(null);
+  const sigCanvas = useRef<SignatureCanvas>(null);
 
-  const [activeTool, setActiveTool] = useState<Tool>("draw");
+  const [activeTool, setActiveTool] = useState<SignatureTool>("draw");
   const [penColor, setPenColor] = useState("#000000");
-  const [modal, setModal] = useState<ModalType>(null);
+  const [modal, setModal] = useState<SignatureModalType>(null);
   const [isEraserPickerOpen, setIsEraserPickerOpen] = useState(false);
   const [eraserSize, setEraserSize] = useState(20);
   const [textToAdd, setTextToAdd] = useState("");
@@ -53,7 +45,7 @@ const SignaturePadAdvanced = forwardRef<
   } | null>(null);
   const [isEmpty, setIsEmpty] = useState(true);
 
-  const updateEmptyAndNotify = (pad: any) => {
+  const updateEmptyAndNotify = (pad: SignatureCanvas) => {
     if (!pad) return;
     const empty = pad.isEmpty();
     setIsEmpty(empty);
@@ -109,7 +101,7 @@ const SignaturePadAdvanced = forwardRef<
 
   useEffect(() => {
     const pad = sigCanvas.current?.getSignaturePad();
-    if (!pad) return;
+    if (!pad || !sigCanvas.current) return;
 
     const canvas = sigCanvas.current.getCanvas();
 
@@ -339,4 +331,4 @@ const SignaturePadAdvanced = forwardRef<
 
 SignaturePadAdvanced.displayName = "SignaturePadAdvanced";
 
-export default SignaturePadAdvanced;
+export default React.memo(SignaturePadAdvanced);

@@ -1,10 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import ReactCrop, {
   centerCrop,
   makeAspectCrop,
   type Crop,
 } from "react-image-crop";
 import { FiX, FiMenu, FiEdit2, FiTrash2 } from "react-icons/fi";
+
+// Lazy load image crop CSS
+import { loadImageCropCSS } from "../utils/cssLoader";
 
 import type {
   ModalState,
@@ -93,7 +96,7 @@ const Modal: React.FC<ModalProps> = ({
   const imgRef = useRef<HTMLImageElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  const resetLinkState = () => {
+  const resetLinkState = useCallback(() => {
     setLinkName("");
     setLinkUrl("");
     setLinkCategoryId(linkCategories.length > 0 ? linkCategories[0].id : "");
@@ -102,14 +105,14 @@ const Modal: React.FC<ModalProps> = ({
     setIsCropping(false);
     setSourceImage(null);
     setCrop(undefined);
-  };
+  }, [linkCategories]);
 
-  const resetCategoryState = () => {
+  const resetCategoryState = useCallback(() => {
     setManagedCategories([...linkCategories].sort((a, b) => a.order - b.order));
     setNewCategoryName("");
     setEditingCategoryId(null);
     setEditingCategoryName("");
-  };
+  }, [linkCategories]);
 
   // This effect handles opening the cropper modal when a source image is set
   useEffect(() => {
@@ -122,11 +125,18 @@ const Modal: React.FC<ModalProps> = ({
     const type = modalState.type;
     const data = modalState.data;
 
-    if (type === "deleteMonth" && data?.availableYears?.length > 0) {
-      setSelectedYear(data.availableYears[0]);
-      setSelectedMonth(new Date().getMonth() + 1);
+    if (type === "deleteMonth") {
+      const deleteMonthData = data as { availableYears?: number[] };
+      if (deleteMonthData?.availableYears?.length) {
+        setSelectedYear(deleteMonthData.availableYears[0]);
+        setSelectedMonth(new Date().getMonth() + 1);
+      }
     } else if (type === "addEditLink") {
-      const linkToEdit: LinkItem | undefined = data?.link;
+      // Load image crop CSS when opening link modal
+      loadImageCropCSS();
+
+      const linkData = data as { link?: LinkItem };
+      const linkToEdit = linkData?.link;
       if (linkToEdit) {
         // EDIT MODE
         setLinkName(linkToEdit.name);
@@ -155,7 +165,13 @@ const Modal: React.FC<ModalProps> = ({
     } else if (type === "manageCategories") {
       resetCategoryState();
     }
-  }, [modalState.type, modalState.data, linkCategories]);
+  }, [
+    modalState.type,
+    modalState.data,
+    linkCategories,
+    resetLinkState,
+    resetCategoryState,
+  ]);
 
   const closeModal = () => {
     if (isSubmitting) return;
@@ -201,22 +217,23 @@ const Modal: React.FC<ModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const linkData = {
-        id: modalState.data?.link?.id,
+      const linkData = modalState.data as { link?: LinkItem };
+      const linkFormData = {
+        id: linkData?.link?.id,
         name: linkName,
         url: linkUrl,
         categoryId: linkCategoryId,
-        imagePublicId: modalState.data?.link?.imagePublicId,
+        imagePublicId: linkData?.link?.imagePublicId,
         imageToUpload: linkImageBase64,
       };
-      await onSaveLink(linkData);
+      await onSaveLink(linkFormData);
       closeModal();
-    } catch (error) {
-      console.error("Failed to save the link:", error);
-      // Optionally, show an error message to the user
-    } finally {
+    } catch (_error) {
+      // Handle error appropriately - could show toast notification
       setIsSubmitting(false);
+      return;
     }
+    setIsSubmitting(false);
   };
 
   // --- Category Management Handlers ---
@@ -567,9 +584,8 @@ const Modal: React.FC<ModalProps> = ({
           );
         }
 
-        const title = modalState.data?.link
-          ? "تعديل الرابط"
-          : "إضافة رابط جديد";
+        const linkData = modalState.data as { link?: LinkItem };
+        const title = linkData?.link ? "تعديل الرابط" : "إضافة رابط جديد";
         return (
           <>
             <h3 className="text-2xl font-bold mb-6 text-primary">{title}</h3>
@@ -652,7 +668,10 @@ const Modal: React.FC<ModalProps> = ({
         );
       }
       case "deleteMonth": {
-        const availableYears = modalState.data?.availableYears || [];
+        const deleteMonthData = modalState.data as {
+          availableYears?: number[];
+        };
+        const availableYears = deleteMonthData?.availableYears || [];
         const months = [
           { value: 1, name: "يناير" },
           { value: 2, name: "فبراير" },

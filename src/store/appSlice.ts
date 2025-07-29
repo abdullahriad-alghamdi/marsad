@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import * as firebaseService from "../services/firebaseService.ts";
 import type {
   AppState,
+  AppSliceState,
   ShiftKey,
   CounterKey,
   ShiftData,
@@ -24,17 +25,6 @@ import type {
  * for interacting with Firebase services. It uses an "optimistic update" pattern
  * for some actions to provide a faster user experience.
  */
-
-// --- Types ---
-type AppStatus = "idle" | "loading" | "succeeded" | "failed";
-
-// The state for this slice, extending the core AppState with status and error info.
-interface AppSliceState extends AppState {
-  status: AppStatus;
-  error: string | null;
-  currentPage: "dashboard" | "reports" | "links";
-  pendingDeletions: string[];
-}
 
 // The initial state of the application before any data is loaded.
 const initialState: AppSliceState = {
@@ -60,7 +50,7 @@ export const initializeAppState = createAsyncThunk(
       await firebaseService.initializeFirebase();
       const data = await firebaseService.loadInitialData();
       return data;
-    } catch (error) {
+    } catch (_error) {
       toast.error(
         "فشل تحميل البيانات الأولية. سيتم استخدام الإعدادات الافتراضية."
       );
@@ -154,7 +144,7 @@ export const updateCounter = createAsyncThunk(
       );
       // On success, return the new timestamp to be stored in the state.
       return { shiftKey, counterKey, value: newValue, timestamp: newTimestamp };
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل تحديث العداد. جارِ التراجع.");
       // On failure, reject with the original value to revert the optimistic update.
       return rejectWithValue({ shiftKey, counterKey, value: originalValue });
@@ -235,7 +225,7 @@ export const updateCountryVisitors = createAsyncThunk(
         newCountries
       );
       return { shiftKey, updatedShift, timestamp: newTimestamp };
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل تحديث عدد الزوار. جارِ التراجع.");
       return rejectWithValue({ shiftKey, originalShift }); // Revert on failure.
     }
@@ -270,7 +260,7 @@ export const deleteCountry = createAsyncThunk(
       );
       toast.success(`تم حذف ${deleted.name} بنجاح.`);
       return { shiftKey, updatedShift, timestamp: newTimestamp };
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل حذف الدولة. جارِ التراجع.");
       return rejectWithValue({ shiftKey, originalShift });
     }
@@ -302,7 +292,7 @@ export const saveCurrentShiftsToHistory = createAsyncThunk(
       );
       toast.success("تم حفظ الجلسة بنجاح.");
       return updatedHistory;
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل حفظ الجلسة.");
       return rejectWithValue("فشل حفظ الجلسة");
     }
@@ -319,7 +309,7 @@ export const clearAllShifts = createAsyncThunk(
       const { shifts, timestamp } = await firebaseService.clearAllShiftData();
       toast.success("تم مسح جميع بيانات المناوبات.");
       return { shifts, timestamp };
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل مسح المناوبات.");
       return rejectWithValue("فشل مسح المناوبات");
     }
@@ -343,7 +333,7 @@ export const deleteShiftFromHistory = createAsyncThunk(
       );
       toast.success("تم حذف المناوبة من السجل.");
       return updatedHistory;
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل حذف المناوبة من السجل.");
       return rejectWithValue("فشل حذف مناوبة من السجل.");
     }
@@ -361,7 +351,7 @@ export const deleteDayFromHistory = createAsyncThunk(
       );
       toast.success("تم حذف اليوم من السجل.");
       return updatedHistory;
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل حذف اليوم من السجل.");
       return rejectWithValue("فشل حذف يوم من السجل.");
     }
@@ -380,7 +370,7 @@ export const deleteMultipleDaysFromHistory = createAsyncThunk(
         );
       toast.success(`تم حذف ${dateKeys.length} يوم/أيام من السجل.`);
       return updatedHistory;
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل حذف الأيام من السجل.");
       return rejectWithValue("فشل حذف الأيام من السجل.");
     }
@@ -446,7 +436,7 @@ export const addLinkCategory = createAsyncThunk(
       const newCategory = await firebaseService.addLinkCategory(name, order);
       toast.success(`تمت إضافة التصنيف "${name}".`);
       return newCategory;
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل إضافة التصنيف.");
       return rejectWithValue("فشل إضافة التصنيف.");
     }
@@ -462,7 +452,7 @@ export const updateLinkCategory = createAsyncThunk(
       await firebaseService.updateLinkCategory(id, name);
       toast.success(`تم تحديث التصنيف إلى "${name}".`);
       return { id, name };
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل تحديث التصنيف.");
       return rejectWithValue("فشل تحديث التصنيف.");
     }
@@ -481,7 +471,7 @@ export const deleteLinkCategory = createAsyncThunk(
       await firebaseService.deleteLinkCategory(id);
       toast.success("تم حذف التصنيف.");
       return id;
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل حذف التصنيف.");
       return rejectWithValue("فشل حذف التصنيف.");
     }
@@ -498,7 +488,7 @@ export const updateLinkCategoryOrder = createAsyncThunk(
       }));
       await firebaseService.updateLinkCategoryOrder(updates);
       return orderedCategories.map((cat, index) => ({ ...cat, order: index }));
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل تحديث ترتيب التصنيفات.");
       return rejectWithValue("فشل تحديث ترتيب التصنيفات.");
     }
@@ -519,9 +509,9 @@ export const addOrUpdateLink = createAsyncThunk(
       const savedLink = await firebaseService.addOrUpdateLink(linkData);
       toast.success(`تم حفظ الرابط "${savedLink.name}".`);
       return savedLink;
-    } catch (error) {
+    } catch (_error) {
       const errorMessage =
-        error instanceof Error ? error.message : "فشل حفظ الرابط.";
+        _error instanceof Error ? _error.message : "فشل حفظ الرابط.";
       toast.error(`فشل الرفع: ${errorMessage}`);
       return rejectWithValue(errorMessage);
     }
@@ -535,7 +525,7 @@ export const deleteLink = createAsyncThunk(
       await firebaseService.deleteLink(id);
       toast.success("تم حذف الرابط.");
       return id;
-    } catch (error) {
+    } catch (_error) {
       toast.error("فشل حذف الرابط.");
       return rejectWithValue("فشل حذف الرابط.");
     }

@@ -10,14 +10,13 @@ import { toast } from "react-toastify";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import DailyReportStyles from "./DailyReportStyles";
-import SignaturePadAdvanced, {
-  type SignaturePadAdvancedRef,
-} from "./SignaturePadAdvanced";
+import SignaturePadAdvanced from "./SignaturePadAdvanced";
 import type {
   ShiftData,
   ReviewerDefinition,
   Theme,
   ShiftKey,
+  SignaturePadAdvancedRef,
 } from "../types/types";
 import { FiArrowRight, FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
 
@@ -113,7 +112,7 @@ const drawScaledImage = (
 ) => {
   const canvasAspectRatio = canvas.width / canvas.height;
   const imgAspectRatio = img.width / img.height;
-  let renderWidth, renderHeight, xStart, yStart;
+  let renderWidth: number, renderHeight: number;
 
   const margin = 0.95;
 
@@ -125,8 +124,8 @@ const drawScaledImage = (
     renderWidth = renderHeight * imgAspectRatio;
   }
 
-  xStart = (canvas.width - renderWidth) / 2;
-  yStart = (canvas.height - renderHeight) / 2;
+  const xStart = (canvas.width - renderWidth) / 2;
+  const yStart = (canvas.height - renderHeight) / 2;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(img, xStart, yStart, renderWidth, renderHeight);
@@ -1254,12 +1253,18 @@ function DailyReport({
       if (section === "remarks") {
         return { ...prevState, remarks: value };
       }
-      const newSectionData = { ...(prevState as any)[section], [name]: value };
+
       if (section === "headerData") {
-        if (name === "cityAr") newSectionData.cityEn = value;
-        if (name === "positionAr") newSectionData.positionEn = value;
+        const newHeaderData = { ...prevState.headerData, [name]: value };
+        if (name === "cityAr") newHeaderData.cityEn = value;
+        if (name === "positionAr") newHeaderData.positionEn = value;
+        return { ...prevState, headerData: newHeaderData };
+      } else if (section === "numericalData") {
+        const newNumericalData = { ...prevState.numericalData, [name]: value };
+        return { ...prevState, numericalData: newNumericalData };
       }
-      return { ...prevState, [section]: newSectionData };
+
+      return prevState;
     });
   };
 
@@ -1273,8 +1278,10 @@ function DailyReport({
       if (field === "status") {
         newItemState.status =
           newItemState.status === value ? null : (value as string);
-      } else {
-        (newItemState as any)[field] = value;
+      } else if (field === "actionTaken") {
+        newItemState.actionTaken = value as boolean;
+      } else if (field === "details") {
+        newItemState.details = value as string;
       }
       return {
         ...prevState,
@@ -1310,6 +1317,81 @@ function DailyReport({
     }));
   };
 
+  // Helper function to prepare signature images for PDF
+  const prepareSignatureImages = async (): Promise<HTMLImageElement[]> => {
+    const sigPadsInteractive = [
+      signaturePadRef1.current,
+      signaturePadRef2.current,
+      signaturePadRef3.current,
+    ];
+
+    const signatureImagePromises = sigPadsInteractive.map((pad) => {
+      if (pad && !pad.isEmpty()) {
+        return new Promise<HTMLImageElement | null>((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = pad.toDataURL("image/png", 1.0);
+        });
+      }
+      return Promise.resolve(null);
+    });
+
+    const loadedImages = await Promise.all(signatureImagePromises);
+    return loadedImages.filter((img): img is HTMLImageElement => img !== null);
+  };
+
+  // Helper function to setup PDF form for capture
+  const setupFormForCapture = (form: HTMLDivElement) => {
+    const originalStyle = {
+      position: form.style.position,
+      left: form.style.left,
+      top: form.style.top,
+      zIndex: form.style.zIndex,
+      display: form.style.display,
+    };
+
+    const originalBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    form.style.position = "absolute";
+    form.style.left = "-9999px";
+    form.style.top = "0";
+    form.style.zIndex = "-1";
+    form.style.display = "block";
+
+    return { originalStyle, originalBodyOverflow };
+  };
+
+  // Helper function to restore original form styles
+  const restoreFormStyles = (
+    form: HTMLDivElement,
+    originalStyle: Partial<CSSStyleDeclaration>,
+    originalBodyOverflow: string
+  ) => {
+    Object.assign(form.style, originalStyle);
+    document.body.style.overflow = originalBodyOverflow;
+  };
+
+  // Helper function to render signatures to PDF canvas elements
+  const renderSignaturesToCanvas = (
+    form: HTMLDivElement,
+    loadedImages: HTMLImageElement[]
+  ) => {
+    loadedImages.forEach((img, i) => {
+      const pdfCanvas = form.querySelector(
+        `.signature-canvas-${i + 1}`
+      ) as HTMLCanvasElement;
+      const ctx = pdfCanvas?.getContext("2d");
+      if (ctx && pdfCanvas) {
+        pdfCanvas.width = 600;
+        pdfCanvas.height = 300;
+        ctx.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+        drawScaledImage(ctx, img, pdfCanvas);
+      }
+    });
+  };
+
   const generatePdf = async () => {
     const form = pdfTemplateRef.current;
     if (!form) return;
@@ -1321,54 +1403,16 @@ function DailyReport({
       closeOnClick: false,
     });
 
-    const sigPadsInteractive = [
-      signaturePadRef1.current,
-      signaturePadRef2.current,
-      signaturePadRef3.current,
-    ];
-    const signatureImagePromises = sigPadsInteractive.map((pad) => {
-      if (pad && !pad.isEmpty()) {
-        return new Promise<HTMLImageElement | null>((resolve) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
-          img.src = pad.toDataURL("image/png", 1.0); // Increased quality for signatures
-        });
-      }
-      return Promise.resolve(null);
-    });
-
-    const originalStyle = {
-      position: form.style.position,
-      left: form.style.left,
-      top: form.style.top,
-      zIndex: form.style.zIndex,
-      display: form.style.display,
-    };
-    const originalBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden"; // Prevent scrollbar flicker
+    let originalStyle: Partial<CSSStyleDeclaration> = {};
+    let originalBodyOverflow: string = "";
 
     try {
-      const loadedImages = await Promise.all(signatureImagePromises);
-      loadedImages.forEach((img, i) => {
-        const pdfCanvas = form.querySelector(
-          `.signature-canvas-${i + 1}`
-        ) as HTMLCanvasElement;
-        const ctx = pdfCanvas?.getContext("2d");
-        if (ctx && pdfCanvas) {
-          pdfCanvas.width = 600; // Increased signature canvas width
-          pdfCanvas.height = 300; // Increased signature canvas height
-          ctx.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
-          if (img) drawScaledImage(ctx, img, pdfCanvas);
-        }
-      });
+      const loadedImages = await prepareSignatureImages();
+      const setupResult = setupFormForCapture(form);
+      originalStyle = setupResult.originalStyle;
+      originalBodyOverflow = setupResult.originalBodyOverflow;
 
-      // Pre-capture DOM manipulation
-      form.style.position = "absolute"; // Use absolute to keep it in flow but off-screen
-      form.style.left = "-9999px";
-      form.style.top = "0"; // Ensure it's at the top
-      form.style.zIndex = "-1";
-      form.style.display = "block"; // Ensure it's displayed for html2canvas
+      renderSignaturesToCanvas(form, loadedImages);
 
       await new Promise((resolve) => setTimeout(resolve, 50)); // Brief delay for DOM to render
 
@@ -1415,20 +1459,16 @@ function DailyReport({
 
       toast.dismiss(loadingToastId);
       toast.success("تم إنشاء ملف PDF بنجاح! 🎉");
-    } catch (error) {
-      console.error("PDF Generation Error:", error);
+    } catch (_error) {
       toast.dismiss(loadingToastId);
       toast.error(
         "فشل إنشاء ملف PDF. يرجى المحاولة مرة أخرى. إذا استمرت المشكلة، اتصل بالدعم."
       );
     } finally {
-      // Restore original styles
-      form.style.position = originalStyle.position;
-      form.style.left = originalStyle.left;
-      form.style.top = originalStyle.top;
-      form.style.zIndex = originalStyle.zIndex;
-      form.style.display = originalStyle.display;
-      document.body.style.overflow = originalBodyOverflow;
+      // Restore original styles if they were captured
+      if (originalStyle && originalBodyOverflow !== undefined) {
+        restoreFormStyles(form, originalStyle, originalBodyOverflow);
+      }
     }
   };
 
