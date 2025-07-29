@@ -1,9 +1,15 @@
-declare module "react-dom/client";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import { store } from "./store";
 import App from "./App";
+
+// Import Tailwind CSS and base styles
+import "./index.css";
+
+// Import critical CSS that's needed immediately
+import "react-toastify/dist/ReactToastify.css";
+// Note: react-image-crop CSS will be loaded lazily when needed
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

@@ -46,6 +46,7 @@ import type {
   LinkItem,
   LinkCategory,
   ShiftData,
+  Page,
 } from "./types/types.ts";
 import { CONFIG } from "./constants.ts";
 import * as exportService from "./services/exportService.ts";
@@ -376,9 +377,8 @@ export default function App() {
     try {
       await exportService.exportFullDayLiveToXLSX(shifts, allCountries);
       showNotification("اكتمل تصدير Excel بنجاح", "success");
-    } catch (error) {
-      console.error("Excel Export failed:", error);
-      showNotification("فشل تصدير Excel. تحقق من الكونسول.", "error");
+    } catch (_error) {
+      showNotification("فشل تصدير Excel. يرجى المحاولة مرة أخرى.", "error");
     }
   }, [shifts, allCountries, showNotification]);
 
@@ -387,9 +387,8 @@ export default function App() {
     try {
       exportService.exportFullDayLiveToPDF(shifts, allCountries);
       showNotification("اكتمل تصدير PDF بنجاح", "success");
-    } catch (error) {
-      console.error("PDF Export failed:", error);
-      showNotification("فشل تصدير PDF. تحقق من الكونسول.", "error");
+    } catch (_error) {
+      showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
     }
   }, [shifts, allCountries, showNotification]);
 
@@ -600,7 +599,7 @@ export default function App() {
         onThemeToggle={handleThemeToggle}
         onClockToggle={() => setIsClockVisible((prev) => !prev)}
         currentPage={currentPage}
-        onNavigate={(page) => dispatch(setReduxCurrentPage(page))}
+        onNavigate={(page: Page) => dispatch(setReduxCurrentPage(page))}
       />
 
       {currentPage === "dashboard" && isClockVisible && (
