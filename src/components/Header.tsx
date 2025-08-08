@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import type { Theme } from "../types/types.ts";
+import type { HeaderProps, Page } from "../types/types.ts";
 import {
   FiClock,
   FiSun,
@@ -9,16 +9,6 @@ import {
   FiFileText,
   FiLink,
 } from "react-icons/fi";
-
-type Page = "dashboard" | "reports" | "links";
-
-interface HeaderProps {
-  theme: Theme;
-  onThemeToggle: () => void;
-  onClockToggle: () => void;
-  currentPage: Page;
-  onNavigate: (page: Page) => void;
-}
 
 const Header: React.FC<HeaderProps> = ({
   theme,
