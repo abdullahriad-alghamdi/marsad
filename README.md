@@ -152,9 +152,11 @@ VITE_CLOUDINARY_UPLOAD_PRESET=your_signed_preset
 3. **Configure environment variables**
 
    - Copy `.env.local.example` to `.env.local`:
+
      ```sh
      cp .env.local.example .env.local
      ```
+
    - Edit `.env.local` and fill in your Firebase and Cloudinary credentials. Example:
 
      ```env
@@ -175,9 +177,11 @@ VITE_CLOUDINARY_UPLOAD_PRESET=your_signed_preset
    - **Do not commit `.env.local` to git.**
 
 4. **Start the development server**
+
    ```sh
    npm run dev
    ```
+
    The app will be available at `http://localhost:5173`.
 
 ---
