@@ -1,177 +1,384 @@
 <!DOCTYPE html>
-<!-- rtl -->
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marsad - مرصد</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@400;700&family=Permanent+Marker&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      rel="stylesheet"
-      href="https://esm.sh/react-toastify@10.0.5/dist/ReactToastify.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://esm.sh/react-image-crop@11.0.5/dist/ReactCrop.css"
-    />
-    <link
-      href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7/css/flag-icons.min.css"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        --c-bg: #f8f9fa; /* Light Gray */
-        --c-card: #ffffff; /* White */
-        --c-text: #212529; /* Off-black */
-        --c-border: #dee2e6; /* Gray for borders */
-
-        --c-primary: #0b5ed7; /* Accessible Blue for text on light bg. WCAG AA (4.85:1) */
-        --c-success: #16a34a; /* Vibrant Green for text. Needs black text for backgrounds. */
-        --c-danger: #9b111e; /* Accessible Red for buttons. White text on it is AA (4.5:1) */
-        --c-warning: #ffc107; /* Bootstrap Yellow. Needs black text */
-      }
-      .dark {
-        --c-bg: #1a202c; /* slate-900 */
-        --c-card: #2d3748; /* slate-800 */
-        --c-text: #e2e8f0; /* slate-200 */
-        --c-border: #4a5568; /* slate-600 */
-
-        --c-primary: #60a5fa; /* Accessible Blue for text on dark bg. WCAG AA (4.54:1) */
-        --c-success: #4ade80; /* Accessible Green for text. Needs dark text for bg. */
-        --c-danger: #b91c1c; /* Accessible Red for buttons. White text on it is AAA (3.2:1 for bold) */
-        --c-warning: #d69e2e; /* Accessible Yellow. White text on it is AA (4.8:1) */
-      }
-      html {
-        font-size: 100%; /* Base for rem units, typically 16px */
-        -webkit-text-size-adjust: 100%; /* Prevent font scaling in landscape on iOS */
-      }
-      body {
-        overflow-x: hidden;
-      }
-      input[type="checkbox"] {
-        appearance: none;
-        -webkit-appearance: none;
-        display: inline-block;
-        vertical-align: middle;
-        height: 1.25rem;
-        width: 1.25rem;
-        background-origin: border-box;
-        user-select: none;
-        flex-shrink: 0;
-        border-radius: 0.25rem;
-        border-width: 1px;
-        color: var(--c-primary);
-        border-color: #6b7280;
-        background-color: #fff;
-      }
-      .dark input[type="checkbox"] {
-        background-color: var(--c-dark-bg);
-        border-color: var(--c-border);
-      }
-      input[type="checkbox"]:checked {
-        border-color: transparent;
-        background-color: currentColor;
-        background-size: 100% 100%;
-        background-position: center;
-        background-repeat: no-repeat;
-        background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
-      }
-      /* React Toastify custom styles */
-      .Toastify__toast {
-        font-family: "Tajawal", sans-serif;
-        border-radius: 0.5rem; /* 8px */
-        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1),
-          0 2px 4px -2px rgb(0 0 0 / 0.1);
-      }
-    </style>
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ["Tajawal", "sans-serif"],
-            },
-            colors: {
-              primary: "var(--c-primary)",
-              success: "var(--c-success)",
-              danger: "var(--c-danger)",
-              warning: "var(--c-warning)",
-              "dark-bg": "var(--c-bg)",
-              "dark-card": "var(--c-card)",
-              "dark-text": "var(--c-text)",
-              "light-bg": "var(--c-bg)",
-              "light-card": "var(--c-card)",
-              "light-text": "var(--c-text)",
-              border: "var(--c-border)",
-            },
-            animation: {
-              "spin-slow": "spin 3s linear infinite",
-              "fade-in-down": "fadeInDown 0.3s ease-out",
-            },
-            keyframes: {
-              spin: {
-                from: { transform: "rotate(0deg)" },
-                to: { transform: "rotate(360deg)" },
-              },
-              fadeInDown: {
-                "0%": {
-                  opacity: "0",
-                  transform: "translateY(-0.625rem)",
-                },
-                "100%": {
-                  opacity: "1",
-                  transform: "translateY(0)",
-                },
-              },
-            },
-          },
-        },
-      };
-    </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script type="importmap">
-      {
-        "imports": {
-          "react": "https://esm.sh/react@^19.1.0",
-          "react/jsx-runtime": "https://esm.sh/react@^19.1.0/jsx-runtime",
-          "react/jsx-dev-runtime": "https://esm.sh/react@^19.1.0/jsx-dev-runtime",
-          "react-dom/": "https://esm.sh/react-dom@^19.1.0/",
-          "firebase/": "https://esm.sh/firebase@^12.0.0/",
-          "react-toastify": "https://esm.sh/react-toastify@^11.0.5",
-          "@reduxjs/toolkit": "https://esm.sh/@reduxjs/toolkit@^2.2.5",
-          "react-redux": "https://esm.sh/react-redux@^9.2.0",
-          "react-signature-canvas": "https://esm.sh/react-signature-canvas@^1.1.0-alpha.2",
-          "react-image-crop": "https://esm.sh/react-image-crop@^11.0.10",
-          "@cloudinary/url-gen/": "https://esm.sh/@cloudinary/url-gen@^1.21.0/",
-          "@cloudinary/url-gen": "https://esm.sh/@cloudinary/url-gen@^1.21.0",
-          "@cloudinary/react": "https://esm.sh/@cloudinary/react@^1.14.3",
-          "react-icons/": "https://esm.sh/react-icons@^5.5.0/",
-          "react/": "https://esm.sh/react@^19.1.0/",
-          "jspdf": "https://esm.sh/jspdf@^3.0.1",
-          "html2canvas": "https://esm.sh/html2canvas@^1.4.1",
-          "country-flag-icons/": "https://esm.sh/country-flag-icons@^1.5.19/"
-        }
-      }
-    </script>
-    <link rel="stylesheet" href="/index.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="/src/logo.png" />
+    <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text">
-    <div id="root"></div>
-    <script type="module" src="src/main.tsx"></script>
+  <body>
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <div class="container">
+      <header>
+        <img
+          src="src/logo_dark_mode.png"
+          alt="Marsad Logo"
+          id="appLogo"
+          class="logo-img"
+        />
+        <button
+          id="toggleClockBtn"
+          class="clock-toggle-icon-btn"
+          title="Toggle Clock Visibility"
+        >
+          🕰️
+        </button>
+        <button class="theme-toggle" id="themeToggle">🌓</button>
+      </header>
+
+      <div class="clock-container" id="clockContainer">
+        <div class="clock-widget">
+          <div class="time-display" id="clockTime"></div>
+          <div class="date-display" id="clockDate"></div>
+          <div class="clock-controls">
+            <button id="timeFormatToggle" class="clock-btn">24H</button>
+            <button id="dateFormatToggle" class="clock-btn">تاريخ عربي</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="shift-tabs" id="shiftTabsContainer">
+        <div class="shift-tab active" data-shift="night">آخر الليل</div>
+        <div class="shift-tab" data-shift="morning">الصباح</div>
+        <div class="shift-tab" data-shift="evening">أول الليل</div>
+      </div>
+
+      <div class="dashboard">
+        <div class="card">
+          <div class="card-title">عدد الزوار</div>
+          <div class="visitors-count" id="visitorsCount">0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">الإحصائيات المساندة</div>
+          <div class="counters" id="countersContainer">
+            <div class="counter-item">
+              <div class="counter-label">الكونسيرج</div>
+              <input
+                type="number"
+                class="counter-input"
+                id="conciergesInput"
+                value="0"
+                min="0"
+                max="999"
+                maxlength="3"
+                data-counter-type="concierges"
+              />
+              <div class="counter-controls">
+                <button
+                  class="counter-btn minus-btn"
+                  data-counter="concierges"
+                  data-action="decrement"
+                >
+                  -
+                </button>
+                <button
+                  class="counter-btn plus-btn"
+                  data-counter="concierges"
+                  data-action="increment"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="counter-item">
+              <div class="counter-label">التقييمات</div>
+              <input
+                type="number"
+                class="counter-input"
+                id="ratingsInput"
+                value="0"
+                min="0"
+                max="999"
+                maxlength="3"
+                data-counter-type="ratings"
+              />
+              <div class="counter-controls">
+                <button
+                  class="counter-btn minus-btn"
+                  data-counter="ratings"
+                  data-action="decrement"
+                >
+                  -
+                </button>
+                <button
+                  class="counter-btn plus-btn"
+                  data-counter="ratings"
+                  data-action="increment"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="counter-item">
+              <div class="counter-label">الخرائط</div>
+              <input
+                type="number"
+                class="counter-input"
+                id="mapsInput"
+                value="0"
+                min="0"
+                max="999"
+                maxlength="3"
+                data-counter-type="maps"
+              />
+              <div class="counter-controls">
+                <button
+                  class="counter-btn minus-btn"
+                  data-counter="maps"
+                  data-action="decrement"
+                >
+                  -
+                </button>
+                <button
+                  class="counter-btn plus-btn"
+                  data-counter="maps"
+                  data-action="increment"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="counter-item">
+              <div class="counter-label">لحظة الـيوم</div>
+              <input
+                type="number"
+                class="counter-input"
+                id="modInput"
+                value="0"
+                min="0"
+                max="999"
+                maxlength="3"
+                data-counter-type="mod"
+              />
+              <div class="counter-controls">
+                <button
+                  class="counter-btn minus-btn"
+                  data-counter="mod"
+                  data-action="decrement"
+                >
+                  -
+                </button>
+                <button
+                  class="counter-btn plus-btn"
+                  data-counter="mod"
+                  data-action="increment"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">تسجيل الزوار حسب الدولة</div>
+        <div class="country-form">
+          <div class="search-container">
+            <input
+              type="text"
+              class="country-search"
+              id="countrySearch"
+              placeholder="ابحث عن دولة (عربي أو انجليزي)..."
+            />
+            <div class="country-results" id="countryResults"></div>
+          </div>
+          <input
+            type="number"
+            class="visitors-input"
+            id="visitorsInput"
+            placeholder="العدد"
+            min="1"
+          />
+          <button class="add-btn" id="addCountryBtn">إضافة</button>
+        </div>
+
+        <table class="countries-table">
+          <thead>
+            <tr>
+              <th>الدولة</th>
+              <th>عدد الزوار</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="countriesTableBody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>المجموع</td>
+              <td id="totalVisitors">0</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="session-summary">
+        <div class="card">
+          <div class="card-title">ملخص اليوم</div>
+          <div class="summary-shifts" id="summaryShiftsContainer">
+            <div class="summary-shift" data-summary-shift="night">
+              <div class="shift-name">آخر الليل</div>
+              <div class="shift-visitors" id="nightTotal">0 زائر</div>
+              <div class="shift-counters">
+                <span id="nightConcierges">0 كونسيرج</span>
+                <span id="nightRatings">0 تقييم</span>
+                <span id="nightMaps">0 خريطة</span>
+                <span id="nightMods">0 مود</span>
+              </div>
+            </div>
+            <div class="summary-shift" data-summary-shift="morning">
+              <div class="shift-name">الصباح</div>
+              <div class="shift-visitors" id="morningTotal">0 زائر</div>
+              <div class="shift-counters">
+                <span id="morningConcierges">0 كونسيرج</span>
+                <span id="morningRatings">0 تقييم</span>
+                <span id="morningMaps">0 خريطة</span>
+                <span id="morningMods">0 مود</span>
+              </div>
+            </div>
+            <div class="summary-shift" data-summary-shift="evening">
+              <div class="shift-name">أول الليل</div>
+              <div class="shift-visitors" id="eveningTotal">0 زائر</div>
+              <div class="shift-counters">
+                <span id="eveningConcierges">0 كونسيرج</span>
+                <span id="eveningRatings">0 تقييم</span>
+                <span id="eveningMaps">0 خريطة</span>
+                <span id="eveningMods">0 مود</span>
+              </div>
+            </div>
+            <div class="summary-total">
+              <div class="total-name">المجموع الكلي لليوم</div>
+              <div class="total-visitors" id="dayTotal">0 زائر</div>
+              <div class="total-counters">
+                <span id="dayConcierges">0 كونسيرج</span>
+                <span id="dayRatings">0 تقييم</span>
+                <span id="dayMaps">0 خريطة</span>
+                <span id="dayMods">0 مود</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div>
+          <button class="control-btn export-btn" id="exportBtn">
+            تصدير البيانات
+          </button>
+          <button
+            class="control-btn"
+            id="saveCurrentShiftBtn"
+            style="background-color: var(--primary-color); color: white"
+          >
+            حفظ جميع المناوبات للسجل
+          </button>
+        </div>
+        <div>
+          <button class="control-btn undo-btn" id="undoBtn" disabled>
+            تراجع عن حذف دولة
+          </button>
+          <button class="control-btn clear-btn" id="clearBtn">
+            مسح بيانات المناوبه الحالية
+          </button>
+        </div>
+      </div>
+
+      <div class="session-history">
+        <div class="card">
+          <div class="card-title">سجل الجلسات المحفوظة</div>
+          <div class="history-controls">
+            <input type="date" id="historyFilterDate" />
+            <button id="clearHistoryFilterBtn">مسح الفلتر</button>
+            <div class="pagination-controls" id="paginationControlsContainer">
+              <button id="prevPageBtn" data-page-action="prev">السابق</button>
+              <span id="pageInfo">صفحة 1 من 1</span>
+              <button id="nextPageBtn" data-page-action="next">التالي</button>
+            </div>
+          </div>
+          <table class="history-table">
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-modal" id="customAlertModal">
+      <div class="custom-modal-content">
+        <p class="custom-modal-message" id="customAlertMessage"></p>
+        <div class="custom-modal-buttons">
+          <button class="custom-modal-btn alert-btn" id="customAlertOkBtn">
+            موافق
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-modal" id="customConfirmModal">
+      <div class="custom-modal-content">
+        <p class="custom-modal-message" id="customConfirmMessage"></p>
+        <div class="custom-modal-buttons">
+          <button
+            class="custom-modal-btn confirm-btn"
+            id="customConfirmConfirmBtn"
+          >
+            تأكيد
+          </button>
+          <button
+            class="custom-modal-btn cancel-btn"
+            id="customConfirmCancelBtn"
+          >
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-modal" id="addCountryModal">
+      <div class="custom-modal-content">
+        <h3
+          id="addCountryModalTitle"
+          class="card-title"
+          style="text-align: center; margin-bottom: 20px"
+        >
+          إضافة دولة جديدة
+        </h3>
+        <div class="country-form" style="flex-direction: column; gap: 15px">
+          <input
+            type="text"
+            id="newCountryNameAr"
+            placeholder="اسم الدولة (العربية)"
+            class="country-search"
+            style="margin-bottom: 10px; width: 100%"
+          />
+          <input
+            type="text"
+            id="newCountryNameEn"
+            placeholder="اسم الدولة (الإنجليزية)"
+            class="country-search"
+            style="width: 100%"
+          />
+        </div>
+        <div class="custom-modal-buttons" style="margin-top: 25px">
+          <button
+            class="custom-modal-btn confirm-btn"
+            id="confirmAddCountryBtn"
+            style="background-color: var(--success-color)"
+          >
+            إضافة
+          </button>
+          <button class="custom-modal-btn cancel-btn" id="cancelAddCountryBtn">
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>
