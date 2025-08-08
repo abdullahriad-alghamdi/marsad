@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <filter id="glowIce" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#88CCFF" flood-opacity="0.7"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#5599FF" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  
+  <path d="M2 32C10 16 22 8 32 8s22 8 30 24c-8 16-20 24-30 24S10 48 2 32z" fill="#091830" />
+  
+  <path filter="url(#glowIce)" fill="#7ACFFF" d="M32 32 L32 14 A18 18 0 0 1 49 38Z" transform="rotate(0 32 32)"/>
+  <path filter="url(#glowIce)" fill="#58A7FF" d="M32 32 L32 14 A18 18 0 0 1 23 42Z" transform="rotate(120 32 32)"/>
+  <path filter="url(#glowIce)" fill="#4A8EFF" d="M32 32 L32 14 A18 18 0 0 1 15 25Z" transform="rotate(240 32 32)"/>
+  
+  <circle cx="32" cy="32" r="7" fill="#468DFF" />
+  <circle cx="32" cy="32" r="3" fill="#D6EEFF" />
+</svg>
