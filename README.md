@@ -67,142 +67,86 @@ This project follows modern development practices:
 
 ---
 
-## Getting Started
+## How to Set It Up
 
-To get a local copy up and running, follow these steps for a smooth setup and onboarding.
+Follow these steps to get Marsad running locally:
 
----
+### 1. Prerequisites
 
-## Setting Up Firebase & Cloudinary
-
-### Firebase Setup
-
-1. Go to [Firebase Console](https://console.firebase.google.com/) and create a new project (or use an existing one).
-2. In your project dashboard, navigate to **Project Settings > General** and find your Firebase SDK configuration. Copy the following values:
-
-- `apiKey`
-- `authDomain`
-- `databaseURL`
-- `projectId`
-- `storageBucket`
-- `messagingSenderId`
-- `appId`
-- `measurementId` (optional, for analytics)
-
-3. Paste these values into your `.env.local` file as shown above.
-4. In the Firebase Console, go to **Realtime Database** and create a database (choose test mode for development, then update rules for production).
-5. Enable **Authentication** and configure sign-in methods as required.
-   - To allow users to access the app without signing up, enable **Anonymous Authentication**:
-     1. In the Firebase Console, go to **Authentication > Sign-in method**.
-     2. Enable the **Anonymous** provider.
-   - No changes to `.env.local` are needed for anonymous authentication.
-
-### Cloudinary Setup
-
-1. Sign up or log in at [Cloudinary Console](https://cloudinary.com/).
-2. Go to your dashboard and copy your **Cloud Name**.
-3. Navigate to **Settings > Upload** and create an **Upload Preset** (set to 'Signed' for security).
-4. Copy the Upload Preset name and add it to your `.env.local` file.
-5. (Optional) For advanced usage, you may need your API Key and API Secret (not required for client-side signed uploads).
-
-Example `.env.local` section:
-
-```env
-VITE_FIREBASE_API_KEY=your_firebase_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-VITE_FIREBASE_DATABASE_URL=https://your_project-default-rtdb.firebaseio.com/
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-VITE_FIREBASE_APP_ID=your_app_id
-VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
-
-VITE_CLOUDINARY_CLOUD_NAME=your_cloud_name
-VITE_CLOUDINARY_UPLOAD_PRESET=your_signed_preset
-```
-
----
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (version 18.x or higher)
+- [Node.js](https://nodejs.org/) (v18.x or higher)
 - [npm](https://www.npmjs.com/) (comes with Node.js)
 
-> **Tip:** Check your Node.js version:
->
-> ```sh
-> node -v
-> ```
+### 2. Clone the Repository
 
-### Installation & Setup
+```sh
+git clone https://github.com/abdullahriad-alghamdi/marsad
+cd marsad
+```
 
-1. **Clone the repository**
+### 3. Install Dependencies
 
-   ```sh
-   git clone https://github.com/abdullahriad-alghamdi/marsad
-   cd marsad
-   ```
+```sh
+npm install
+```
 
-2. **Install dependencies**
+### 4. Configure Environment Variables
 
-   ```sh
-   npm install
-   ```
+- Copy `.env.local.example` to `.env.local`:
+  ```sh
+  cp .env.local.example .env.local
+  ```
+- Edit `.env.local` and fill in your Firebase and Cloudinary credentials:
 
-3. **Configure environment variables**
+  ```env
+  VITE_FIREBASE_API_KEY=your_firebase_api_key
+  VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+  VITE_FIREBASE_DATABASE_URL=https://your_project-default-rtdb.firebaseio.com/
+  VITE_FIREBASE_PROJECT_ID=your_project_id
+  VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+  VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+  VITE_FIREBASE_APP_ID=your_app_id
+  VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
 
-   - Copy `.env.local.example` to `.env.local`:
+  VITE_CLOUDINARY_CLOUD_NAME=your_cloud_name
+  VITE_CLOUDINARY_UPLOAD_PRESET=your_signed_preset
+  VITE_ADMIN_PASSWORD=your_admin_password
+  ```
 
-     ```sh
-     cp .env.local.example .env.local
-     ```
+- **Do not commit `.env.local` to git.**
 
-   - Edit `.env.local` and fill in your Firebase and Cloudinary credentials. Example:
+### 5. Set Up Firebase
 
-     ```env
-     VITE_FIREBASE_API_KEY=your_firebase_api_key
-     VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-     VITE_FIREBASE_DATABASE_URL=https://your_project-default-rtdb.firebaseio.com/
-     VITE_FIREBASE_PROJECT_ID=your_project_id
-     VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-     VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-     VITE_FIREBASE_APP_ID=your_app_id
-     VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
+1. Go to [Firebase Console](https://console.firebase.google.com/) and create a new project.
+2. In **Project Settings > General**, copy your Firebase SDK config values.
+3. Go to **Realtime Database** and create a database (test mode for dev, update rules for prod).
+4. Enable **Authentication > Anonymous** for easy access.
 
-     VITE_CLOUDINARY_CLOUD_NAME=your_cloud_name
-     VITE_CLOUDINARY_UPLOAD_PRESET=your_signed_preset
-     VITE_ADMIN_PASSWORD=your_admin_password
-     ```
+### 6. Set Up Cloudinary
 
-   - **Do not commit `.env.local` to git.**
+1. Sign up at [Cloudinary Console](https://cloudinary.com/).
+2. Copy your **Cloud Name** and create a **Signed Upload Preset**.
+3. Add these to your `.env.local` file.
 
-4. **Start the development server**
+### 7. Start the Development Server
 
-   ```sh
-   npm run dev
-   ```
+```sh
+npm run dev
+```
 
-   The app will be available at `http://localhost:5173`.
+The app will be available at [http://localhost:5173](http://localhost:5173).
 
----
+### 8. Troubleshooting
 
-### Troubleshooting & Tips
+- Double-check `.env.local` for missing variables.
+- Restart the dev server after changes.
+- Use Git Bash or WSL on Windows for best results.
 
-- If you see errors about missing environment variables, double-check your `.env.local` file.
-- For issues with Firebase or Cloudinary, verify your credentials and project settings.
-- If you change environment variables, restart the dev server.
-- For Windows users, use Git Bash or WSL for best compatibility with scripts.
+### 9. Onboarding New Developers
 
----
-
-### Onboarding New Developers
-
-1. Share the `.env.local.example` file for reference.
-2. Make sure new team members have access to required credentials.
-3. Run `npm install` after pulling new dependencies.
-4. Use `npm run lint` to check code quality before committing.
-
----
+- Share `.env.local.example` for reference.
+- Ensure access to credentials.
+- Run `npm install` after pulling new dependencies.
+- Use `npm run lint` before committing.
 
 ## Project Structure
 
