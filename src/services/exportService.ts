@@ -3,13 +3,22 @@ import type {
   HistoryDay,
   ShiftKey,
   Shifts,
-  PDFDocument,
   ExcelCell,
   ShiftDataForExport,
   CountryDataForExport,
   ShiftForPDF,
 } from "../types/types.ts";
 import { CONFIG } from "../constants.ts";
+import * as ExcelJS from "exceljs";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+
+// Extend jsPDF type to include autoTable
+declare module "jspdf" {
+  interface jsPDF {
+    autoTable: (options: any) => jsPDF;
+  }
+}
 
 // --- Constants for PDF Styling ---
 const PDF_COLORS = {
@@ -227,50 +236,72 @@ export const exportFullDayLiveToXLSX = async (
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const workbook = new (window as any).ExcelJS.Workbook();
-  const worksheet = workbook.addWorksheet("Marsad Live Report", {
-    views: [{ rtl: false }],
-  });
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet("Marsad Live Report");
 
   // --- Define Styles ---
   const headerStyle = {
     font: { name: "Arial", size: 11, bold: true, color: { argb: "FFFFFFFF" } },
-    fill: { type: "pattern", pattern: "solid", fgColor: { argb: "FF0070C0" } }, // Darker Blue
-    alignment: { horizontal: "center", vertical: "middle" },
+    fill: {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF0070C0" },
+    } as const,
+    alignment: { horizontal: "center" as const, vertical: "middle" as const },
     border: {
-      top: { style: "thin" },
-      left: { style: "thin" },
-      bottom: { style: "thin" },
-      right: { style: "thin" },
+      top: { style: "thin" as const },
+      left: { style: "thin" as const },
+      bottom: { style: "thin" as const },
+      right: { style: "thin" as const },
     },
   };
   const cellStyle = {
     border: {
-      top: { style: "thin", color: { argb: "FFD3D3D3" } },
-      left: { style: "thin", color: { argb: "FFD3D3D3" } },
-      bottom: { style: "thin", color: { argb: "FFD3D3D3" } },
-      right: { style: "thin", color: { argb: "FFD3D3D3" } },
+      top: { style: "thin" as const, color: { argb: "FFD3D3D3" } },
+      left: { style: "thin" as const, color: { argb: "FFD3D3D3" } },
+      bottom: { style: "thin" as const, color: { argb: "FFD3D3D3" } },
+      right: { style: "thin" as const, color: { argb: "FFD3D3D3" } },
     },
-    alignment: { vertical: "middle", horizontal: "left", indent: 1 },
+    alignment: {
+      vertical: "middle" as const,
+      horizontal: "left" as const,
+      indent: 1,
+    },
   };
   const centerCellStyle = {
     ...cellStyle,
-    alignment: { ...cellStyle.alignment, horizontal: "center", indent: 0 },
+    alignment: {
+      ...cellStyle.alignment,
+      horizontal: "center" as const,
+      indent: 0,
+    },
   };
   const totalRowStyle = {
     font: { bold: true, size: 11 },
-    fill: { type: "pattern", pattern: "solid", fgColor: { argb: "FFF2F2F2" } },
+    fill: {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FFF2F2F2" },
+    } as const,
     border: {
-      top: { style: "medium" },
-      left: { style: "thin" },
-      bottom: { style: "medium" },
-      right: { style: "thin" },
+      top: { style: "medium" as const },
+      left: { style: "thin" as const },
+      bottom: { style: "medium" as const },
+      right: { style: "thin" as const },
     },
-    alignment: { vertical: "middle", horizontal: "left", indent: 1 },
+    alignment: {
+      vertical: "middle" as const,
+      horizontal: "left" as const,
+      indent: 1,
+    },
   };
   const centerTotalRowStyle = {
     ...totalRowStyle,
-    alignment: { ...totalRowStyle.alignment, horizontal: "center", indent: 0 },
+    alignment: {
+      ...totalRowStyle.alignment,
+      horizontal: "center" as const,
+      indent: 0,
+    },
   };
 
   // --- Add Content and Apply Styles ---
@@ -375,13 +406,13 @@ export const exportFullDayLiveToXLSX = async (
 
 // --- PDF Helper Functions ---
 const setupDoc = () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { jsPDF } = (window as any).jspdf;
   const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
+  // Properly bind autoTable to work with this document instance
+  (doc as any).autoTable = (options: any) => autoTable(doc, options);
   return doc;
 };
 
-const drawHeader = (doc: PDFDocument, title: string, reportDate: string) => {
+const drawHeader = (doc: jsPDF, title: string, reportDate: string) => {
   const pageWidth = doc.internal.pageSize.getWidth();
   doc.setFontSize(18);
   doc.setTextColor(PDF_COLORS.PRIMARY);
@@ -394,8 +425,8 @@ const drawHeader = (doc: PDFDocument, title: string, reportDate: string) => {
   doc.line(20, 28, pageWidth - 20, 28);
 };
 
-const addFooters = (doc: PDFDocument) => {
-  const pageCount = doc.internal.getNumberOfPages();
+const addFooters = (doc: jsPDF) => {
+  const pageCount = (doc as any).internal.getNumberOfPages();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
 
@@ -429,126 +460,143 @@ export const exportFullDayLiveToPDF = (
   shifts: Shifts,
   allCountries: CountryDefinition[]
 ) => {
-  const data = prepareFullDayLiveReportData(shifts, allCountries);
-  const doc = setupDoc();
-  const reportTitle = "Full Day Live Report";
-  const reportDateStr = `Date: ${data.reportDateEn}`;
+  try {
+    console.log("Starting PDF export...");
+    const data = prepareFullDayLiveReportData(shifts, allCountries);
+    console.log("Data prepared:", data);
 
-  const didDrawPageHook = (_hookData: Record<string, unknown>) => {
+    const doc = setupDoc();
+    console.log("PDF document created:", doc);
+    console.log("autoTable available:", !!doc.autoTable);
+
+    const reportTitle = "Full Day Live Report";
+    const reportDateStr = `Date: ${data.reportDateEn}`;
+
+    const didDrawPageHook = (_hookData: Record<string, unknown>) => {
+      drawHeader(doc, reportTitle, reportDateStr);
+    };
+
+    // --- Page 1: Summary ---
     drawHeader(doc, reportTitle, reportDateStr);
-  };
-
-  // --- Page 1: Summary ---
-  drawHeader(doc, reportTitle, reportDateStr);
-  let yOffset = 40;
-
-  doc.setFontSize(14);
-  doc.setTextColor(PDF_COLORS.SECONDARY);
-  doc.text("Day Totals", 20, yOffset);
-  yOffset += 5;
-  doc.setFillColor(PDF_COLORS.LIGHT_GREY);
-  doc.roundedRect(
-    20,
-    yOffset,
-    doc.internal.pageSize.getWidth() - 40,
-    18,
-    3,
-    3,
-    "F"
-  );
-  doc.setFontSize(11);
-  const statsText = `Total Visitors: ${data.overallTotal.visitors}  |  Concierge: ${data.overallTotal.concierges}  |  Ratings: ${data.overallTotal.ratings}  |  Maps: ${data.overallTotal.maps}  |  Mod: ${data.overallTotal.mod}`;
-  doc.text(statsText, doc.internal.pageSize.getWidth() / 2, yOffset + 10, {
-    align: "center",
-  });
-  yOffset += 28;
-
-  doc.setFontSize(14);
-  doc.text("Visitor Breakdown by Country (Day Total)", 20, yOffset);
-  yOffset += 8;
-  if (data.overallTotal.countriesList.length > 0) {
-    doc.autoTable({
-      ...getStyledTableConfig(),
-      startY: yOffset,
-      head: [["Country", "Total Visitors"]],
-      body: data.overallTotal.countriesList.map((c: CountryDataForExport) => [
-        c.name,
-        c.visitors,
-      ]),
-      columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
-      didDrawPage: didDrawPageHook,
-    });
-  } else {
-    doc.text("No country data for the day.", 20, yOffset);
-  }
-
-  // --- Subsequent Pages: One for each shift ---
-  data.shiftsDetailed.forEach((shift: ShiftForPDF) => {
-    // Only generate a page for shifts that have data.
-    if (
-      shift.totalVisitors === 0 &&
-      shift.concierges === 0 &&
-      shift.ratings === 0 &&
-      shift.maps === 0 &&
-      shift.mod === 0
-    ) {
-      return;
-    }
-
-    doc.addPage();
-    didDrawPageHook({}); // This calls drawHeader for the new page.
-    yOffset = 40; // Reset yOffset for the new page.
+    let yOffset = 40;
 
     doc.setFontSize(14);
-    doc.setTextColor(PDF_COLORS.PRIMARY);
-    doc.text(shift.nameEn, 20, yOffset);
-    yOffset += 7;
-
+    doc.setTextColor(PDF_COLORS.SECONDARY);
+    doc.text("Day Totals", 20, yOffset);
+    yOffset += 5;
     doc.setFillColor(PDF_COLORS.LIGHT_GREY);
     doc.roundedRect(
-      22,
+      20,
       yOffset,
-      doc.internal.pageSize.getWidth() - 44,
-      14,
+      doc.internal.pageSize.getWidth() - 40,
+      18,
       3,
       3,
       "F"
     );
     doc.setFontSize(11);
-    doc.setTextColor(PDF_COLORS.SECONDARY);
-    const shiftStatsText = `Visitors: ${shift.totalVisitors} | Concierge: ${shift.concierges} | Ratings: ${shift.ratings} | Maps: ${shift.maps} | Mod: ${shift.mod}`;
-    doc.text(
-      shiftStatsText,
-      doc.internal.pageSize.getWidth() / 2,
-      yOffset + 8,
-      { align: "center" }
-    );
-    yOffset += 24;
+    const statsText = `Total Visitors: ${data.overallTotal.visitors}  |  Concierge: ${data.overallTotal.concierges}  |  Ratings: ${data.overallTotal.ratings}  |  Maps: ${data.overallTotal.maps}  |  Mod: ${data.overallTotal.mod}`;
+    doc.text(statsText, doc.internal.pageSize.getWidth() / 2, yOffset + 10, {
+      align: "center",
+    });
+    yOffset += 28;
 
-    if (shift.countries.length > 0) {
+    doc.setFontSize(14);
+    doc.text("Visitor Breakdown by Country (Day Total)", 20, yOffset);
+    yOffset += 8;
+    if (data.overallTotal.countriesList.length > 0) {
+      console.log("Adding autoTable for countries...");
       doc.autoTable({
         ...getStyledTableConfig(),
         startY: yOffset,
-        head: [["Country", "Visitors"]],
-        body: shift.countries.map((c: CountryDataForExport) => [
+        head: [["Country", "Total Visitors"]],
+        body: data.overallTotal.countriesList.map((c: CountryDataForExport) => [
           c.name,
           c.visitors,
         ]),
         columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
-        margin: { ...getStyledTableConfig().margin, left: 22, right: 22 },
         didDrawPage: didDrawPageHook,
       });
+      console.log("AutoTable added successfully");
     } else {
-      doc.text("No country data for this shift.", 22, yOffset);
+      doc.text("No country data for the day.", 20, yOffset);
     }
-  });
 
-  addFooters(doc);
-  doc.save(
-    `Marsad_FullDayLive_${new Date()
-      .toLocaleDateString("en-CA")
-      .replace(/-/g, "")}.pdf`
-  );
+    // --- Subsequent Pages: One for each shift ---
+    data.shiftsDetailed.forEach((shift: ShiftForPDF) => {
+      // Only generate a page for shifts that have data.
+      if (
+        shift.totalVisitors === 0 &&
+        shift.concierges === 0 &&
+        shift.ratings === 0 &&
+        shift.maps === 0 &&
+        shift.mod === 0
+      ) {
+        return;
+      }
+
+      doc.addPage();
+      didDrawPageHook({}); // This calls drawHeader for the new page.
+      yOffset = 40; // Reset yOffset for the new page.
+
+      doc.setFontSize(14);
+      doc.setTextColor(PDF_COLORS.PRIMARY);
+      doc.text(shift.nameEn, 20, yOffset);
+      yOffset += 7;
+
+      doc.setFillColor(PDF_COLORS.LIGHT_GREY);
+      doc.roundedRect(
+        22,
+        yOffset,
+        doc.internal.pageSize.getWidth() - 44,
+        14,
+        3,
+        3,
+        "F"
+      );
+      doc.setFontSize(11);
+      doc.setTextColor(PDF_COLORS.SECONDARY);
+      const shiftStatsText = `Visitors: ${shift.totalVisitors} | Concierge: ${shift.concierges} | Ratings: ${shift.ratings} | Maps: ${shift.maps} | Mod: ${shift.mod}`;
+      doc.text(
+        shiftStatsText,
+        doc.internal.pageSize.getWidth() / 2,
+        yOffset + 8,
+        { align: "center" }
+      );
+      yOffset += 24;
+
+      if (shift.countries.length > 0) {
+        console.log("Adding autoTable for shift countries...");
+        doc.autoTable({
+          ...getStyledTableConfig(),
+          startY: yOffset,
+          head: [["Country", "Visitors"]],
+          body: shift.countries.map((c: CountryDataForExport) => [
+            c.name,
+            c.visitors,
+          ]),
+          columnStyles: { 0: { halign: "left" }, 1: { halign: "center" } },
+          margin: { ...getStyledTableConfig().margin, left: 22, right: 22 },
+          didDrawPage: didDrawPageHook,
+        });
+      } else {
+        doc.text("No country data for this shift.", 22, yOffset);
+      }
+    });
+
+    addFooters(doc);
+    console.log("Adding footers and saving...");
+    doc.save(
+      `Marsad_FullDayLive_${new Date()
+        .toLocaleDateString("en-CA")
+        .replace(/-/g, "")}.pdf`
+    );
+    console.log("PDF export completed successfully!");
+  } catch (error) {
+    console.error("PDF export failed:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    alert("PDF export failed: " + errorMessage);
+  }
 };
 
 export const exportHistoricalShiftToPDF = (
@@ -709,7 +757,7 @@ export const exportHistoricalDayToPDF = (
         shiftDataEn.mod > 0)
     ) {
       doc.addPage();
-      didDrawPageHook({ pageNumber: doc.internal.getNumberOfPages() });
+      didDrawPageHook({ pageNumber: (doc as any).internal.getNumberOfPages() });
       let yOffsetShiftPage = 40; // Reset yOffset for the new page.
 
       doc.setFontSize(16);
