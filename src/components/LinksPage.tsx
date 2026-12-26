@@ -209,7 +209,8 @@ const LinksPage: React.FC<LinksPageProps> = ({
           {filteredAndGroupedLinks.map((category) => (
             <section key={category.id}>
               <h3 className="links-group__title">
-                {category.name}
+                <span>{category.name}</span>
+                <span className="links-group__count">{category.links.length}</span>
               </h3>
               <div className="links-grid">
                 {category.links.map((link) => (
