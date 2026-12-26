@@ -1,8 +1,44 @@
-# مرصد (Marsad)
+# <img src="public/icon.svg" width="32" height="32" alt="Marsad icon" /> مرصد (Marsad)
 
 **[English](#english)** | **[العربية](#arabic)**
 
-Sections: [Why I built it](#why-en) · [What it does](#features-en) · [Tech stack](#tech-en) · [Screenshots](#screenshots) · [العربية](#arabic)
+Sections: [Why I built it](#why-en) · [What it does](#features-en) · [Tech stack](#tech-en) · [Screenshots](#screenshots)
+
+<a id="screenshots"></a>
+
+## Screenshots / لقطات من الواجهة
+
+### Light mode
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/main-interface.png" width="260" alt="Main interface" /><br/><sub>Main interface / الواجهة الرئيسية</sub></td>
+    <td align="center"><img src="docs/screenshots/visitor-and-summary.png" width="260" alt="Visitor registration and daily summary" /><br/><sub>Visitors &amp; daily summary / تسجيل الزوار وملخص اليوم</sub></td>
+    <td align="center"><img src="docs/screenshots/daily-report.png" width="260" alt="Daily report" /><br/><sub>Daily report / التقرير اليومي</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/links.png" width="260" alt="Important links" /><br/><sub>Important links / الروابط المهمة</sub></td>
+    <td align="center"><img src="docs/screenshots/session-history.png" width="260" alt="Saved session history" /><br/><sub>Session history / سجل الجلسات المحفوظة</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+### Dark mode
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/main-interface-dark.png" width="260" alt="Main interface dark" /><br/><sub>Main interface / الواجهة الرئيسية</sub></td>
+    <td align="center"><img src="docs/screenshots/visitor-registration-dark.png" width="260" alt="Visitor registration dark" /><br/><sub>Visitor registration / تسجيل الزوار حسب الدولة</sub></td>
+    <td align="center"><img src="docs/screenshots/daily-summary-dark.png" width="260" alt="Daily summary dark" /><br/><sub>Daily summary / ملخص اليوم</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/daily-report-dark.png" width="260" alt="Daily report dark" /><br/><sub>Daily report / التقرير اليومي</sub></td>
+    <td align="center"><img src="docs/screenshots/links-dark.png" width="260" alt="Important links dark" /><br/><sub>Important links / الروابط المهمة</sub></td>
+    <td align="center"><img src="docs/screenshots/session-history-dark.png" width="260" alt="Session history dark" /><br/><sub>Session history / سجل الجلسات المحفوظة</sub></td>
+  </tr>
+</table>
+
+---
 
 <a id="english"></a>
 
@@ -42,40 +78,6 @@ I built Marsad to bring these tasks into one interface that reduces manual error
 - **Styling:** SCSS
 
 </div>
-
-<a id="screenshots"></a>
-
-## Screenshots / لقطات من الواجهة
-
-### Light mode
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/main-interface.png" width="260" alt="Main interface" /><br/><sub>Main interface</sub></td>
-    <td align="center"><img src="docs/screenshots/visitor-and-summary.png" width="260" alt="Visitor registration and daily summary" /><br/><sub>Visitors &amp; daily summary</sub></td>
-    <td align="center"><img src="docs/screenshots/daily-report.png" width="260" alt="Daily report" /><br/><sub>Daily report</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/links.png" width="260" alt="Important links" /><br/><sub>Important links</sub></td>
-    <td align="center"><img src="docs/screenshots/session-history.png" width="260" alt="Saved session history" /><br/><sub>Session history</sub></td>
-    <td></td>
-  </tr>
-</table>
-
-### Dark mode
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/main-interface-dark.png" width="260" alt="Main interface dark" /><br/><sub>Main interface</sub></td>
-    <td align="center"><img src="docs/screenshots/visitor-registration-dark.png" width="260" alt="Visitor registration dark" /><br/><sub>Visitor registration</sub></td>
-    <td align="center"><img src="docs/screenshots/daily-summary-dark.png" width="260" alt="Daily summary dark" /><br/><sub>Daily summary</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/daily-report-dark.png" width="260" alt="Daily report dark" /><br/><sub>Daily report</sub></td>
-    <td align="center"><img src="docs/screenshots/links-dark.png" width="260" alt="Important links dark" /><br/><sub>Important links</sub></td>
-    <td align="center"><img src="docs/screenshots/session-history-dark.png" width="260" alt="Session history dark" /><br/><sub>Session history</sub></td>
-  </tr>
-</table>
 
 ---
 
