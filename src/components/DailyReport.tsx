@@ -388,8 +388,8 @@ const InteractiveForm: React.FC<InteractiveFormProps> = (props) => {
   return (
     <div className="interactive-form" dir="rtl">
       <header className="app-header">
-        <h1 className="hidden md:block">التقرير اليومي</h1>
-        <h2 className="md:hidden text-2xl font-bold text-center text-primary mb-4">
+        <h1 className="report-title-desktop">التقرير اليومي</h1>
+        <h2 className="report-title-mobile">
           {WIZARD_STEPS[currentStep].label}
         </h2>
       </header>
@@ -628,10 +628,10 @@ const InteractiveForm: React.FC<InteractiveFormProps> = (props) => {
           onClick={() => onNavigate("dashboard")}
         >
           <FiArrowRight strokeWidth={2} />
-          <span className="hidden sm:inline">العودة للوحة التحكم</span>
+          <span className="hide-sm-inline">العودة للوحة التحكم</span>
         </button>
 
-        <div className="flex items-center gap-4">
+        <div className="row">
           {currentStep > 0 && (
             <button className="btn-secondary-report" onClick={handlePrev}>
               <FiChevronsRight strokeWidth={2} />

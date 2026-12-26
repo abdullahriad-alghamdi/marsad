@@ -363,10 +363,10 @@ const Modal: React.FC<ModalProps> = ({
       case "alert":
         return (
           <>
-            <p className="mb-6 text-lg">{modalState.message}</p>
+            <p className="modal__message">{modalState.message}</p>
             <button
               onClick={closeModal}
-              className="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors"
+              className="btn btn-primary"
             >
               موافق
             </button>
@@ -375,17 +375,17 @@ const Modal: React.FC<ModalProps> = ({
       case "confirm":
         return (
           <>
-            <p className="mb-6 text-lg">{modalState.message}</p>
-            <div className="flex justify-center gap-4">
+            <p className="modal__message">{modalState.message}</p>
+            <div className="modal__actions">
               <button
                 onClick={handleConfirm}
-                className="px-6 py-2 bg-danger text-white rounded-lg font-bold"
+                className="btn btn-danger"
               >
                 تأكيد
               </button>
               <button
                 onClick={closeModal}
-                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                className="btn btn-secondary"
               >
                 إلغاء
               </button>
@@ -405,35 +405,35 @@ const Modal: React.FC<ModalProps> = ({
 
         return (
           <>
-            <h3 className="text-2xl font-bold mb-6 text-primary">{title}</h3>
-            <div className="flex flex-col gap-4">
+            <h3 className="modal__title">{title}</h3>
+            <div className="modal__form">
               <input
                 type="text"
                 value={newItemAr}
                 onChange={(e) => setNewItemAr(e.target.value)}
                 placeholder={placeholderAr}
-                className="w-full p-3 rounded-lg border border-border bg-gray-50 dark:bg-slate-700 text-light-text dark:text-dark-text focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                className="modal__input"
               />
               <input
                 type="text"
                 value={newItemEn}
                 onChange={(e) => setNewItemEn(e.target.value)}
                 placeholder={placeholderEn}
-                className="w-full p-3 rounded-lg border border-border bg-gray-50 dark:bg-slate-700 text-light-text dark:text-dark-text focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                className="modal__input"
               />
             </div>
-            <div className="flex justify-center gap-4 mt-8">
+            <div className="modal__actions">
               <button
                 onClick={handleAddItem}
                 disabled={isSubmitting}
-                className="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold disabled:opacity-50 transition-colors"
+                className="btn btn-primary"
               >
                 {isSubmitting ? "جاري الإضافة..." : "إضافة"}
               </button>
               <button
                 onClick={closeModal}
                 disabled={isSubmitting}
-                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold disabled:opacity-50 transition-colors"
+                className="btn btn-secondary"
               >
                 إلغاء
               </button>
@@ -444,35 +444,35 @@ const Modal: React.FC<ModalProps> = ({
       case "manageCategories": {
         return (
           <>
-            <h3 className="text-2xl font-bold mb-6 text-primary">
+            <h3 className="modal__title">
               إدارة التصنيفات
             </h3>
-            <div className="flex flex-col gap-4 text-right">
+            <div className="modal__form">
               {/* Add new category form */}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleAddCategory();
                 }}
-                className="flex gap-2 mb-4"
+                className="modal__add-row"
               >
                 <input
                   type="text"
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
                   placeholder="اسم التصنيف الجديد..."
-                  className="flex-grow p-3 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                  className="modal__input"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors"
+                  className="btn btn-primary"
                 >
                   إضافة
                 </button>
               </form>
 
               {/* List of categories */}
-              <div className="space-y-2 max-h-80 overflow-y-auto pr-2 -mr-2">
+              <div className="modal__list">
                 {managedCategories.map((cat, index) => (
                   <div
                     key={cat.id}
@@ -481,22 +481,17 @@ const Modal: React.FC<ModalProps> = ({
                     onDragEnter={() => (dragOverItem.current = index)}
                     onDragEnd={handleDragSort}
                     onDragOver={(e) => e.preventDefault()}
-                    className={`flex items-center justify-between p-3 rounded-lg cursor-grab transition-all duration-300
-                                      ${
-                                        dragItem.current === index
-                                          ? "opacity-50 scale-105 shadow-lg"
-                                          : "bg-light-bg dark:bg-dark-bg"
-                                      }`}
+                    className="modal__category-item"
                   >
-                    <div className="flex items-center gap-3 flex-grow">
-                      <FiMenu className="w-5 h-5 text-gray-400" />
+                    <div className="modal__category-row">
+                      <FiMenu className="modal__icon-muted" />
                       {editingCategoryId === cat.id ? (
                         <form
                           onSubmit={(e) => {
                             e.preventDefault();
                             handleSaveEditingCategory();
                           }}
-                          className="flex-grow"
+                          className="modal__inline-form"
                         >
                           <input
                             type="text"
@@ -509,36 +504,40 @@ const Modal: React.FC<ModalProps> = ({
                               if (e.key === "Escape")
                                 handleCancelEditingCategory();
                             }}
-                            className="bg-transparent border-b-2 border-primary w-full focus:outline-none"
+                            className="modal__inline-input"
                             autoFocus
                           />
                         </form>
                       ) : (
-                        <span className="flex-grow">{cat.name}</span>
+                        <span className="modal__category-name">{cat.name}</span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="modal__row">
                       <button
+                        type="button"
                         onClick={() => handleStartEditingCategory(cat)}
-                        className="p-1 rounded-full text-gray-500 hover:text-primary hover:bg-primary/10 transition-colors"
+                        className="modal__icon-btn"
+                        aria-label="تعديل"
                       >
-                        <FiEdit2 className="w-5 h-5" />
+                        <FiEdit2 className="modal__icon" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => onDeleteCategory?.(cat.id)}
-                        className="p-1 rounded-full text-gray-500 hover:text-danger hover:bg-danger/10 transition-colors"
+                        className="modal__icon-btn modal__icon-btn--danger"
+                        aria-label="حذف"
                       >
-                        <FiTrash2 className="w-5 h-5" />
+                        <FiTrash2 className="modal__icon" />
                       </button>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="flex justify-center gap-4 mt-8">
+            <div className="modal__actions">
               <button
                 onClick={closeModal}
-                className="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                className="btn btn-secondary"
               >
                 إغلاق
               </button>
@@ -550,32 +549,32 @@ const Modal: React.FC<ModalProps> = ({
         if (isCropping) {
           return (
             <>
-              <h3 className="text-2xl font-bold mb-4 text-primary">
+              <h3 className="modal__title">
                 قص الصورة
               </h3>
               {sourceImage && (
-                <div className="flex flex-col items-center gap-4">
+                <div className="modal__crop">
                   <ReactCrop
                     crop={crop}
                     onChange={(pixelCrop) => setCrop(pixelCrop)}
                     aspect={aspect}
-                    className="max-w-full"
+                    className="modal__crop-img"
                   >
                     <img src={sourceImage} onLoad={onImageLoad} alt="Crop me" />
                   </ReactCrop>
                 </div>
               )}
               <canvas ref={previewCanvasRef} className="hidden" />
-              <div className="flex justify-center gap-4 mt-6">
+              <div className="modal__actions">
                 <button
                   onClick={handleSaveCrop}
-                  className="px-6 py-2 bg-success text-white rounded-lg font-bold"
+                  className="btn btn-success"
                 >
                   حفظ القص
                 </button>
                 <button
                   onClick={handleCancelCrop}
-                  className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                  className="btn btn-secondary"
                 >
                   إلغاء
                 </button>
@@ -588,27 +587,27 @@ const Modal: React.FC<ModalProps> = ({
         const title = linkData?.link ? "تعديل الرابط" : "إضافة رابط جديد";
         return (
           <>
-            <h3 className="text-2xl font-bold mb-6 text-primary">{title}</h3>
-            <div className="flex flex-col gap-4 text-right">
+            <h3 className="modal__title">{title}</h3>
+            <div className="modal__form">
               <input
                 type="text"
                 value={linkName}
                 onChange={(e) => setLinkName(e.target.value)}
                 placeholder="اسم الرابط"
-                className="w-full p-3 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                className="modal__input"
               />
               <input
                 type="url"
                 value={linkUrl}
                 onChange={(e) => setLinkUrl(e.target.value)}
                 placeholder="https://example.com"
-                className="w-full p-3 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                className="modal__input"
                 dir="ltr"
               />
               <select
                 value={linkCategoryId}
                 onChange={(e) => setLinkCategoryId(e.target.value)}
-                className="w-full p-3 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                className="modal__input"
               >
                 <option value="" disabled>
                   --اختر تصنيف--
@@ -620,23 +619,23 @@ const Modal: React.FC<ModalProps> = ({
                 ))}
               </select>
 
-              <div className="mt-2">
-                <label className="text-sm font-semibold mb-2 block">
+              <div>
+                <label className="modal__label">
                   صورة الرابط
                 </label>
-                <div className="flex items-center gap-4">
+                <div className="modal__image-row">
                   {imagePreview ? (
                     <img
                       src={imagePreview}
                       alt="معاينة"
-                      className="w-32 h-24 object-cover rounded-lg border-2 border-border"
+                      className="modal__image-preview"
                     />
                   ) : (
-                    <div className="w-32 h-24 bg-gray-200 dark:bg-gray-700 rounded-lg border-2 border-border flex items-center justify-center text-gray-500">
+                    <div className="modal__image-placeholder">
                       صورة الرابط
                     </div>
                   )}
-                  <label className="flex-1 cursor-pointer text-center px-6 py-3 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg font-bold transition-colors">
+                  <label className="btn-secondary modal__file-btn">
                     <span>{imagePreview ? "تغيير صورة" : "رفع صورة"}</span>
                     <input
                       type="file"
@@ -648,18 +647,18 @@ const Modal: React.FC<ModalProps> = ({
                 </div>
               </div>
             </div>
-            <div className="flex justify-center gap-4 mt-8">
+            <div className="modal__actions">
               <button
                 onClick={handleLinkSubmit}
                 disabled={isSubmitting}
-                className="px-8 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {isSubmitting ? "جاري الحفظ..." : "حفظ"}
               </button>
               <button
                 onClick={closeModal}
                 disabled={isSubmitting}
-                className="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors disabled:opacity-50"
+                className="btn btn-secondary"
               >
                 إلغاء
               </button>
@@ -689,18 +688,18 @@ const Modal: React.FC<ModalProps> = ({
 
         return (
           <>
-            <h3 className="text-xl font-bold mb-6 text-primary">
+            <h3 className="modal__title">
               حذف بيانات شهر كامل
             </h3>
-            <p className="mb-4">
+            <p className="modal__message">
               اختر السنة والشهر لحذف جميع البيانات المسجلة فيه.{" "}
               <strong>لا يمكن التراجع عن هذا الإجراء.</strong>
             </p>
-            <div className="flex justify-center items-center gap-4">
+            <div className="modal__actions">
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="p-2 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                className="modal__input"
               >
                 <option value={0} disabled>
                   اختر الشهر
@@ -714,7 +713,7 @@ const Modal: React.FC<ModalProps> = ({
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="p-2 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                className="modal__input"
               >
                 <option value={0} disabled>
                   اختر السنة
@@ -726,19 +725,19 @@ const Modal: React.FC<ModalProps> = ({
                 ))}
               </select>
             </div>
-            <div className="flex justify-center gap-4 mt-8">
+            <div className="modal__actions">
               <button
                 onClick={handleDeleteByMonth}
                 disabled={
                   !selectedMonth || !selectedYear || availableYears.length === 0
                 }
-                className="px-6 py-2 bg-danger text-white rounded-lg font-bold disabled:opacity-50"
+                className="btn btn-danger"
               >
                 حذف
               </button>
               <button
                 onClick={closeModal}
-                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                className="btn btn-secondary"
               >
                 إلغاء
               </button>
@@ -753,10 +752,10 @@ const Modal: React.FC<ModalProps> = ({
         };
         return (
           <>
-            <h3 className="text-xl font-bold mb-4 text-primary">
+            <h3 className="modal__title">
               الوصول مطلوب
             </h3>
-            <p className="mb-6 text-lg">الرجاء إدخال كلمة المرور للمتابعة.</p>
+            <p className="modal__message">الرجاء إدخال كلمة المرور للمتابعة.</p>
             <input
               type="password"
               value={password}
@@ -765,20 +764,20 @@ const Modal: React.FC<ModalProps> = ({
                 if (e.key === "Enter") handlePasswordConfirm();
               }}
               placeholder="كلمة المرور"
-              className="w-full p-2 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border text-center"
+              className="modal__input text-center"
               dir="ltr"
               autoFocus
             />
-            <div className="flex justify-center gap-4 mt-8">
+            <div className="modal__actions">
               <button
                 onClick={handlePasswordConfirm}
-                className="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors"
+                className="btn btn-primary"
               >
                 تأكيد
               </button>
               <button
                 onClick={closeModal}
-                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                className="btn btn-secondary"
               >
                 إلغاء
               </button>
@@ -793,26 +792,26 @@ const Modal: React.FC<ModalProps> = ({
         };
         return (
           <>
-            <h3 className="text-2xl font-bold mb-4 text-primary">{title}</h3>
-            <div className="max-h-[60vh] overflow-y-auto pr-4 -mr-4 text-right border-t border-b border-border py-4">
-              <ul className="space-y-2">
+            <h3 className="modal__title">{title}</h3>
+            <div className="modal__countries">
+              <ul className="modal__list-compact">
                 {countries.map((country, index) => (
                   <li
                     key={index}
-                    className="flex justify-between items-center p-2 bg-light-bg dark:bg-dark-bg rounded-md"
+                    className="modal__country-item"
                   >
                     <span className="font-semibold">{country.name}</span>
-                    <span className="font-mono text-lg font-bold text-primary bg-primary/10 px-2 rounded-md">
+                    <span className="modal__country-count">
                       {country.visitors}
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="flex justify-center mt-6">
+            <div className="modal__actions">
               <button
                 onClick={closeModal}
-                className="px-8 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                className="btn btn-secondary"
               >
                 إغلاق
               </button>
@@ -830,20 +829,14 @@ const Modal: React.FC<ModalProps> = ({
   }
 
   return (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50"
-      onClick={closeModal}
-    >
-      <div
-        className="relative bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text p-6 md:p-8 rounded-lg shadow-xl w-full max-w-lg text-center"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="modal-backdrop" onClick={closeModal}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button
           onClick={closeModal}
-          className="absolute top-2 right-2 p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+          className="modal__close"
           aria-label="إغلاق"
         >
-          <FiX className="w-6 h-6" strokeWidth={1.5} />
+          <FiX strokeWidth={1.5} />
         </button>
         {renderContent()}
       </div>

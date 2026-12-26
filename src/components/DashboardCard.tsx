@@ -11,10 +11,8 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
   children,
   className = "",
 }) => (
-  <div
-    className={`bg-light-card dark:bg-dark-card p-4 md:p-6 rounded-lg shadow-lg border border-border ${className}`}
-  >
-    <h2 className="text-xl font-bold text-primary mb-4">{title}</h2>
+  <div className={`card ${className}`.trim()}>
+    <h2 className="card__title">{title}</h2>
     {children}
   </div>
 );

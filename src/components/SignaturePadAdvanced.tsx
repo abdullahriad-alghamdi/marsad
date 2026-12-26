@@ -17,10 +17,10 @@ import type {
 } from "../types/types.ts";
 
 const ICONS = {
-  draw: <FiEdit3 className="w-6 h-6" />,
-  text: <FiType className="w-6 h-6" />,
-  eraser: <FaEraser className="w-6 h-6" />,
-  clear: <FiTrash2 className="w-6 h-6" />,
+  draw: <FiEdit3 />,
+  text: <FiType />,
+  eraser: <FaEraser />,
+  clear: <FiTrash2 />,
 };
 
 const fontOptions = ["Caveat", "Dancing Script", "Permanent Marker", "Tajawal"];
@@ -227,8 +227,8 @@ const SignaturePadAdvanced = forwardRef<
           className="sig-color-picker"
           title="لون القلم"
         />
-        <div className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-1"></div>
-        <div className="flex-grow"></div>
+        <div className="signature-toolbar-divider"></div>
+        <div style={{ flex: 1 }}></div>
         <button
           onClick={handleClear}
           className="sig-tool-btn danger"
@@ -275,7 +275,7 @@ const SignaturePadAdvanced = forwardRef<
                 handleTextSubmit();
               }}
             >
-              <h3 className="text-xl font-bold text-center">
+              <h3 className="signature-modal-title">
                 إضافة نص للتوقيع
               </h3>
               <div className="sig-modal-font-selector">
@@ -301,7 +301,7 @@ const SignaturePadAdvanced = forwardRef<
                   max="80"
                   value={textSize}
                   onChange={(e) => setTextSize(Number(e.target.value))}
-                  className="w-full flex-grow"
+                  className="signature-font-size-slider"
                 />
               </div>
               <textarea
@@ -316,7 +316,7 @@ const SignaturePadAdvanced = forwardRef<
                   lineHeight: 1.2,
                 }}
               />
-              <div className="sig-modal-controls mt-4">
+              <div className="sig-modal-controls">
                 <button type="submit" className="btn-generate-pdf">
                   إضافة نص
                 </button>

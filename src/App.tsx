@@ -90,29 +90,31 @@ const HAS_VISITED_BEFORE = (() => {
 })();
 
 // Skeleton for the reloading page content only (header stays real above it).
-const skeletonBlock = "rounded-lg bg-gray-300 dark:bg-slate-700 animate-pulse";
-const skeletonCard = "bg-light-card dark:bg-dark-card rounded-xl p-6 shadow";
 const PageSkeleton = ({ page }: { page: Page }) => {
   if (page === "links") {
     return (
       <main aria-busy="true">
-        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6" dir="ltr">
-          <div className={`${skeletonBlock} h-11 w-full md:max-w-sm`} />
-          <div className="flex gap-2">
-            <div className={`${skeletonBlock} h-10 w-36`} />
-            <div className={`${skeletonBlock} h-10 w-36`} />
+        <div className="links-toolbar">
+          <div className="skeleton skeleton--search" />
+          <div className="links-toolbar__actions">
+            <div className="skeleton skeleton--btn" />
+            <div className="skeleton skeleton--btn" />
           </div>
         </div>
-        <div className={`${skeletonBlock} h-6 w-48 mb-4`} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="bg-light-card dark:bg-dark-card rounded-xl overflow-hidden border border-border">
-              <div className={`${skeletonBlock} !rounded-none h-40 w-full`} />
-              <div className="p-4">
-                <div className={`${skeletonBlock} h-4 w-[60%]`} />
-              </div>
+        <div className="links-groups">
+          <section>
+            <div className="skeleton skeleton--group-title" />
+            <div className="links-grid">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div className="link-card" key={i}>
+                  <div className="skeleton skeleton--link-image" />
+                  <div className="link-card__body">
+                    <div className="skeleton skeleton--line" style={{ width: "60%" }} />
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          </section>
         </div>
       </main>
     );
@@ -120,23 +122,23 @@ const PageSkeleton = ({ page }: { page: Page }) => {
 
   if (page === "reports") {
     const field = (
-      <div className="flex flex-col gap-3">
-        <div className={`${skeletonBlock} h-4 w-[35%]`} />
-        <div className={`${skeletonBlock} h-[51px] w-full`} />
+      <div className="skeleton-field">
+        <div className="skeleton skeleton--label" />
+        <div className="skeleton skeleton--input" />
       </div>
     );
     return (
-      <main className="max-w-[900px] mx-auto px-4 pt-8 pb-[120px] max-[900px]:px-2 max-[900px]:pt-4" aria-busy="true">
-        <div className="mb-8">
-          <div className={`${skeletonBlock} h-14 w-[30%] mx-auto max-[900px]:hidden`} />
+      <main className="skeleton-form" aria-busy="true">
+        <div className="skeleton-form-head">
+          <div className="skeleton skeleton--title" />
         </div>
-        <div className="hidden min-[901px]:flex gap-2 mb-8">
+        <div className="skeleton-tabs-row">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className={`${skeletonBlock} flex-1 h-[60px]`} />
+            <div className="skeleton skeleton--tab" key={i} />
           ))}
         </div>
-        <div className="bg-light-card dark:bg-dark-card rounded-xl p-8 max-[900px]:p-6 shadow flex flex-col gap-8 border border-border">
-          <div className="grid grid-cols-1 min-[901px]:grid-cols-2 gap-6 min-[901px]:gap-8">
+        <div className="skeleton-form-card">
+          <div className="skeleton-fields-grid">
             {field}
             {field}
           </div>
@@ -150,79 +152,86 @@ const PageSkeleton = ({ page }: { page: Page }) => {
 
   return (
     <div aria-busy="true">
-      <div className={`${skeletonCard} text-center mb-6`}>
-        <div className={`${skeletonBlock} h-16 w-60 mx-auto mb-3`} />
-        <div className={`${skeletonBlock} h-6 w-40 mx-auto mb-4`} />
-        <div className="flex justify-center gap-3 flex-wrap">
-          <div className={`${skeletonBlock} h-11 w-32`} />
-          <div className={`${skeletonBlock} h-11 w-32`} />
+      <div className="clock">
+        <div className="skeleton skeleton--clock-time" />
+        <div className="skeleton skeleton--clock-date" />
+        <div className="clock__actions">
+          <div className="skeleton skeleton--clock-btn" />
+          <div className="skeleton skeleton--clock-btn" />
         </div>
       </div>
-      <div className="flex bg-light-card dark:bg-dark-card border border-border rounded-lg overflow-hidden mb-6">
+      <div className="shift-tabs">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className={`${skeletonBlock} !rounded-none flex-1 h-14`} />
+          <div className="skeleton skeleton--shift-tab" key={i} />
         ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className={`${skeletonCard} min-h-[15rem] flex flex-col items-center justify-center`}>
-          <div className={`${skeletonBlock} h-7 w-[40%] mb-4`} />
-          <div className={`${skeletonBlock} h-16 w-40`} />
+      <div className="dashboard-grid">
+        <div className="card card--center">
+          <div className="skeleton skeleton--card-title" />
+          <div className="skeleton skeleton--big" />
         </div>
-        <div className={skeletonCard}>
-          <div className={`${skeletonBlock} h-7 w-[40%] mb-4`} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="card">
+          <div className="skeleton skeleton--card-title" />
+          <div className="counters-grid">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className={`${skeletonBlock} h-32`} />
+              <div className="counter" key={i}>
+                <div className="skeleton skeleton--counter-label" />
+                <div className="skeleton skeleton--counter-row" />
+              </div>
             ))}
           </div>
         </div>
-        <div className={`${skeletonCard} min-h-[16.5rem] lg:col-span-2 space-y-3`}>
-          <div className={`${skeletonBlock} h-4 w-[40%]`} />
-          <div className={`${skeletonBlock} h-4 w-[90%]`} />
-          <div className={`${skeletonBlock} h-4 w-[75%]`} />
+        <div className="card dashboard-grid__full" style={{ minHeight: "16.5rem" }}>
+          <div className="skeleton skeleton--line" style={{ width: "40%" }} />
+          <div className="skeleton skeleton--line" style={{ width: "90%" }} />
+          <div className="skeleton skeleton--line" style={{ width: "75%" }} />
         </div>
-        <div className={`${skeletonCard} min-h-[10rem] lg:col-span-2 space-y-3`}>
-          <div className={`${skeletonBlock} h-4 w-[35%]`} />
-          <div className={`${skeletonBlock} h-4 w-[65%]`} />
+        <div className="card dashboard-grid__full" style={{ minHeight: "10rem" }}>
+          <div className="skeleton skeleton--line" style={{ width: "35%" }} />
+          <div className="skeleton skeleton--line" style={{ width: "65%" }} />
         </div>
       </div>
-      <div className="flex flex-wrap justify-center gap-4 my-8">
+      <div className="controls">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className={`${skeletonBlock} h-[52px] flex-1 min-w-32`} />
+          <div className="skeleton skeleton--control-btn" key={i} />
         ))}
       </div>
-      <div className={skeletonCard}>
-        <div className={`${skeletonBlock} h-7 w-[30%] mb-4`} />
-        <div className="flex justify-between items-start flex-wrap gap-4 mb-4">
-          <div className="flex gap-2 items-center flex-wrap">
-            <div className={`${skeletonBlock} h-11 w-40`} />
-            <div className={`${skeletonBlock} h-11 w-48`} />
-            <div className={`${skeletonBlock} h-11 w-28`} />
+      <div className="card">
+        <div className="skeleton skeleton--card-title" style={{ width: "30%" }} />
+        <div className="history-toolbar">
+          <div className="history-filters">
+            <div className="skeleton skeleton--hist-input" />
+            <div className="skeleton skeleton--hist-search" />
+            <div className="skeleton skeleton--hist-btn" />
           </div>
-          <div className="flex gap-2 items-center">
-            <div className={`${skeletonBlock} h-9 w-20`} />
-            <div className={`${skeletonBlock} h-4 w-24`} />
-            <div className={`${skeletonBlock} h-9 w-20`} />
-          </div>
-        </div>
-        <div className="flex justify-between items-center flex-wrap gap-4 mb-4 p-3 rounded-lg bg-gray-100 dark:bg-slate-700/60 border border-border">
-          <div className="flex items-center gap-3">
-            <div className={`${skeletonBlock} h-9 w-32`} />
-          </div>
-          <div className="flex items-center gap-3">
-            <div className={`${skeletonBlock} h-4 w-44`} />
-            <div className={`${skeletonBlock} h-5 w-5`} />
+          <div className="history-pagination">
+            <div className="skeleton skeleton--hist-page-btn" />
+            <div className="skeleton skeleton--hist-page-label" />
+            <div className="skeleton skeleton--hist-page-btn" />
           </div>
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="history-actions-bar">
+          <div className="history-actions">
+            <div className="skeleton skeleton--hist-page-btn" style={{ width: "8rem" }} />
+          </div>
+          <div className="history-select-all">
+            <div className="skeleton skeleton--select-all-label" />
+            <div className="skeleton skeleton--checkbox" />
+          </div>
+        </div>
+        <div className="history-list">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="flex justify-between items-center gap-4 p-4 rounded-lg bg-primary/10 border border-border">
-              <div className={`${skeletonBlock} h-6 w-44`} />
-              <div className="flex items-center gap-3">
-                {Array.from({ length: 5 }).map((_, j) => (
-                  <div key={j} className={`${skeletonBlock} h-4 w-20`} />
-                ))}
-                <div className={`${skeletonBlock} h-5 w-5`} />
+            <div className="history-day" key={i}>
+              <div className="history-day__header">
+                <div className="history-day__title-wrap">
+                  <div className="skeleton skeleton--day-title" />
+                </div>
+                <div className="history-day__meta">
+                  {Array.from({ length: 5 }).map((_, j) => (
+                    <div className="skeleton skeleton--day-meta" key={j} />
+                  ))}
+                  <div className="skeleton skeleton--chevron" />
+                </div>
               </div>
             </div>
           ))}
@@ -255,7 +264,7 @@ export default function App() {
   // --- Local Component State ---
   const [isClockVisible, setIsClockVisible] = useState(
     // Persist clock visibility in localStorage
-    localStorage.getItem("isClockVisible") !== "false",
+    localStorage.getItem("isClockVisible") !== "false"
   );
   const [modalState, setModalState] = useState<ModalState>({ type: null }); // Manages the currently open modal
   const [isAdvancedDeleteEnabled, setIsAdvancedDeleteEnabled] = useState(false); // Toggles advanced history deletion features
@@ -270,7 +279,7 @@ export default function App() {
     (message: string, type: "success" | "error" | "info" = "info") => {
       toast(message, { type });
     },
-    [],
+    []
   );
 
   // --- Effects ---
@@ -321,7 +330,7 @@ export default function App() {
           s.ratings > 0 ||
           s.maps > 0 ||
           s.mod > 0 ||
-          (s.countries && s.countries.length > 0),
+          (s.countries && s.countries.length > 0)
       );
 
       // --- Startup "Catch-up" Logic ---
@@ -339,12 +348,10 @@ export default function App() {
           if (isAnythingToSave) {
             showNotification(
               "مرحباً بعودتك! جاري حفظ بيانات اليوم السابق...",
-              "info",
+              "info"
             );
             await dispatch(
-              saveCurrentShiftsToHistory({
-                dateToSave: lastTimestampFromState,
-              }),
+              saveCurrentShiftsToHistory({ dateToSave: lastTimestampFromState })
             );
           }
           await dispatch(clearAllShifts());
@@ -357,15 +364,15 @@ export default function App() {
         if (shiftAtLastActivity !== shiftNow && isAnythingToSave) {
           showNotification(
             `مرحباً بعودتك! جاري حفظ بيانات مناوبة "${CONFIG.SHIFT_NAMES_AR[shiftAtLastActivity]}"...`,
-            "info",
+            "info"
           );
           await dispatch(
-            saveCurrentShiftsToHistory({ dateToSave: lastTimestampFromState }),
+            saveCurrentShiftsToHistory({ dateToSave: lastTimestampFromState })
           );
           dispatch(updateCurrentShift(shiftNow));
           showNotification(
             "تم الانتقال إلى المناوبة الجديدة بنجاح.",
-            "success",
+            "success"
           );
           return; // End startup check here
         }
@@ -375,7 +382,7 @@ export default function App() {
       if (!isStartupCheck && shiftNow !== lastShiftFromState) {
         // Save the data of the shift that just ended.
         await dispatch(
-          saveCurrentShiftsToHistory({ dateToSave: lastTimestampFromState }),
+          saveCurrentShiftsToHistory({ dateToSave: lastTimestampFromState })
         );
 
         // If the day changed (evening -> night), clear all shift data for the new day.
@@ -390,7 +397,7 @@ export default function App() {
         dispatch(updateCurrentShift(shiftNow));
         showNotification(
           `تم التغيير إلى مناوبة "${CONFIG.SHIFT_NAMES_AR[shiftNow]}" تلقائياً`,
-          "info",
+          "info"
         );
       }
     };
@@ -398,7 +405,7 @@ export default function App() {
     handleAutomaticShiftChange(true); // Run the check once on startup.
     const intervalId = setInterval(
       () => handleAutomaticShiftChange(false),
-      60000,
+      60000
     ); // Then check every minute.
 
     // Cleanup interval on component unmount.
@@ -437,7 +444,7 @@ export default function App() {
    */
   const currentShiftData = useMemo(
     () => shifts?.[currentShiftKey],
-    [shifts, currentShiftKey],
+    [shifts, currentShiftKey]
   );
 
   /**
@@ -448,7 +455,7 @@ export default function App() {
     if (!currentShiftData) return 0;
     return (currentShiftData.countries || []).reduce(
       (sum: number, c: CountryStat) => sum + c.visitors,
-      0,
+      0
     );
   }, [currentShiftData]);
 
@@ -459,10 +466,10 @@ export default function App() {
     () =>
       Array.from(
         new Set(
-          Object.keys(sessionHistory).map((k) => new Date(k).getFullYear()),
-        ),
+          Object.keys(sessionHistory).map((k) => new Date(k).getFullYear())
+        )
       ).sort((a, b) => b - a),
-    [sessionHistory],
+    [sessionHistory]
   );
 
   // --- Event Handlers (wrapped in useCallback for performance) ---
@@ -481,7 +488,7 @@ export default function App() {
     async (
       key: CounterKey,
       op: "increment" | "decrement" | "set",
-      value?: number,
+      value?: number
     ) => {
       if (!currentShiftData || !currentShiftKey) return;
       dispatch(
@@ -490,10 +497,10 @@ export default function App() {
           counterKey: key,
           operation: op,
           value,
-        }),
+        })
       );
     },
-    [currentShiftData, currentShiftKey, dispatch],
+    [currentShiftData, currentShiftKey, dispatch]
   );
 
   const handleAddOrUpdateCountry = useCallback(
@@ -504,17 +511,17 @@ export default function App() {
           shiftKey: currentShiftKey,
           countryName: name,
           visitors,
-        }),
+        })
       );
     },
-    [currentShiftData, currentShiftKey, dispatch],
+    [currentShiftData, currentShiftKey, dispatch]
   );
 
   const handleUpdateCountryVisitors = useCallback(
     async (
       index: number,
       op: "increment" | "decrement" | "set",
-      value?: number,
+      value?: number
     ) => {
       if (!currentShiftData || !currentShiftKey) return;
       dispatch(
@@ -523,20 +530,20 @@ export default function App() {
           countryIndex: index,
           operation: op,
           value,
-        }),
+        })
       );
     },
-    [currentShiftData, currentShiftKey, dispatch],
+    [currentShiftData, currentShiftKey, dispatch]
   );
 
   const handleDeleteCountry = useCallback(
     async (index: number) => {
       if (!currentShiftData || !currentShiftKey) return;
       dispatch(
-        deleteCountry({ shiftKey: currentShiftKey, countryIndex: index }),
+        deleteCountry({ shiftKey: currentShiftKey, countryIndex: index })
       );
     },
-    [currentShiftData, currentShiftKey, dispatch],
+    [currentShiftData, currentShiftKey, dispatch]
   );
 
   const handleExportExcel = useCallback(async () => {
@@ -573,7 +580,7 @@ export default function App() {
         },
       });
     },
-    [dispatch],
+    [dispatch]
   );
 
   const handleDeleteHistoryDay = useCallback(
@@ -586,7 +593,7 @@ export default function App() {
         },
       });
     },
-    [dispatch],
+    [dispatch]
   );
 
   const handleDeleteSelectedHistoryDays = useCallback(
@@ -600,7 +607,7 @@ export default function App() {
         },
       });
     },
-    [dispatch],
+    [dispatch]
   );
 
   const handleDeleteHistoryByMonth = (year: number, month: number) => {
@@ -630,15 +637,15 @@ export default function App() {
     (searchedName: string = "") => {
       setModalState({ type: "addReviewer", data: { searchedName } });
     },
-    [],
+    []
   );
 
   const handleAddNewCountry = async (
     arabicName: string,
-    englishName: string,
+    englishName: string
   ) => {
     const resultAction = await dispatch(
-      addNewCountryDefinition({ arabicName, englishName }),
+      addNewCountryDefinition({ arabicName, englishName })
     );
     if (addNewCountryDefinition.fulfilled.match(resultAction)) {
       return resultAction.payload;
@@ -648,10 +655,10 @@ export default function App() {
 
   const handleAddNewReviewer = async (
     arabicName: string,
-    englishName: string,
+    englishName: string
   ) => {
     const resultAction = await dispatch(
-      addNewReviewerDefinition({ arabicName, englishName }),
+      addNewReviewerDefinition({ arabicName, englishName })
     );
     if (addNewReviewerDefinition.fulfilled.match(resultAction)) {
       return resultAction.payload;
@@ -661,7 +668,7 @@ export default function App() {
 
   const handleShowCountriesModal = (
     countries: CountryStat[],
-    title: string,
+    title: string
   ) => {
     setModalState({ type: "showCountries", data: { countries, title } });
   };
@@ -693,7 +700,7 @@ export default function App() {
       id?: string;
       imageToUpload?: string;
       imagePublicId?: string;
-    },
+    }
   ): Promise<void> => {
     const result = await dispatch(addOrUpdateLink(linkData));
     if (addOrUpdateLink.fulfilled.match(result)) {
@@ -729,21 +736,12 @@ export default function App() {
   // Loading State (first visit: branded loader)
   if ((status === "loading" || status === "idle") && !HAS_VISITED_BEFORE) {
     return (
-      <div className="flex flex-col justify-center items-center h-screen bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text">
-        <h1 className="text-6xl font-bold text-primary mb-4">مرصد</h1>
-        <div className="flex items-center justify-center space-x-2" dir="ltr">
-          <div
-            className="w-3 h-3 bg-primary rounded-full animate-bounce"
-            style={{ animationDelay: "0.0s" }}
-          ></div>
-          <div
-            className="w-3 h-3 bg-primary rounded-full animate-bounce"
-            style={{ animationDelay: "0.15s" }}
-          ></div>
-          <div
-            className="w-3 h-3 bg-primary rounded-full animate-bounce"
-            style={{ animationDelay: "0.3s" }}
-          ></div>
+      <div className="loading-screen">
+        <h1 className="loading-screen__title">مرصد</h1>
+        <div className="loading-dots" dir="ltr" aria-label="loading">
+          <span></span>
+          <span></span>
+          <span></span>
         </div>
       </div>
     );
@@ -753,15 +751,17 @@ export default function App() {
   // (rendering real pages pre-load would flash empty states like "no links match").
   if (status === "loading" || status === "idle") {
     return (
-      <div className="container mx-auto p-4 md:p-6 text-light-text dark:text-dark-text min-h-screen">
-        <Header
-          theme={theme}
-          onThemeToggle={handleThemeToggle}
-          onClockToggle={() => setIsClockVisible((prev) => !prev)}
-          currentPage={currentPage}
-          onNavigate={(page: Page) => dispatch(setReduxCurrentPage(page))}
-        />
-        <PageSkeleton page={currentPage} />
+      <div className="app">
+        <div className="container">
+          <Header
+            theme={theme}
+            onThemeToggle={handleThemeToggle}
+            onClockToggle={() => setIsClockVisible((prev) => !prev)}
+            currentPage={currentPage}
+            onNavigate={(page: Page) => dispatch(setReduxCurrentPage(page))}
+          />
+          <PageSkeleton page={currentPage} />
+        </div>
       </div>
     );
   }
@@ -769,15 +769,16 @@ export default function App() {
   // Failed State
   if (status === "failed") {
     return (
-      <div className="flex justify-center items-center h-screen">
-        <p>فشل تحميل التطبيق. يرجى المحاولة مرة أخرى لاحقًا.</p>
+      <div className="loading-screen">
+        <p>فشل تحميل البيانات. يرجى المحاولة مرة أخرى لاحقا.</p>
       </div>
     );
   }
 
   // --- Main Render ---
   return (
-    <div className="container mx-auto p-4 md:p-6 text-light-text dark:text-dark-text min-h-screen">
+    <div className="app">
+      <div className="container">
       <Header
         theme={theme}
         onThemeToggle={handleThemeToggle}
@@ -797,18 +798,18 @@ export default function App() {
         <div className="animate-fade-in-down">
           <ShiftTabs currentShiftKey={currentShiftKey} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="dashboard-grid">
             <DashboardCard
               title="عدد الزوار"
-              className="flex flex-col items-center justify-center min-h-[15rem]"
+              className="card--center"
             >
-              <p className="text-8xl font-bold text-light-text dark:text-dark-text">
+              <p className="big-number">
                 {currentShiftTotalVisitors}
               </p>
             </DashboardCard>
 
             <DashboardCard title="الإحصائيات المساندة">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="counters-grid">
                 {CONFIG.COUNTER_KEYS.map((key) => (
                   <Counter
                     key={key}
@@ -820,7 +821,7 @@ export default function App() {
               </div>
             </DashboardCard>
 
-            <div className="lg:col-span-2">
+            <div className="dashboard-grid__full">
               <VisitorRegistration
                 shiftData={currentShiftData}
                 allCountries={allCountries}
@@ -832,7 +833,7 @@ export default function App() {
               />
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="dashboard-grid__full">
               <SessionSummary
                 shifts={shifts}
                 currentShiftKey={currentShiftKey}
@@ -858,13 +859,10 @@ export default function App() {
                   dateKey,
                   shiftKey,
                   sessionHistory[dateKey],
-                  allCountries,
+                  allCountries
                 );
               } catch (_error) {
-                showNotification(
-                  "فشل تصدير PDF. يرجى المحاولة مرة أخرى.",
-                  "error",
-                );
+                showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
               }
             }}
             onExportDay={async (dateKey) => {
@@ -872,13 +870,10 @@ export default function App() {
                 await exportService.exportHistoricalDayToPDF(
                   dateKey,
                   sessionHistory[dateKey],
-                  allCountries,
+                  allCountries
                 );
               } catch (_error) {
-                showNotification(
-                  "فشل تصدير PDF. يرجى المحاولة مرة أخرى.",
-                  "error",
-                );
+                showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
               }
             }}
             onShowCountriesModal={handleShowCountriesModal}
@@ -940,6 +935,7 @@ export default function App() {
         pauseOnHover
         theme={theme}
       />
+      </div>
     </div>
   );
 }

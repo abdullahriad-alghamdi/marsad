@@ -1,11 +1,11 @@
-import React from "react";
+﻿import React from "react";
 import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import { store } from "./store";
 import App from "./App";
 
 // Import Tailwind CSS and base styles
-import "./index.css";
+import "./index.scss";
 
 // Import critical CSS that's needed immediately
 import "react-toastify/dist/ReactToastify.css";
