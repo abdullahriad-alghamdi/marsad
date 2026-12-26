@@ -13,11 +13,8 @@ const parseISODate = (value: string): Date | null => {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 };
 
-const WEEKDAYS = Array.from({ length: 7 }, (_, i) =>
-  new Intl.DateTimeFormat(AR_LOCALE, { weekday: "short" }).format(
-    new Date(2023, 0, 1 + i)
-  )
-);
+// Sun..Sat, single-letter so they align with the 7-column grid
+const WEEKDAYS = ["ح", "ن", "ث", "ر", "خ", "ج", "س"];
 
 interface DatePickerProps {
   value: string; // yyyy-mm-dd or ""
