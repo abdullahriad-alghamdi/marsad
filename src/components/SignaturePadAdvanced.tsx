@@ -17,10 +17,10 @@ import type {
 } from "../types/types.ts";
 
 const ICONS = {
-  draw: <FiEdit3 className="w-6 h-6" />,
-  text: <FiType className="w-6 h-6" />,
-  eraser: <FaEraser className="w-6 h-6" />,
-  clear: <FiTrash2 className="w-6 h-6" />,
+  draw: <FiEdit3 />,
+  text: <FiType />,
+  eraser: <FaEraser />,
+  clear: <FiTrash2 />,
 };
 
 const fontOptions = ["Caveat", "Dancing Script", "Permanent Marker", "Tajawal"];
@@ -228,7 +228,7 @@ const SignaturePadAdvanced = forwardRef<
           title="لون القلم"
         />
         <div className="signature-toolbar-divider"></div>
-        <div className="flex-grow"></div>
+        <div style={{ flex: 1 }}></div>
         <button
           onClick={handleClear}
           className="sig-tool-btn danger"

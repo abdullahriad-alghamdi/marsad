@@ -363,10 +363,10 @@ const Modal: React.FC<ModalProps> = ({
       case "alert":
         return (
           <>
-            <p className="mb-6 text-lg">{modalState.message}</p>
+            <p className="modal__message">{modalState.message}</p>
             <button
               onClick={closeModal}
-              className="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors"
+              className="btn btn-primary"
             >
               موافق
             </button>
@@ -375,7 +375,7 @@ const Modal: React.FC<ModalProps> = ({
       case "confirm":
         return (
           <>
-            <p className="mb-6 text-lg">{modalState.message}</p>
+            <p className="modal__message">{modalState.message}</p>
             <div className="modal__actions">
               <button
                 onClick={handleConfirm}
@@ -422,18 +422,18 @@ const Modal: React.FC<ModalProps> = ({
                 className="modal__input"
               />
             </div>
-            <div className="flex justify-center gap-4 mt-8">
+            <div className="modal__actions">
               <button
                 onClick={handleAddItem}
                 disabled={isSubmitting}
-                className="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold disabled:opacity-50 transition-colors"
+                className="btn btn-primary"
               >
                 {isSubmitting ? "جاري الإضافة..." : "إضافة"}
               </button>
               <button
                 onClick={closeModal}
                 disabled={isSubmitting}
-                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold disabled:opacity-50 transition-colors"
+                className="btn btn-secondary"
               >
                 إلغاء
               </button>
@@ -558,7 +558,7 @@ const Modal: React.FC<ModalProps> = ({
                     crop={crop}
                     onChange={(pixelCrop) => setCrop(pixelCrop)}
                     aspect={aspect}
-                    className="max-w-full"
+                    className="modal__crop-img"
                   >
                     <img src={sourceImage} onLoad={onImageLoad} alt="Crop me" />
                   </ReactCrop>
@@ -619,11 +619,11 @@ const Modal: React.FC<ModalProps> = ({
                 ))}
               </select>
 
-              <div className="mt-2">
-                <label className="text-sm font-semibold mb-2 block">
+              <div>
+                <label className="modal__label">
                   صورة الرابط
                 </label>
-                <div className="flex items-center gap-4">
+                <div className="modal__image-row">
                   {imagePreview ? (
                     <img
                       src={imagePreview}
@@ -691,15 +691,15 @@ const Modal: React.FC<ModalProps> = ({
             <h3 className="modal__title">
               حذف بيانات شهر كامل
             </h3>
-            <p className="mb-4">
+            <p className="modal__message">
               اختر السنة والشهر لحذف جميع البيانات المسجلة فيه.{" "}
               <strong>لا يمكن التراجع عن هذا الإجراء.</strong>
             </p>
-            <div className="flex justify-center items-center gap-4">
+            <div className="modal__actions">
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="p-2 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                className="modal__input"
               >
                 <option value={0} disabled>
                   اختر الشهر
@@ -713,7 +713,7 @@ const Modal: React.FC<ModalProps> = ({
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="p-2 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+                className="modal__input"
               >
                 <option value={0} disabled>
                   اختر السنة
@@ -725,19 +725,19 @@ const Modal: React.FC<ModalProps> = ({
                 ))}
               </select>
             </div>
-            <div className="flex justify-center gap-4 mt-8">
+            <div className="modal__actions">
               <button
                 onClick={handleDeleteByMonth}
                 disabled={
                   !selectedMonth || !selectedYear || availableYears.length === 0
                 }
-                className="px-6 py-2 bg-danger text-white rounded-lg font-bold disabled:opacity-50"
+                className="btn btn-danger"
               >
                 حذف
               </button>
               <button
                 onClick={closeModal}
-                className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                className="btn btn-secondary"
               >
                 إلغاء
               </button>
@@ -792,26 +792,26 @@ const Modal: React.FC<ModalProps> = ({
         };
         return (
           <>
-            <h3 className="text-2xl font-bold mb-4 text-primary">{title}</h3>
-            <div className="max-h-[60vh] overflow-y-auto pr-4 -mr-4 text-right border-t border-b border-border py-4">
-              <ul className="space-y-2">
+            <h3 className="modal__title">{title}</h3>
+            <div className="modal__countries">
+              <ul className="modal__list-compact">
                 {countries.map((country, index) => (
                   <li
                     key={index}
-                    className="flex justify-between items-center p-2 bg-light-bg dark:bg-dark-bg rounded-md"
+                    className="modal__country-item"
                   >
                     <span className="font-semibold">{country.name}</span>
-                    <span className="font-mono text-lg font-bold text-primary bg-primary/10 px-2 rounded-md">
+                    <span className="modal__country-count">
                       {country.visitors}
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="flex justify-center mt-6">
+            <div className="modal__actions">
               <button
                 onClick={closeModal}
-                className="px-8 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors"
+                className="btn btn-secondary"
               >
                 إغلاق
               </button>

@@ -7,12 +7,12 @@ import { FiCalendar, FiSend, FiCamera, FiChevronDown, FiStar } from "react-icons
 interface SessionSummaryProps { shifts: Shifts; currentShiftKey: ShiftKey; }
 interface SummaryData { totalVisitors: number; concierges: number; ratings: number; maps: number; mod: number; }
 
-const StatIcon: React.FC<{ icon: CounterKey; className?: string }> = ({ icon, className = "w-8 h-8" }) => {
+const StatIcon: React.FC<{ icon: CounterKey }> = ({ icon }) => {
   const icons: Record<CounterKey, React.ReactNode> = {
-    concierges: <FiCalendar className={className} />,
-    ratings: <FiStar className={className} />,
-    maps: <FiSend className={className} />,
-    mod: <FiCamera className={className} />,
+    concierges: <FiCalendar />,
+    ratings: <FiStar />,
+    maps: <FiSend />,
+    mod: <FiCamera />,
   };
   return icons[icon];
 };
@@ -49,7 +49,7 @@ const CollapsibleSummary: React.FC<{ title: string; data: SummaryData; isExpande
         <div className="summary-stats">
           <div className="summary-stats__grid">
             {DISPLAY_STATS_ORDER.map((key) => (
-              <StatDisplayCard key={key} value={data[key]} label={CONFIG.COUNTER_NAMES_AR[key]} icon={<StatIcon icon={key} className="w-7 h-7" />} />
+              <StatDisplayCard key={key} value={data[key]} label={CONFIG.COUNTER_NAMES_AR[key]} icon={<StatIcon icon={key} />} />
             ))}
           </div>
         </div>
