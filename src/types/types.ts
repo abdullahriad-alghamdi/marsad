@@ -91,8 +91,6 @@ export type ModalType =
   | "confirm"
   | "addCountry"
   | "addReviewer"
-  | "deleteMonth"
-  | "passwordPrompt"
   | "showCountries"
   | "addEditLink"
   | "manageCategories"
@@ -108,7 +106,6 @@ export interface ModalState {
     | CountryDefinition
     | ReviewerDefinition
     | { searchedName?: string }
-    | { availableYears?: number[] }
     | { countries: CountryStat[]; title: string }
     | { link?: LinkItem }
     | Record<string, unknown>;

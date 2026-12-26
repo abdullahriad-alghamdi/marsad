@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+﻿import React, { useState, useEffect, useRef, useCallback } from "react";
 import ReactCrop, {
   centerCrop,
   makeAspectCrop,
@@ -6,8 +6,6 @@ import ReactCrop, {
 } from "react-image-crop";
 import { FiX, FiMenu, FiEdit2, FiTrash2 } from "react-icons/fi";
 
-// Lazy load image crop CSS
-import { loadImageCropCSS } from "../utils/cssLoader";
 
 import type {
   ModalState,
@@ -17,9 +15,6 @@ import type {
   LinkItem,
   LinkCategory,
 } from "../types/types.ts";
-import { Cloudinary } from "@cloudinary/url-gen";
-import { fill } from "@cloudinary/url-gen/actions/resize";
-import { CONFIG } from "../constants.ts";
 
 interface ModalProps {
   modalState: ModalState;
@@ -32,7 +27,6 @@ interface ModalProps {
     arabicName: string,
     englishName: string
   ) => Promise<ReviewerDefinition | null>;
-  onDeleteByMonth: (year: number, month: number) => void;
   onSaveLink?: (
     linkData: Omit<LinkItem, "id" | "imagePublicId"> & {
       id?: string;
@@ -52,7 +46,6 @@ const Modal: React.FC<ModalProps> = ({
   setModalState,
   onAddNewCountry,
   onAddNewReviewer,
-  onDeleteByMonth,
   onSaveLink,
   linkCategories = [],
   onAddCategory,
@@ -63,11 +56,6 @@ const Modal: React.FC<ModalProps> = ({
   const [newItemAr, setNewItemAr] = useState("");
   const [newItemEn, setNewItemEn] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [password, setPassword] = useState("");
-
-  // State for Delete by Month modal
-  const [selectedYear, setSelectedYear] = useState<number>(0);
-  const [selectedMonth, setSelectedMonth] = useState<number>(0);
 
   // State for Add/Edit Link modal
   const [linkName, setLinkName] = useState("");
@@ -121,66 +109,11 @@ const Modal: React.FC<ModalProps> = ({
     }
   }, [sourceImage]);
 
-  useEffect(() => {
-    const type = modalState.type;
-    const data = modalState.data;
-
-    if (type === "deleteMonth") {
-      const deleteMonthData = data as { availableYears?: number[] };
-      if (deleteMonthData?.availableYears?.length) {
-        setSelectedYear(deleteMonthData.availableYears[0]);
-        setSelectedMonth(new Date().getMonth() + 1);
-      }
-    } else if (type === "addEditLink") {
-      // Load image crop CSS when opening link modal
-      loadImageCropCSS();
-
-      const linkData = data as { link?: LinkItem };
-      const linkToEdit = linkData?.link;
-      if (linkToEdit) {
-        // EDIT MODE
-        setLinkName(linkToEdit.name);
-        setLinkUrl(linkToEdit.url);
-        setLinkCategoryId(linkToEdit.categoryId);
-        setLinkImageBase64("");
-
-        if (linkToEdit.imagePublicId) {
-          const cld = new Cloudinary({
-            cloud: { cloudName: CONFIG.CLOUDINARY_CLOUD_NAME },
-          });
-          const previewUrl = cld
-            .image(linkToEdit.imagePublicId)
-            .format("auto")
-            .quality("auto")
-            .resize(fill().width(200).height(150))
-            .toURL();
-          setImagePreview(previewUrl);
-        } else {
-          setImagePreview("");
-        }
-      } else {
-        // ADD MODE
-        resetLinkState();
-      }
-    } else if (type === "manageCategories") {
-      resetCategoryState();
-    }
-  }, [
-    modalState.type,
-    modalState.data,
-    linkCategories,
-    resetLinkState,
-    resetCategoryState,
-  ]);
-
   const closeModal = () => {
     if (isSubmitting) return;
     setModalState({ type: null });
     setNewItemAr("");
     setNewItemEn("");
-    setPassword("");
-    setSelectedYear(0);
-    setSelectedMonth(0);
     resetLinkState();
     resetCategoryState();
   };
@@ -203,12 +136,6 @@ const Modal: React.FC<ModalProps> = ({
     setIsSubmitting(false);
     if (addedItem) {
       closeModal();
-    }
-  };
-
-  const handleDeleteByMonth = () => {
-    if (selectedYear > 0 && selectedMonth > 0) {
-      onDeleteByMonth(selectedYear, selectedMonth);
     }
   };
 
@@ -368,7 +295,7 @@ const Modal: React.FC<ModalProps> = ({
               onClick={closeModal}
               className="btn btn-primary"
             >
-              موافق
+              Ù…ÙˆØ§ÙÙ‚
             </button>
           </>
         );
@@ -381,13 +308,13 @@ const Modal: React.FC<ModalProps> = ({
                 onClick={handleConfirm}
                 className="btn btn-danger"
               >
-                {modalState.confirmLabel ?? "تأكيد"}
+                {modalState.confirmLabel ?? "ØªØ£ÙƒÙŠØ¯"}
               </button>
               <button
                 onClick={closeModal}
                 className="btn btn-secondary"
               >
-                تراجع
+                ØªØ±Ø§Ø¬Ø¹
               </button>
             </div>
           </>
@@ -395,13 +322,13 @@ const Modal: React.FC<ModalProps> = ({
       case "addCountry":
       case "addReviewer": {
         const isCountry = modalState.type === "addCountry";
-        const title = isCountry ? "إضافة دولة جديدة" : "إضافة مراجع جديد";
+        const title = isCountry ? "Ø¥Ø¶Ø§ÙØ© Ø¯ÙˆÙ„Ø© Ø¬Ø¯ÙŠØ¯Ø©" : "Ø¥Ø¶Ø§ÙØ© Ù…Ø±Ø§Ø¬Ø¹ Ø¬Ø¯ÙŠØ¯";
         const placeholderAr = isCountry
-          ? "اسم الدولة (العربية)"
-          : "اسم المراجع (العربية)";
+          ? "Ø§Ø³Ù… Ø§Ù„Ø¯ÙˆÙ„Ø© (Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©)"
+          : "Ø§Ø³Ù… Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹ (Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©)";
         const placeholderEn = isCountry
-          ? "اسم الدولة (الإنجليزية)"
-          : "اسم المراجع (الإنجليزية)";
+          ? "Ø§Ø³Ù… Ø§Ù„Ø¯ÙˆÙ„Ø© (Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ©)"
+          : "Ø§Ø³Ù… Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹ (Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ©)";
 
         return (
           <>
@@ -428,14 +355,14 @@ const Modal: React.FC<ModalProps> = ({
                 disabled={isSubmitting}
                 className="btn btn-primary"
               >
-                {isSubmitting ? "نضيف الآن…" : "إضافة"}
+                {isSubmitting ? "Ù†Ø¶ÙŠÙ Ø§Ù„Ø¢Ù†â€¦" : "Ø¥Ø¶Ø§ÙØ©"}
               </button>
               <button
                 onClick={closeModal}
                 disabled={isSubmitting}
                 className="btn btn-secondary"
               >
-                إلغاء
+                Ø¥Ù„ØºØ§Ø¡
               </button>
             </div>
           </>
@@ -445,7 +372,7 @@ const Modal: React.FC<ModalProps> = ({
         return (
           <>
             <h3 className="modal__title">
-              إدارة التصنيفات
+              Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„ØªØµÙ†ÙŠÙØ§Øª
             </h3>
             <div className="modal__form">
               {/* Add new category form */}
@@ -460,14 +387,14 @@ const Modal: React.FC<ModalProps> = ({
                   type="text"
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  placeholder="اسم التصنيف الجديد..."
+                  placeholder="Ø§Ø³Ù… Ø§Ù„ØªØµÙ†ÙŠÙ Ø§Ù„Ø¬Ø¯ÙŠØ¯..."
                   className="modal__input"
                 />
                 <button
                   type="submit"
                   className="btn btn-primary"
                 >
-                  إضافة
+                  Ø¥Ø¶Ø§ÙØ©
                 </button>
               </form>
 
@@ -517,7 +444,7 @@ const Modal: React.FC<ModalProps> = ({
                         type="button"
                         onClick={() => handleStartEditingCategory(cat)}
                         className="modal__icon-btn"
-                        aria-label="تعديل"
+                        aria-label="ØªØ¹Ø¯ÙŠÙ„"
                       >
                         <FiEdit2 className="modal__icon" />
                       </button>
@@ -525,7 +452,7 @@ const Modal: React.FC<ModalProps> = ({
                         type="button"
                         onClick={() => onDeleteCategory?.(cat.id)}
                         className="modal__icon-btn modal__icon-btn--danger"
-                        aria-label="حذف"
+                        aria-label="Ø­Ø°Ù"
                       >
                         <FiTrash2 className="modal__icon" />
                       </button>
@@ -539,7 +466,7 @@ const Modal: React.FC<ModalProps> = ({
                 onClick={closeModal}
                 className="btn btn-secondary"
               >
-                إغلاق
+                Ø¥ØºÙ„Ø§Ù‚
               </button>
             </div>
           </>
@@ -550,7 +477,7 @@ const Modal: React.FC<ModalProps> = ({
           return (
             <>
               <h3 className="modal__title">
-                قص الصورة
+                Ù‚Øµ Ø§Ù„ØµÙˆØ±Ø©
               </h3>
               {sourceImage && (
                 <div className="modal__crop">
@@ -570,13 +497,13 @@ const Modal: React.FC<ModalProps> = ({
                   onClick={handleSaveCrop}
                   className="btn btn-success"
                 >
-                  حفظ القص
+                  Ø­ÙØ¸ Ø§Ù„Ù‚Øµ
                 </button>
                 <button
                   onClick={handleCancelCrop}
                   className="btn btn-secondary"
                 >
-                  إلغاء
+                  Ø¥Ù„ØºØ§Ø¡
                 </button>
               </div>
             </>
@@ -584,7 +511,7 @@ const Modal: React.FC<ModalProps> = ({
         }
 
         const linkData = modalState.data as { link?: LinkItem };
-        const title = linkData?.link ? "تعديل الرابط" : "إضافة رابط جديد";
+        const title = linkData?.link ? "ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø±Ø§Ø¨Ø·" : "Ø¥Ø¶Ø§ÙØ© Ø±Ø§Ø¨Ø· Ø¬Ø¯ÙŠØ¯";
         return (
           <>
             <h3 className="modal__title">{title}</h3>
@@ -593,7 +520,7 @@ const Modal: React.FC<ModalProps> = ({
                 type="text"
                 value={linkName}
                 onChange={(e) => setLinkName(e.target.value)}
-                placeholder="اسم الرابط"
+                placeholder="Ø§Ø³Ù… Ø§Ù„Ø±Ø§Ø¨Ø·"
                 className="modal__input"
               />
               <input
@@ -610,7 +537,7 @@ const Modal: React.FC<ModalProps> = ({
                 className="modal__input"
               >
                 <option value="" disabled>
-                  --اختر تصنيف--
+                  --Ø§Ø®ØªØ± ØªØµÙ†ÙŠÙ--
                 </option>
                 {linkCategories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -621,22 +548,22 @@ const Modal: React.FC<ModalProps> = ({
 
               <div>
                 <label className="modal__label">
-                  صورة الرابط
+                  ØµÙˆØ±Ø© Ø§Ù„Ø±Ø§Ø¨Ø·
                 </label>
                 <div className="modal__image-row">
                   {imagePreview ? (
                     <img
                       src={imagePreview}
-                      alt="معاينة"
+                      alt="Ù…Ø¹Ø§ÙŠÙ†Ø©"
                       className="modal__image-preview"
                     />
                   ) : (
                     <div className="modal__image-placeholder">
-                      صورة الرابط
+                      ØµÙˆØ±Ø© Ø§Ù„Ø±Ø§Ø¨Ø·
                     </div>
                   )}
                   <label className="btn-secondary modal__file-btn">
-                    <span>{imagePreview ? "تغيير صورة" : "رفع صورة"}</span>
+                    <span>{imagePreview ? "ØªØºÙŠÙŠØ± ØµÙˆØ±Ø©" : "Ø±ÙØ¹ ØµÙˆØ±Ø©"}</span>
                     <input
                       type="file"
                       onChange={handleFileChange}
@@ -653,133 +580,14 @@ const Modal: React.FC<ModalProps> = ({
                 disabled={isSubmitting}
                 className="btn btn-primary"
               >
-                {isSubmitting ? "نحفظ الآن…" : "حفظ"}
+                {isSubmitting ? "Ù†Ø­ÙØ¸ Ø§Ù„Ø¢Ù†â€¦" : "Ø­ÙØ¸"}
               </button>
               <button
                 onClick={closeModal}
                 disabled={isSubmitting}
                 className="btn btn-secondary"
               >
-                إلغاء
-              </button>
-            </div>
-          </>
-        );
-      }
-      case "deleteMonth": {
-        const deleteMonthData = modalState.data as {
-          availableYears?: number[];
-        };
-        const availableYears = deleteMonthData?.availableYears || [];
-        const months = [
-          { value: 1, name: "يناير" },
-          { value: 2, name: "فبراير" },
-          { value: 3, name: "مارس" },
-          { value: 4, name: "أبريل" },
-          { value: 5, name: "مايو" },
-          { value: 6, name: "يونيو" },
-          { value: 7, name: "يوليو" },
-          { value: 8, name: "أغسطس" },
-          { value: 9, name: "سبتمبر" },
-          { value: 10, name: "أكتوبر" },
-          { value: 11, name: "نوفمبر" },
-          { value: 12, name: "ديسمبر" },
-        ];
-
-        return (
-          <>
-            <h3 className="modal__title">
-              حذف بيانات شهر كامل
-            </h3>
-            <p className="modal__message">
-              اختر السنة والشهر لحذف جميع البيانات المسجلة فيه.{" "}
-              <strong>لا يمكن التراجع عن هذا الإجراء.</strong>
-            </p>
-            <div className="modal__actions">
-              <select
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="modal__input"
-              >
-                <option value={0} disabled>
-                  اختر الشهر
-                </option>
-                {months.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="modal__input"
-              >
-                <option value={0} disabled>
-                  اختر السنة
-                </option>
-                {availableYears.map((y: number) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="modal__actions">
-              <button
-                onClick={handleDeleteByMonth}
-                disabled={
-                  !selectedMonth || !selectedYear || availableYears.length === 0
-                }
-                className="btn btn-danger"
-              >
-                حذف
-              </button>
-              <button
-                onClick={closeModal}
-                className="btn btn-secondary"
-              >
-                إلغاء
-              </button>
-            </div>
-          </>
-        );
-      }
-      case "passwordPrompt": {
-        const handlePasswordConfirm = () => {
-          modalState.onConfirm?.(password);
-          closeModal();
-        };
-        return (
-          <>
-            <h3 className="modal__title">
-              الوصول مطلوب
-            </h3>
-            <p className="modal__message">أدخِل كلمة المرور للمتابعة.</p>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handlePasswordConfirm();
-              }}
-              placeholder="كلمة المرور"
-              className="modal__input text-center"
-              dir="ltr"
-              autoFocus
-            />
-            <div className="modal__actions">
-              <button
-                onClick={handlePasswordConfirm}
-                className="btn btn-primary"
-              >
-                تأكيد
-              </button>
-              <button
-                onClick={closeModal}
-                className="btn btn-secondary"
-              >
-                إلغاء
+                Ø¥Ù„ØºØ§Ø¡
               </button>
             </div>
           </>
@@ -813,7 +621,7 @@ const Modal: React.FC<ModalProps> = ({
                 onClick={closeModal}
                 className="btn btn-secondary"
               >
-                إغلاق
+                Ø¥ØºÙ„Ø§Ù‚
               </button>
             </div>
           </>
@@ -834,7 +642,7 @@ const Modal: React.FC<ModalProps> = ({
         <button
           onClick={closeModal}
           className="modal__close"
-          aria-label="إغلاق"
+          aria-label="Ø¥ØºÙ„Ø§Ù‚"
         >
           <FiX strokeWidth={1.5} />
         </button>
@@ -845,3 +653,4 @@ const Modal: React.FC<ModalProps> = ({
 };
 
 export default React.memo(Modal);
+

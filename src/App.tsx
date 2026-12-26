@@ -24,7 +24,6 @@ import {
   clearAllShifts,
   deleteShiftFromHistory,
   deleteDayFromHistory,
-  deleteMultipleDaysFromHistory,
   addNewCountryDefinition,
   addNewReviewerDefinition,
   addLinkCategory,
@@ -267,7 +266,6 @@ export default function App() {
     localStorage.getItem("isClockVisible") !== "false"
   );
   const [modalState, setModalState] = useState<ModalState>({ type: null }); // Manages the currently open modal
-  const [isAdvancedDeleteEnabled, setIsAdvancedDeleteEnabled] = useState(false); // Toggles advanced history deletion features
 
   // --- Memoized Callbacks and Functions ---
 
@@ -459,19 +457,6 @@ export default function App() {
     );
   }, [currentShiftData]);
 
-  /**
-   * Memoizes the list of available years from the session history for filtering.
-   */
-  const availableYears = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          Object.keys(sessionHistory).map((k) => new Date(k).getFullYear())
-        )
-      ).sort((a, b) => b - a),
-    [sessionHistory]
-  );
-
   // --- Event Handlers (wrapped in useCallback for performance) ---
 
   const handleThemeToggle = useCallback(() => {
@@ -598,39 +583,7 @@ export default function App() {
     [dispatch]
   );
 
-  const handleDeleteSelectedHistoryDays = useCallback(
-    (dateKeys: string[]) => {
-      if (dateKeys.length === 0) return;
-      setModalState({
-        type: "confirm",
-        confirmLabel: "حذف الأيام",
-        message: `حذف ${dateKeys.length} من الأيام نهائيًا؟ لا يمكن التراجع.`,
-        onConfirm: () => {
-          dispatch(deleteMultipleDaysFromHistory(dateKeys));
-        },
-      });
-    },
-    [dispatch]
-  );
-
-  const handleDeleteHistoryByMonth = (year: number, month: number) => {
-    const keysToDelete = Object.keys(sessionHistory).filter((key) => {
-      const date = new Date(key);
-      return date.getFullYear() === year && date.getMonth() === month - 1;
-    });
-
-    if (keysToDelete.length > 0) {
-      handleDeleteSelectedHistoryDays(keysToDelete);
-    } else {
-      showNotification("لا بيانات مسجلة في هذا الشهر.", "info");
-      setModalState({ type: null });
-    }
-  };
-
   // --- Modal Opening Handlers ---
-  const handleShowDeleteByMonthModal = useCallback(() => {
-    setModalState({ type: "deleteMonth", data: { availableYears } });
-  }, [availableYears]);
 
   const handleShowAddCountryModal = useCallback((searchedName: string = "") => {
     setModalState({ type: "addCountry", data: { searchedName } });
@@ -674,20 +627,6 @@ export default function App() {
     title: string
   ) => {
     setModalState({ type: "showCountries", data: { countries, title } });
-  };
-
-  const handleRequestAdvancedDelete = () => {
-    setModalState({
-      type: "passwordPrompt",
-      onConfirm: (password) => {
-        if (password === CONFIG.ADMIN_PASSWORD) {
-          setIsAdvancedDeleteEnabled(true);
-          showNotification("فعّلنا وضع الحذف المتقدم.", "success");
-        } else {
-          showNotification("كلمة المرور غير صحيحة.", "error");
-        }
-      },
-    });
   };
 
   // --- Link Management Handlers ---
@@ -855,8 +794,6 @@ export default function App() {
             history={sessionHistory}
             onDeleteShift={handleDeleteHistoryShift}
             onDeleteDay={handleDeleteHistoryDay}
-            onDeleteSelectedDays={handleDeleteSelectedHistoryDays}
-            onShowDeleteByMonthModal={handleShowDeleteByMonthModal}
             onExportShift={async (dateKey, shiftKey) => {
               try {
                 await exportService.exportHistoricalShiftToPDF(
@@ -881,8 +818,6 @@ export default function App() {
               }
             }}
             onShowCountriesModal={handleShowCountriesModal}
-            isAdvancedDeleteEnabled={isAdvancedDeleteEnabled}
-            onRequestAdvancedDelete={handleRequestAdvancedDelete}
             dateFormat={dateFormat}
           />
         </div>
@@ -917,7 +852,6 @@ export default function App() {
         setModalState={setModalState}
         onAddNewCountry={handleAddNewCountry}
         onAddNewReviewer={handleAddNewReviewer}
-        onDeleteByMonth={handleDeleteHistoryByMonth}
         onSaveLink={handleSaveLink}
         linkCategories={linkCategories}
         onAddCategory={handleAddCategory}
