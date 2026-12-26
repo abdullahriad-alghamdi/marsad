@@ -1,6 +1,6 @@
 # <img src="public/icon.svg" width="32" height="32" alt="Marsad icon" /> مرصد (Marsad)
 
-**[English](#english)** | **[العربية](#arabic)**
+**[العربية](#arabic)** | **[English](#english)**
 
 الأقسام: [لماذا بنيته؟](#why-ar) · [ما الذي يقدّمه](#features-ar) · [التقنيات](#tech-ar) · [لقطات الواجهة](#screenshots)
 
