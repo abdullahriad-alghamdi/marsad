@@ -1,17 +1,47 @@
-# مرصد
+# مرصد (Marsad)
 
-لوحة ويب أتابع بها الزوار والمهام التشغيلية في المكان حسب المناوبة (ليل / صباح / مساء)، وأحفظ السجل يومًا بيوم.
+**[العربية](#arabic)** | **[English](#english)**
 
-## ما الذي أستخدمه فيه
+أقسام: [لماذا بنيته؟](#why-ar) · [ما الذي يقدّمه](#features-ar) · [التقنيات](#tech-ar) · [لقطات الواجهة](#screenshots)
 
-- **تسجيل الزوار حسب الدولة** بعدّاد لكل دولة ومجموع لكل مناوبة.
-- **ملخص يومي** يجمع الإحصاءات: الزوار، الكونسيرج، التقييمات، الخرائط، ولحظة اليوم.
-- **تقرير يومي** بنموذج جاهز وتوقيع رقمي.
-- **سجل للجلسات المحفوظة** لأراجع الأيام والمناوبات السابقة وأفلترها.
-- **روابط مهمة** مرتّبة بتصنيفات للوصول السريع.
-- **واجهة عربية** تدعم الوضع الفاتح والداكن، وتعمل على الجوال والحاسوب.
+<a id="arabic"></a>
 
-## صور من البرنامج
+## العربية
+
+لوحة عربية أتابع بها الزوار والمهام التشغيلية حسب المناوبة (ليل، صباح، مساء)، مع حفظ السجل وإصدار التقارير اليومية.
+
+<a id="why-ar"></a>
+
+### لماذا بنيته؟
+
+بدأ «مرصد» من حاجة فعلية أثناء عملي في مطار الملك فهد الدولي بالدمام، في بيئة تشغيلية مزدحمة: أعداد الزوار حسب الدولة، وملاحظات المناوبة، وإحصاءات الخدمات كانت تُسجَّل يدويًا أو تتفرّق بين ملفات وروابط متباعدة. هذا كان يبطّئ إعداد التقرير اليومي ومراجعة الأيام السابقة.
+
+بنيت «مرصد» ليجمع هذه المهام في واجهة واحدة تقلّل الأخطاء اليدوية وتختصر وقت التوثيق والتسليم بين المناوبات.
+
+<a id="features-ar"></a>
+
+### ما الذي يقدّمه
+
+- **تسجيل الزوار حسب الدولة:** عدّاد سريع لكل دولة مع حساب تلقائي لإجمالي المناوبة.
+- **ملخص اليوم:** يعرض أهم المؤشرات في شاشة واحدة (الزوار، الكونسيرج، التقييمات، الخرائط، ولحظة اليوم).
+- **التقرير اليومي والتوقيع الرقمي:** نموذج جاهز للتعبئة والتصدير مع توقيع رقمي.
+- **سجل الجلسات المحفوظة:** يحفظ السجلات يومًا بيوم، مع فلترة ومراجعة للأيام والمناوبات السابقة.
+- **الروابط المهمة:** روابط مرتّبة حسب التصنيف للوصول السريع إلى الأدوات والنماذج المتكررة.
+- **واجهة عربية متجاوبة:** تدعم الوضع الفاتح والداكن، وتعمل على الجوال والحاسوب.
+
+<a id="tech-ar"></a>
+
+### التقنيات المستخدمة
+
+- **الواجهة:** React + TypeScript + Vite
+- **إدارة الحالة:** Redux Toolkit
+- **قاعدة البيانات والمزامنة:** Firebase Realtime Database
+- **الصور:** Cloudinary
+- **التنسيق:** SCSS
+
+<a id="screenshots"></a>
+
+## لقطات من الواجهة
 
 ### الواجهة الرئيسية
 ![الواجهة الرئيسية](docs/screenshots/main-interface.png)
@@ -27,3 +57,34 @@
 
 ### سجل الجلسات المحفوظة
 ![سجل الجلسات المحفوظة](docs/screenshots/session-history.png)
+
+---
+
+<a id="english"></a>
+
+## English
+
+**Marsad** (Arabic for "observatory") is an Arabic web dashboard I built to track visitors and daily operational tasks by shift (night, morning, evening), keep daily records, and generate reports in one place.
+
+### Why I built it
+
+I built Marsad from a real need during my work at King Fahd International Airport in Dammam. Visitor counts by country, shift notes, and service statistics were recorded manually or scattered across files and links, which slowed down daily reporting and reviewing past days.
+
+Marsad brings these tasks into one fast interface that reduces manual errors and shortens handover and documentation time between shifts.
+
+### What it does
+
+- **Visitor registration by country:** Quick counter per country with automatic shift totals.
+- **Daily summary:** Key metrics in one screen (visitors, concierge, ratings, maps, moment of the day).
+- **Daily report & digital signature:** A ready-to-fill report form with export and digital signature.
+- **Saved session history:** Day-by-day records with filtering and review of past shifts.
+- **Important links:** Categorized links for quick access to frequently used tools and forms.
+- **Responsive Arabic UI:** Light/dark mode, works on mobile and desktop.
+
+### Tech stack
+
+- **Frontend:** React + TypeScript + Vite
+- **State management:** Redux Toolkit
+- **Database & sync:** Firebase Realtime Database
+- **Images:** Cloudinary
+- **Styling:** SCSS
