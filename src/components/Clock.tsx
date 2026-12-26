@@ -61,14 +61,14 @@ const Clock: React.FC<ClockProps> = ({ dateFormat, onDateFormatToggle }) => {
   const formatDate = (date: Date) => {
     const isArabicDate = dateFormat === "hijri";
     if (isArabicDate) {
-      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-arab", {
+      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", {
         weekday: "long",
         year: "numeric",
         month: "long",
         day: "numeric",
       }).format(date);
     }
-    return new Intl.DateTimeFormat("en-US", {
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
       weekday: "long",
       year: "numeric",
       month: "long",

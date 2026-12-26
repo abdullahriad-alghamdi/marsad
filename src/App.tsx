@@ -347,7 +347,7 @@ export default function App() {
         if (isNewDay) {
           if (isAnythingToSave) {
             showNotification(
-              "مرحباً بعودتك! جاري حفظ بيانات اليوم السابق...",
+              "حيّاك من جديد — نحفظ بيانات أمس الآن…",
               "info"
             );
             await dispatch(
@@ -356,14 +356,14 @@ export default function App() {
           }
           await dispatch(clearAllShifts());
           dispatch(updateCurrentShift(shiftNow));
-          showNotification("تم بدء يوم جديد بنجاح.", "success");
+          showNotification("بدأنا يومًا جديدًا.", "success");
           return; // End startup check here
         }
 
         // If it's the same day, but the shift has changed...
         if (shiftAtLastActivity !== shiftNow && isAnythingToSave) {
           showNotification(
-            `مرحباً بعودتك! جاري حفظ بيانات مناوبة "${CONFIG.SHIFT_NAMES_AR[shiftAtLastActivity]}"...`,
+            `حيّاك من جديد — نحفظ بيانات مناوبة «${CONFIG.SHIFT_NAMES_AR[shiftAtLastActivity]}» الآن…`,
             "info"
           );
           await dispatch(
@@ -371,7 +371,7 @@ export default function App() {
           );
           dispatch(updateCurrentShift(shiftNow));
           showNotification(
-            "تم الانتقال إلى المناوبة الجديدة بنجاح.",
+            "انتقلنا إلى المناوبة الجديدة.",
             "success"
           );
           return; // End startup check here
@@ -396,7 +396,7 @@ export default function App() {
         // Update the current shift in the UI.
         dispatch(updateCurrentShift(shiftNow));
         showNotification(
-          `تم التغيير إلى مناوبة "${CONFIG.SHIFT_NAMES_AR[shiftNow]}" تلقائياً`,
+          `تغيّرت المناوبة تلقائيًا إلى «${CONFIG.SHIFT_NAMES_AR[shiftNow]}»`,
           "info"
         );
       }
@@ -550,9 +550,9 @@ export default function App() {
     showNotification("بدء تصدير Excel...", "info");
     try {
       await exportService.exportFullDayLiveToXLSX(shifts, allCountries);
-      showNotification("اكتمل تصدير Excel بنجاح", "success");
+      showNotification("أُنشئ ملف Excel", "success");
     } catch (_error) {
-      showNotification("فشل تصدير Excel. يرجى المحاولة مرة أخرى.", "error");
+      showNotification("تعذّر إنشاء ملف Excel — أعد المحاولة", "error");
     }
   }, [shifts, allCountries, showNotification]);
 
@@ -560,9 +560,9 @@ export default function App() {
     showNotification("بدء تصدير PDF...", "info");
     try {
       await exportService.exportFullDayLiveToPDF(shifts, allCountries);
-      showNotification("اكتمل تصدير PDF بنجاح", "success");
+      showNotification("أُنشئ ملف PDF", "success");
     } catch (_error) {
-      showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
+      showNotification("تعذّر إنشاء ملف PDF — أعد المحاولة", "error");
     }
   }, [shifts, allCountries, showNotification]);
 
@@ -574,7 +574,8 @@ export default function App() {
     (dateKey: string, shiftKey: ShiftKey) => {
       setModalState({
         type: "confirm",
-        message: `هل أنت متأكد من حذف هذه المناوبة؟`,
+        confirmLabel: "حذف المناوبة",
+        message: `حذف هذه المناوبة نهائيًا؟`,
         onConfirm: async () => {
           dispatch(deleteShiftFromHistory({ dateKey, shiftKey }));
         },
@@ -587,7 +588,8 @@ export default function App() {
     (dateKey: string) => {
       setModalState({
         type: "confirm",
-        message: `هل أنت متأكد من حذف بيانات هذا اليوم بالكامل؟`,
+        confirmLabel: "حذف اليوم",
+        message: `حذف بيانات هذا اليوم نهائيًا؟`,
         onConfirm: async () => {
           dispatch(deleteDayFromHistory(dateKey));
         },
@@ -601,7 +603,8 @@ export default function App() {
       if (dateKeys.length === 0) return;
       setModalState({
         type: "confirm",
-        message: `هل أنت متأكد من حذف ${dateKeys.length} يوم/أيام من السجل؟ لا يمكن التراجع عن هذا الإجراء.`,
+        confirmLabel: "حذف الأيام",
+        message: `حذف ${dateKeys.length} من الأيام نهائيًا؟ لا يمكن التراجع.`,
         onConfirm: () => {
           dispatch(deleteMultipleDaysFromHistory(dateKeys));
         },
@@ -619,7 +622,7 @@ export default function App() {
     if (keysToDelete.length > 0) {
       handleDeleteSelectedHistoryDays(keysToDelete);
     } else {
-      showNotification("لا توجد بيانات مسجلة لهذا الشهر.", "info");
+      showNotification("لا بيانات مسجلة في هذا الشهر.", "info");
       setModalState({ type: null });
     }
   };
@@ -679,7 +682,7 @@ export default function App() {
       onConfirm: (password) => {
         if (password === CONFIG.ADMIN_PASSWORD) {
           setIsAdvancedDeleteEnabled(true);
-          showNotification("تم تفعيل وضع الحذف المتقدم.", "success");
+          showNotification("فعّلنا وضع الحذف المتقدم.", "success");
         } else {
           showNotification("كلمة المرور غير صحيحة.", "error");
         }
@@ -711,7 +714,8 @@ export default function App() {
   const handleDeleteLink = (id: string) => {
     setModalState({
       type: "confirm",
-      message: "هل أنت متأكد من حذف هذا الرابط؟",
+      confirmLabel: "حذف الرابط",
+      message: "حذف هذا الرابط نهائيًا؟",
       onConfirm: () => {
         dispatch(deleteLink(id));
       },
@@ -770,7 +774,7 @@ export default function App() {
   if (status === "failed") {
     return (
       <div className="loading-screen">
-        <p>فشل تحميل البيانات. يرجى المحاولة مرة أخرى لاحقا.</p>
+        <p>تعذّر تحميل البيانات — أعد تحميل الصفحة</p>
       </div>
     );
   }
@@ -862,7 +866,7 @@ export default function App() {
                   allCountries
                 );
               } catch (_error) {
-                showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
+                showNotification("تعذّر إنشاء ملف PDF — أعد المحاولة", "error");
               }
             }}
             onExportDay={async (dateKey) => {
@@ -873,7 +877,7 @@ export default function App() {
                   allCountries
                 );
               } catch (_error) {
-                showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
+                showNotification("تعذّر إنشاء ملف PDF — أعد المحاولة", "error");
               }
             }}
             onShowCountriesModal={handleShowCountriesModal}

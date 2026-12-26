@@ -101,6 +101,7 @@ export type ModalType =
 export interface ModalState {
   type: ModalType;
   message?: string;
+  confirmLabel?: string;
   onConfirm?: (value?: string | number) => void;
   data?:
     | LinkItem

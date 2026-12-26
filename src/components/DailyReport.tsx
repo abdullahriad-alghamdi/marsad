@@ -57,7 +57,7 @@ const checklistItemsArabic = {
   "Hospitality (Date)": "الضيافة (تمر)",
   "Hospitality (Sweets)": "الضيافة (حلويات)",
   "Hospitality (Coffee)": "الضيافة (قهوة)",
-  "Coffee readiness (Made)": "جاهزية القهوة (تم التحضير)",
+  "Coffee readiness (Made)": "جاهزية القهوة (حُضّرت)",
   "Tissue availability": "توفر المناديل",
   "Materials (Maps & other)": "المواد (خرائط وغيرها)",
   "Materials stock (Maps & other)": "مخزون المواد (خرائط وغيرها)",
@@ -239,7 +239,7 @@ const ChecklistItemAccordion = ({
             onClick={() => onChange(item, "actionTaken", !data.actionTaken)}
             className={`action-btn ${data.actionTaken ? "active" : ""}`}
           >
-            تم اتخاذ إجراء
+            اتخذنا إجراءً
           </button>
           <InputGroup label="تفاصيل / ملاحظات" name="details">
             <textarea
@@ -1396,7 +1396,7 @@ function DailyReport({
     const form = pdfTemplateRef.current;
     if (!form) return;
 
-    const loadingToastId = toast.info("جاري إنشاء ملف PDF، يرجى الانتظار...", {
+    const loadingToastId = toast.info("ننشئ ملف PDF الآن…", {
       autoClose: false,
       closeButton: false,
       draggable: false,
@@ -1458,11 +1458,11 @@ function DailyReport({
       );
 
       toast.dismiss(loadingToastId);
-      toast.success("تم إنشاء ملف PDF بنجاح! 🎉");
+      toast.success("أُنشئ ملف PDF");
     } catch (_error) {
       toast.dismiss(loadingToastId);
       toast.error(
-        "فشل إنشاء ملف PDF. يرجى المحاولة مرة أخرى. إذا استمرت المشكلة، اتصل بالدعم."
+        "تعذّر إنشاء ملف PDF — أعد المحاولة، وإن تكرر فتواصل مع الدعم."
       );
     } finally {
       // Restore original styles if they were captured

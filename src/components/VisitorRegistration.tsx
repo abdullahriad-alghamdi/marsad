@@ -384,7 +384,7 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
     }
     if (!allCountries.some((c) => c.arabicName === searchTerm)) {
       showNotification(
-        `الدولة "${searchTerm}" غير موجودة. يمكنك إضافتها من خلال البحث.`,
+        `الدولة «${searchTerm}» غير موجودة — أضِفها بالبحث عنها.`,
         "error"
       );
       return;

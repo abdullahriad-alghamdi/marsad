@@ -19,7 +19,7 @@ const HistoryDayItem: React.FC<{
     if (!shift) return null;
     const safeCountries = shift.countries || [];
     const countriesList = safeCountries.slice(0, 5).map((c) => `${c.name}: ${c.visitors}`).join("? ");
-    const countriesText = safeCountries.length > 5 ? `${countriesList}...` : countriesList || "لا يوجد";
+    const countriesText = safeCountries.length > 5 ? `${countriesList}...` : countriesList || "—";
     return (
       <tr key={sKey}>
         <td>{CONFIG.SHIFT_NAMES_AR[sKey]}</td>
@@ -28,7 +28,7 @@ const HistoryDayItem: React.FC<{
         <td className="data-table__num">{shift.ratings}</td>
         <td className="data-table__num">{shift.maps}</td>
         <td className="data-table__num">{shift.mod}</td>
-        <td title={safeCountries.length > 0 ? `انقر لعرض القائمة الكاملة (${safeCountries.length} دولة)` : "لا يوجد دول"}>
+        <td title={safeCountries.length > 0 ? `انقر لعرض القائمة الكاملة (${safeCountries.length} دولة)` : "لا دول مسجلة"}>
           <span className={`truncate ${safeCountries.length > 0 ? "table-link" : ""}`} onClick={(e) => { if (safeCountries.length > 0) { e.stopPropagation(); onShowCountriesModal(safeCountries, `قائمة الدول الكاملة - ${CONFIG.SHIFT_NAMES_AR[sKey]}`); } }}>{countriesText}</span>
         </td>
         <td className="details-table__actions">
@@ -40,7 +40,7 @@ const HistoryDayItem: React.FC<{
   };
   const totalCountries = sessionData.total.countries || [];
   const totalCountriesList = totalCountries.slice(0, 5).map((c) => `${c.name}: ${c.visitors}`).join("? ");
-  const totalCountriesText = totalCountries.length > 5 ? `${totalCountriesList}...` : totalCountriesList || "لا يوجد";
+  const totalCountriesText = totalCountries.length > 5 ? `${totalCountriesList}...` : totalCountriesList || "—";
   return (
     <div className="history-day">
       <div className={`history-day__header ${isExpanded ? "is-expanded" : ""} ${isSelected ? "is-selected" : ""}`} onClick={onToggle}>
@@ -149,7 +149,7 @@ const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({ history, onDele
           <MemoizedHistoryDayItem key={key} dateKey={key} sessionData={history[key]} isExpanded={expandedDateKey === key} isSelected={selectedKeys.includes(key)} onToggle={() => handleToggleDay(key)} onToggleSelection={() => handleToggleSelection(key)} onDeleteShift={onDeleteShift} onDeleteDay={onDeleteDay} onExportShift={onExportShift} onExportDay={onExportDay} onShowCountriesModal={onShowCountriesModal} isSelectionEnabled={isAdvancedDeleteEnabled} dateFormat={dateFormat} />
         ))}
       </div>
-      {paginatedKeys.length === 0 && <p className="history-empty">لا توجد جلسات محفوظة تطابق الفلتر.</p>}
+      {paginatedKeys.length === 0 && <p className="history-empty">لا جلسات تطابق الفلتر الحالي — امسح الفلاتر لعرض الكل.</p>}
     </DashboardCard>
   );
 };

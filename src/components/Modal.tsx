@@ -381,13 +381,13 @@ const Modal: React.FC<ModalProps> = ({
                 onClick={handleConfirm}
                 className="btn btn-danger"
               >
-                تأكيد
+                {modalState.confirmLabel ?? "تأكيد"}
               </button>
               <button
                 onClick={closeModal}
                 className="btn btn-secondary"
               >
-                إلغاء
+                تراجع
               </button>
             </div>
           </>
@@ -428,7 +428,7 @@ const Modal: React.FC<ModalProps> = ({
                 disabled={isSubmitting}
                 className="btn btn-primary"
               >
-                {isSubmitting ? "جاري الإضافة..." : "إضافة"}
+                {isSubmitting ? "نضيف الآن…" : "إضافة"}
               </button>
               <button
                 onClick={closeModal}
@@ -653,7 +653,7 @@ const Modal: React.FC<ModalProps> = ({
                 disabled={isSubmitting}
                 className="btn btn-primary"
               >
-                {isSubmitting ? "جاري الحفظ..." : "حفظ"}
+                {isSubmitting ? "نحفظ الآن…" : "حفظ"}
               </button>
               <button
                 onClick={closeModal}
@@ -755,7 +755,7 @@ const Modal: React.FC<ModalProps> = ({
             <h3 className="modal__title">
               الوصول مطلوب
             </h3>
-            <p className="modal__message">الرجاء إدخال كلمة المرور للمتابعة.</p>
+            <p className="modal__message">أدخِل كلمة المرور للمتابعة.</p>
             <input
               type="password"
               value={password}

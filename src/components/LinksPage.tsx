@@ -74,7 +74,7 @@ const LinkCard: React.FC<{
             className="link-card__image"
           />
         ) : (
-          <div className="link-card__image link-card__image--empty">لا توجد صورة</div>
+          <div className="link-card__image link-card__image--empty">بدون صورة</div>
         )}
       </a>
       <div className="link-card__body">
@@ -227,7 +227,7 @@ const LinksPage: React.FC<LinksPageProps> = ({
         </div>
       ) : (
         <div className="links-empty">
-          <p>لا توجد روابط تطابق بحثك.</p>
+          <p>ما لقينا روابط تطابق بحثك — جرّب كلمة ثانية.</p>
         </div>
       )}
     </main>

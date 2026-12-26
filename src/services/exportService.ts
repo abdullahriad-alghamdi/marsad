@@ -58,9 +58,9 @@ export const getFormattedDateAr = (
     if (isNaN(date.getTime())) return dateString;
 
     if (format === "hijri") {
-      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-arab", options).format(date);
+      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", options).format(date);
     }
-    return date.toLocaleDateString("ar-EG", options);
+    return date.toLocaleDateString("ar-EG-u-nu-latn", options);
   } catch (_e) {
     return dateString;
   }
