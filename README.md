@@ -1,276 +1,29 @@
-# Marsad - مرصد Observatory
+# مرصد
 
-**A real-time, shift-based visitor and activity tracking dashboard designed for operational excellence.**
+لوحة ويب أتابع بها الزوار والمهام التشغيلية في المكان حسب المناوبة (ليل / صباح / مساء)، وأحفظ السجل يومًا بيوم.
 
----
+## ما الذي أستخدمه فيه
 
-## About The Project
+- **تسجيل الزوار حسب الدولة** بعدّاد لكل دولة ومجموع لكل مناوبة.
+- **ملخص يومي** يجمع الإحصاءات: الزوار، الكونسيرج، التقييمات، الخرائط، ولحظة اليوم.
+- **تقرير يومي** بنموذج جاهز وتوقيع رقمي.
+- **سجل للجلسات المحفوظة** لأراجع الأيام والمناوبات السابقة وأفلترها.
+- **روابط مهمة** مرتّبة بتصنيفات للوصول السريع.
+- **واجهة عربية** تدعم الوضع الفاتح والداكن، وتعمل على الجوال والحاسوب.
 
-**Marsad (مرصد)**, which translates to "Observatory," is a sophisticated web application built to provide real-time monitoring and historical analysis of activities within a facility, such as an airport lounge or information kiosk. It empowers teams to meticulously track visitor statistics, operational tasks, and resource distribution across different work shifts (Night, Morning, Evening).
+## صور من البرنامج
 
-The application is designed for high-traffic environments where data accuracy and immediate access are crucial. It ensures no data is lost, even if the application is closed, by intelligently saving shift data upon reopening. With features like detailed daily reports, PDF/Excel exporting, and a centralized data store via Firebase, Marsad serves as the single source of truth for operational metrics.
+### الواجهة الرئيسية
+![الواجهة الرئيسية](docs/screenshots/main-interface.png)
 
-### Key Features
+### تسجيل الزوار حسب الدولة وملخص اليوم
+![تسجيل الزوار حسب الدولة وملخص اليوم](docs/screenshots/visitor-and-summary.png)
 
-- **Real-time Shift Tracking**: Data is categorized into three distinct shifts: Night, Morning, and Evening.
-- **Automatic Shift Transition**: The application automatically detects shift changes and saves the previous shift's data to the historical log.
-- **Data Persistence**: A "catch-up" mechanism saves any pending data from shifts that ended while the app was closed, ensuring zero data loss.
-- **Comprehensive Dashboard**: At-a-glance view of total visitors, country-wise breakdown, and key operational counters (Concierge, Ratings, Maps, etc.).
-- **Historical Data Log**: Browse and review detailed summaries of past days and shifts, with robust filtering and search capabilities.
-- **Advanced Image Management**:
-  - Upload and crop images with advanced editing tools
-  - Cloudinary integration with signed preset for secure image handling
-  - Automatic image optimization and transformation
-  - Secure image deletion when links are removed
-- **Advanced Reporting**:
-  - Generate and download detailed daily reports in **PDF** and **Excel (XLSX)** formats.
-  - Create comprehensive operational checklists and end-of-shift reports with digital signatures.
-- **Multi-user Synchronization**: Built on Firebase Realtime Database to ensure all users see the same live data, regardless of the device they're using.
-- **Dynamic Content Management**: A dedicated section for managing important links with image support and categorization for easy access.
-- **Modern UI/UX**: A clean, responsive, and accessible interface with light and dark themes.
-- **Digital Signatures**: Advanced signature pad for official document signing and verification.
+### التقرير اليومي
+![التقرير اليومي](docs/screenshots/daily-report.png)
 
----
+### الروابط المهمة
+![الروابط المهمة](docs/screenshots/links.png)
 
-## Built With
-
-Marsad is built with a modern, robust, and scalable tech stack:
-
-- **[React](https://reactjs.org/)**: A JavaScript library for building user interfaces.
-- **[TypeScript](https://www.typescriptlang.org/)**: For static typing, leading to more robust and maintainable code.
-- **[Vite](https://vitejs.dev/)**: A next-generation frontend tooling that provides an extremely fast development experience.
-- **[Redux Toolkit](https://redux-toolkit.js.org/)**: The official, opinionated, batteries-included toolset for efficient Redux development.
-- **[Firebase Realtime Database](https://firebase.google.com/products/realtime-database)**: For live, multi-user data synchronization and persistence.
-- **[Cloudinary](https://cloudinary.com/)**: For image upload, management, and optimization with signed preset configuration.
-- **[Tailwind CSS](https://tailwindcss.com/)**: A utility-first CSS framework for rapid UI development.
-- **[React Image Crop](https://github.com/DominicTobias/react-image-crop)**: For advanced image cropping and editing capabilities.
-- **[React Toastify](https://fkhadra.github.io/react-toastify/)**: For elegant and customizable notifications.
-- **[jsPDF](https://github.com/parallax/jsPDF) & [html2canvas](https://html2canvas.hertzen.com/)**: For client-side PDF generation.
-- **[ExcelJS](https://github.com/exceljs/exceljs)**: For client-side Excel (XLSX) generation.
-- **[Crypto-JS](https://github.com/brix/crypto-js)**: For secure cryptographic operations and signature generation.
-
----
-
-## Code Quality
-
-This project follows modern development practices:
-
-- **TypeScript**: Full type safety throughout the application
-- **ESLint**: Configured for React, TypeScript, and clean code practices
-- **Clean Architecture**: Separation of concerns with dedicated services and store management
-- **Modular Services**: Dedicated service modules for Firebase, Cloudinary, and export operations
-- **Error Handling**: Proper error boundaries and user-friendly error messages
-- **Performance**: Memoized components and optimized re-renders
-- **Accessibility**: WCAG compliant UI components
-- **Security**: Signed API requests and secure credential management
-- **Type Safety**: Comprehensive TypeScript interfaces and type definitions
-
----
-
-## How to Set It Up
-
-Follow these steps to get Marsad running locally:
-
-### 1. Prerequisites
-
-- [Node.js](https://nodejs.org/) (v18.x or higher)
-- [npm](https://www.npmjs.com/) (comes with Node.js)
-
-### 2. Clone the Repository
-
-```sh
-git clone https://github.com/abdullahriad-alghamdi/marsad
-cd marsad
-```
-
-### 3. Install Dependencies
-
-```sh
-npm install
-```
-
-### 4. Configure Environment Variables
-
-- Copy `.env.local.example` to `.env.local`:
-  ```sh
-  cp .env.local.example .env.local
-  ```
-- Edit `.env.local` and fill in your Firebase and Cloudinary credentials:
-
-  ```env
-  VITE_FIREBASE_API_KEY=your_firebase_api_key
-  VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-  VITE_FIREBASE_DATABASE_URL=https://your_project-default-rtdb.firebaseio.com/
-  VITE_FIREBASE_PROJECT_ID=your_project_id
-  VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-  VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-  VITE_FIREBASE_APP_ID=your_app_id
-  VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
-
-  VITE_CLOUDINARY_CLOUD_NAME=your_cloud_name
-  VITE_CLOUDINARY_UPLOAD_PRESET=your_signed_preset
-  VITE_ADMIN_PASSWORD=your_admin_password
-  ```
-
-- **Do not commit `.env.local` to git.**
-
-### 5. Set Up Firebase
-
-1. Go to [Firebase Console](https://console.firebase.google.com/) and create a new project.
-2. In **Project Settings > General**, copy your Firebase SDK config values.
-3. Go to **Realtime Database** and create a database (test mode for dev, update rules for prod).
-4. Enable **Authentication > Anonymous** for easy access.
-
-### 6. Set Up Cloudinary
-
-1. Sign up at [Cloudinary Console](https://cloudinary.com/).
-2. Copy your **Cloud Name** and create a **Signed Upload Preset**.
-3. Add these to your `.env.local` file.
-
-### 7. Start the Development Server
-
-```sh
-npm run dev
-```
-
-The app will be available at [http://localhost:5173](http://localhost:5173).
-
-### 8. Troubleshooting
-
-- Double-check `.env.local` for missing variables.
-- Restart the dev server after changes.
-- Use Git Bash or WSL on Windows for best results.
-
-### 9. Onboarding New Developers
-
-- Share `.env.local.example` for reference.
-- Ensure access to credentials.
-- Run `npm install` after pulling new dependencies.
-- Use `npm run lint` before committing.
-
-## Project Structure
-
-The project follows a clean, modular React application structure:
-
-```text
-/src
-├── /components          # Reusable React components
-│   ├── Clock.tsx       # Real-time clock component
-│   ├── Controls.tsx    # Main dashboard controls
-│   ├── Counter.tsx     # Visitor counter component
-│   ├── DailyReport.tsx # Report generation component
-│   ├── Header.tsx      # Application header
-│   ├── LinksPage.tsx   # Link management with image support
-│   ├── Modal.tsx       # Reusable modal component
-│   ├── SessionHistory.tsx    # Historical data viewer
-│   ├── SessionSummary.tsx    # Shift summary component
-│   ├── ShiftTabs.tsx         # Shift navigation tabs
-│   ├── SignaturePadAdvanced.tsx  # Digital signature component
-│   └── VisitorRegistration.tsx   # Visitor registration form
-├── /services           # External service integrations
-│   ├── firebaseService.ts    # Firebase Realtime Database operations
-│   ├── cloudinaryService.ts # Image upload and management
-│   └── exportService.ts     # PDF/Excel export utilities
-├── /store              # Redux Toolkit state management
-│   ├── appSlice.ts     # Main application state slice
-│   ├── hooks.ts        # Typed Redux hooks
-│   └── index.ts        # Store configuration
-├── /types              # TypeScript type definitions
-│   ├── types.ts        # Application-wide type definitions
-│   └── vite-env.d.ts   # Vite environment types
-├── App.tsx             # Main application component and layout
-├── constants.ts        # Application-wide constants and configuration
-└── main.tsx            # Application entry point
-```
-
-### Key Architecture Decisions
-
-- **Service Layer**: Separated business logic into dedicated service modules
-- **Type Safety**: Comprehensive TypeScript coverage with strict typing
-- **State Management**: Centralized state with Redux Toolkit for predictable updates
-- **Component Modularity**: Reusable components with clear responsibilities
-- **Environment Configuration**: Secure credential management with environment variables
-
----
-
-## Available Scripts
-
-In the project directory, you can run:
-
-### `npm run dev`
-
-Runs the app in development mode. Open [http://localhost:5173](http://localhost:5173) to view it in the browser.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder. It correctly bundles React in production mode and optimizes the build for the best performance.
-
-### `npm run preview`
-
-Locally preview the production build.
-
-### `npm run lint`
-
-Runs ESLint to check for code quality issues and potential errors.
-
----
-
-## Features in Detail
-
-### Real-time Dashboard
-
-- Live visitor counters with country-specific tracking
-- Shift-based data organization (Night, Morning, Evening)
-- Automatic shift transitions with data preservation
-- Multi-device synchronization via Firebase
-
-### Image Management
-
-- Advanced image cropping and editing tools
-- Cloudinary integration with signed authentication
-- Automatic image optimization and CDN delivery
-- Secure deletion with multiple fallback approaches
-
-### Reporting System
-
-- PDF generation with professional formatting
-- Excel exports with detailed data analysis
-- Digital signature integration for official documents
-- Historical data visualization and filtering
-
-### Link Management
-
-- Dynamic link categorization and organization
-- Image attachment support for visual identification
-- Real-time updates across all connected devices
-- Secure image storage and retrieval
-
----
-
-## Contributing
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## Contact
-
-Project Link: [https://github.com/abdullahriad-alghamdi/marsad](https://github.com/abdullahriad-alghamdi/marsad)
-
----
-
-## Acknowledgments
-
-- Firebase for reliable real-time database services
-- Cloudinary for powerful image management capabilities
-- The React and TypeScript communities for excellent tooling and documentation
+### سجل الجلسات المحفوظة
+![سجل الجلسات المحفوظة](docs/screenshots/session-history.png)
