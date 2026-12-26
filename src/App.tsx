@@ -831,7 +831,6 @@ export default function App() {
           allReviewers={allReviewers}
           onShowAddReviewerModal={handleShowAddReviewerModal}
           theme={theme}
-          onNavigate={(page) => dispatch(setReduxCurrentPage(page))}
         />
       )}
 

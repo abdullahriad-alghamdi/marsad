@@ -18,7 +18,7 @@ import type {
   ShiftKey,
   SignaturePadAdvancedRef,
 } from "../types/types";
-import { FiArrowRight, FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
+import { FiChevronsLeft, FiChevronsRight } from "react-icons/fi";
 
 // --- Constants and Type Definitions ---
 
@@ -79,7 +79,6 @@ interface DailyReportProps {
   allReviewers: ReviewerDefinition[];
   onShowAddReviewerModal: (searchedName?: string) => void;
   theme: Theme;
-  onNavigate: (page: "dashboard" | "reports") => void;
 }
 
 interface FormState {
@@ -350,7 +349,6 @@ interface InteractiveFormProps {
   ) => void;
   handleSelectedReviewersChange: (reviewers: ReviewerDefinition[]) => void;
   handleSignatureChange: (padIndex: number, dataUrl: string) => void;
-  onNavigate: (page: "dashboard" | "reports") => void;
   allReviewers: ReviewerDefinition[];
   onShowAddReviewerModal: (searchedName?: string) => void;
   signaturePadRef1: React.RefObject<SignaturePadAdvancedRef | null>;
@@ -366,8 +364,7 @@ const InteractiveForm: React.FC<InteractiveFormProps> = (props) => {
     handleChecklistChange,
     handleSelectedReviewersChange,
     handleSignatureChange,
-    onNavigate,
-  } = props;
+    } = props;
   const [openChecklistItem, setOpenChecklistItem] = useState<string | null>(
     null
   );
@@ -623,14 +620,6 @@ const InteractiveForm: React.FC<InteractiveFormProps> = (props) => {
       </div>
 
       <div className="controls-bar">
-        <button
-          className="btn-secondary-report"
-          onClick={() => onNavigate("dashboard")}
-        >
-          <FiArrowRight strokeWidth={2} />
-          <span className="hide-sm-inline">العودة للوحة التحكم</span>
-        </button>
-
         <div className="row">
           {currentStep > 0 && (
             <button className="btn-secondary-report" onClick={handlePrev}>
@@ -638,7 +627,9 @@ const InteractiveForm: React.FC<InteractiveFormProps> = (props) => {
               <span>السابق</span>
             </button>
           )}
+        </div>
 
+        <div className="row">
           {isLastStep ? (
             <button className="btn-generate-pdf" onClick={generatePdf}>
               حفظ الملف
@@ -1194,7 +1185,6 @@ function DailyReport({
   shiftDataForReport,
   allReviewers,
   onShowAddReviewerModal,
-  onNavigate,
 }: DailyReportProps) {
   const getInitialState = useCallback((): FormState => {
     const initialVisitors = (shiftDataForReport?.countries || []).reduce(
@@ -1484,8 +1474,7 @@ function DailyReport({
     signaturePadRef1,
     signaturePadRef2,
     signaturePadRef3,
-    onNavigate,
-  };
+    };
 
   return (
     <>
