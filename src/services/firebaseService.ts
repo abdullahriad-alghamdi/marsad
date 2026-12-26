@@ -13,6 +13,7 @@ import {
   push,
   remove,
   update,
+  runTransaction,
   type Database,
 } from "firebase/database";
 
@@ -137,16 +138,12 @@ export const loadInitialData = async (): Promise<AppState> => {
     };
   } else {
     const defaultState = getDefaultAppState();
-    await set(ref(db, CONFIG.FIREBASE_RTDB_ROOT_PATH), {
-      ...defaultState,
-      theme: undefined, // Don't save defaults if not present
-      dateFormat: undefined,
-      allCountries: undefined,
-      allReviewers: undefined,
-      links: undefined,
-      linkCategories: undefined,
-      lastActivityTimestamp: undefined,
-    });
+    const updates: Record<string, unknown> = {};
+    for (const key of CONFIG.SHIFT_ORDER) {
+      updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${key}`] = defaultState.shifts[key];
+    }
+    updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/currentShiftKey`] = defaultState.currentShiftKey;
+    await update(ref(db), updates);
     return defaultState;
   }
 };
@@ -244,52 +241,77 @@ export const addOrUpdateCountry = async (
   allCountries: CountryDefinition[]
 ): Promise<{ updatedShift: ShiftData; timestamp: string } | null> => {
   if (!allCountries.some((c) => c.arabicName === name)) {
-    return null; // Country doesn't exist
+    return null;
   }
-
-  const newCountries = [...(shiftData.countries || [])];
-  const existingIndex = newCountries.findIndex((c) => c.name === name);
-  if (existingIndex > -1) {
-    newCountries[existingIndex].visitors += visitors;
-  } else {
-    newCountries.push({ name, visitors });
-  }
-  newCountries.sort((a, b) => a.name.localeCompare(b.name, "ar"));
 
   const now = new Date().toISOString();
-  const updatedShift = { ...shiftData, countries: newCountries };
-  const updates: Record<string, unknown> = {};
-  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`] =
-    newCountries;
-  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] = now;
-  await update(ref(db), updates);
+  const countriesRef = ref(
+    db,
+    `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`
+  );
+  const result = await runTransaction(countriesRef, (current) => {
+    const newCountries = Array.isArray(current) ? [...current] : [];
+    const existingIndex = newCountries.findIndex((c: CountryStat) => c.name === name);
+    if (existingIndex > -1) {
+      newCountries[existingIndex] = {
+        ...newCountries[existingIndex],
+        visitors: (newCountries[existingIndex].visitors || 0) + visitors,
+      };
+    } else {
+      newCountries.push({ name, visitors });
+    }
+    newCountries.sort((a: CountryStat, b: CountryStat) =>
+      a.name.localeCompare(b.name, "ar")
+    );
+    return newCountries;
+  });
 
-  return { updatedShift, timestamp: now };
+  const newCountries = (result.snapshot.val() || []) as CountryStat[];
+  await set(ref(db, `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`), now);
+  return { updatedShift: { ...shiftData, countries: newCountries }, timestamp: now };
 };
 
 export const updateCountryVisitors = async (
   shiftKey: ShiftKey,
-  newCountries: CountryStat[]
+  countryName: string,
+  operation: "increment" | "decrement" | "set",
+  value?: number
 ): Promise<string> => {
   const now = new Date().toISOString();
-  const updates: Record<string, unknown> = {};
-  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`] =
-    newCountries;
-  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] = now;
-  await update(ref(db), updates);
+  const countriesRef = ref(
+    db,
+    `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`
+  );
+  await runTransaction(countriesRef, (current) => {
+    const newCountries = Array.isArray(current) ? [...current] : [];
+    const idx = newCountries.findIndex((c: CountryStat) => c.name === countryName);
+    if (idx === -1) return newCountries;
+    const next = { ...newCountries[idx] };
+    if (operation === "increment") next.visitors = (next.visitors || 0) + 1;
+    else if (operation === "decrement") next.visitors = Math.max(0, (next.visitors || 0) - 1);
+    else if (operation === "set" && value !== undefined) next.visitors = Math.max(0, value);
+    newCountries[idx] = next;
+    newCountries.sort((a: CountryStat, b: CountryStat) => a.name.localeCompare(b.name, "ar"));
+    return newCountries;
+  });
+  await set(ref(db, `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`), now);
   return now;
 };
 
 export const deleteCountryFromShift = async (
   shiftKey: ShiftKey,
-  newCountries: CountryStat[]
+  countryName: string
 ): Promise<string> => {
   const now = new Date().toISOString();
-  const updates: Record<string, unknown> = {};
-  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`] =
-    newCountries;
-  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] = now;
-  await update(ref(db), updates);
+  const countriesRef = ref(
+    db,
+    `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${shiftKey}/countries`
+  );
+  await runTransaction(countriesRef, (current) => {
+    const newCountries = Array.isArray(current) ? [...current] : [];
+    return newCountries.filter((c: CountryStat) => c.name !== countryName);
+  });
+  await set(ref(db, `${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`), now);
   return now;
 };
 
@@ -300,10 +322,10 @@ export const clearAllShiftData = async (): Promise<{
   const defaultShifts = getDefaultAppState().shifts;
   const timestamp = new Date().toISOString();
   const updates: Record<string, unknown> = {};
-  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts`] = defaultShifts;
-  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] =
-    timestamp;
-
+  for (const key of CONFIG.SHIFT_ORDER) {
+    updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/shifts/${key}`] = defaultShifts[key];
+  }
+  updates[`${CONFIG.FIREBASE_RTDB_ROOT_PATH}/lastActivityTimestamp`] = timestamp;
   await update(ref(db), updates);
   return { shifts: defaultShifts, timestamp };
 };

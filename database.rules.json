@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "marsadAppData_v1": {
+      ".read": true,
+      "currentShiftKey": { ".write": "auth != null && newData.exists()" },
+      "theme": { ".write": "auth != null && newData.exists()" },
+      "dateFormat": { ".write": "auth != null && newData.exists()" },
+      "lastActivityTimestamp": { ".write": "auth != null && newData.exists()" },
+      "shifts": {
+        "$shiftKey": {
+          ".write": "auth != null && newData.exists()",
+          "$child": {
+            ".write": "auth != null && newData.exists()"
+          }
+        }
+      },
+      "countries": {
+        "$id": { ".write": "auth != null && newData.exists()" }
+      },
+      "reviewers": {
+        "$id": { ".write": "auth != null && newData.exists()" }
+      },
+      "links": {
+        "$id": { ".write": "auth != null" }
+      },
+      "linkCategories": {
+        "$id": { ".write": "auth != null" }
+      },
+      "sessionHistory": {
+        "$dateKey": {
+          ".write": "auth != null && newData.exists()"
+        }
+      }
+    }
+  }
+}

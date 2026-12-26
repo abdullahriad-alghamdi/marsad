@@ -9,16 +9,17 @@ import type {
   ShiftForPDF,
 } from "../types/types.ts";
 import { CONFIG } from "../constants.ts";
-import * as ExcelJS from "exceljs";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
 
-// Extend jsPDF type to include autoTable
-declare module "jspdf" {
-  interface jsPDF {
-    autoTable: (options: any) => jsPDF;
-  }
-}
+const loadExcelJS = () => import("exceljs");
+const loadPdfLibs = async () => {
+  const [jspdfMod, autoTableMod] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
+  const jsPDF = (jspdfMod as any).jsPDF;
+  const autoTable = (autoTableMod as any).default ?? autoTableMod;
+  return { jsPDF, autoTable: autoTable as any };
+};
 
 // --- Constants for PDF Styling ---
 const PDF_COLORS = {
@@ -57,7 +58,7 @@ export const getFormattedDateAr = (
     if (isNaN(date.getTime())) return dateString;
 
     if (format === "hijri") {
-      return new Intl.DateTimeFormat("ar-SA-u-nu-arab", options).format(date);
+      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-arab", options).format(date);
     }
     return date.toLocaleDateString("ar-EG", options);
   } catch (_e) {
@@ -236,6 +237,7 @@ export const exportFullDayLiveToXLSX = async (
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ExcelJS = await loadExcelJS();
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Marsad Live Report");
 
@@ -405,14 +407,14 @@ export const exportFullDayLiveToXLSX = async (
 // --- PDF Export ---
 
 // --- PDF Helper Functions ---
-const setupDoc = () => {
+const setupDoc = (jsPDF: any, autoTable: any) => {
   const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
   // Properly bind autoTable to work with this document instance
   (doc as any).autoTable = (options: any) => autoTable(doc, options);
   return doc;
 };
 
-const drawHeader = (doc: jsPDF, title: string, reportDate: string) => {
+const drawHeader = (doc: any, title: string, reportDate: string) => {
   const pageWidth = doc.internal.pageSize.getWidth();
   doc.setFontSize(18);
   doc.setTextColor(PDF_COLORS.PRIMARY);
@@ -425,7 +427,7 @@ const drawHeader = (doc: jsPDF, title: string, reportDate: string) => {
   doc.line(20, 28, pageWidth - 20, 28);
 };
 
-const addFooters = (doc: jsPDF) => {
+const addFooters = (doc: any) => {
   const pageCount = (doc as any).internal.getNumberOfPages();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -456,7 +458,7 @@ const getStyledTableConfig = () => ({
 
 // --- PDF Generation Functions ---
 
-export const exportFullDayLiveToPDF = (
+export const exportFullDayLiveToPDF = async (
   shifts: Shifts,
   allCountries: CountryDefinition[]
 ) => {
@@ -465,7 +467,8 @@ export const exportFullDayLiveToPDF = (
     const data = prepareFullDayLiveReportData(shifts, allCountries);
     console.log("Data prepared:", data);
 
-    const doc = setupDoc();
+    const { jsPDF, autoTable } = await loadPdfLibs();
+    const doc = setupDoc(jsPDF, autoTable);
     console.log("PDF document created:", doc);
     console.log("autoTable available:", !!doc.autoTable);
 
@@ -599,7 +602,7 @@ export const exportFullDayLiveToPDF = (
   }
 };
 
-export const exportHistoricalShiftToPDF = (
+export const exportHistoricalShiftToPDF = async (
   dateKey: string,
   shiftKey: ShiftKey,
   historyDay: HistoryDay,
@@ -612,7 +615,8 @@ export const exportHistoricalShiftToPDF = (
   );
   if (!data) return;
 
-  const doc = setupDoc();
+  const { jsPDF, autoTable } = await loadPdfLibs();
+  const doc = setupDoc(jsPDF, autoTable);
   const reportTitle = data.shiftNameEn;
   const reportDateStr = `Date: ${getEnglishFormattedDate(dateKey)}`;
   let yOffset = 40;
@@ -681,7 +685,7 @@ export const exportHistoricalShiftToPDF = (
   );
 };
 
-export const exportHistoricalDayToPDF = (
+export const exportHistoricalDayToPDF = async (
   dateKey: string,
   historyDay: HistoryDay,
   allCountries: CountryDefinition[]
@@ -693,7 +697,8 @@ export const exportHistoricalDayToPDF = (
   );
   if (!dayReportData) return;
 
-  const doc = setupDoc();
+  const { jsPDF, autoTable } = await loadPdfLibs();
+  const doc = setupDoc(jsPDF, autoTable);
   const total = dayReportData.total;
   const reportTitle = "Historical Day Summary";
   const reportDateStr = `Date: ${dayReportData.dateEn}`;

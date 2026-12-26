@@ -222,7 +222,9 @@ export const updateCountryVisitors = createAsyncThunk(
     try {
       const newTimestamp = await firebaseService.updateCountryVisitors(
         shiftKey,
-        newCountries
+        country.name,
+        operation,
+        value
       );
       return { shiftKey, updatedShift, timestamp: newTimestamp };
     } catch (_error) {
@@ -256,7 +258,7 @@ export const deleteCountry = createAsyncThunk(
     try {
       const newTimestamp = await firebaseService.deleteCountryFromShift(
         shiftKey,
-        newCountries
+        deleted.name
       );
       toast.success(`تم حذف ${deleted.name} بنجاح.`);
       return { shiftKey, updatedShift, timestamp: newTimestamp };

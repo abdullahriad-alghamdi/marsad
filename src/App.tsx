@@ -385,7 +385,7 @@ export default function App() {
   const handleExportPdf = useCallback(async () => {
     showNotification("بدء تصدير PDF...", "info");
     try {
-      exportService.exportFullDayLiveToPDF(shifts, allCountries);
+      await exportService.exportFullDayLiveToPDF(shifts, allCountries);
       showNotification("اكتمل تصدير PDF بنجاح", "success");
     } catch (_error) {
       showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
@@ -668,21 +668,29 @@ export default function App() {
             onDeleteDay={handleDeleteHistoryDay}
             onDeleteSelectedDays={handleDeleteSelectedHistoryDays}
             onShowDeleteByMonthModal={handleShowDeleteByMonthModal}
-            onExportShift={(dateKey, shiftKey) =>
-              exportService.exportHistoricalShiftToPDF(
-                dateKey,
-                shiftKey,
-                sessionHistory[dateKey],
-                allCountries
-              )
-            }
-            onExportDay={(dateKey) =>
-              exportService.exportHistoricalDayToPDF(
-                dateKey,
-                sessionHistory[dateKey],
-                allCountries
-              )
-            }
+            onExportShift={async (dateKey, shiftKey) => {
+              try {
+                await exportService.exportHistoricalShiftToPDF(
+                  dateKey,
+                  shiftKey,
+                  sessionHistory[dateKey],
+                  allCountries
+                );
+              } catch (_error) {
+                showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
+              }
+            }}
+            onExportDay={async (dateKey) => {
+              try {
+                await exportService.exportHistoricalDayToPDF(
+                  dateKey,
+                  sessionHistory[dateKey],
+                  allCountries
+                );
+              } catch (_error) {
+                showNotification("فشل تصدير PDF. يرجى المحاولة مرة أخرى.", "error");
+              }
+            }}
             onShowCountriesModal={handleShowCountriesModal}
             isAdvancedDeleteEnabled={isAdvancedDeleteEnabled}
             onRequestAdvancedDelete={handleRequestAdvancedDelete}
