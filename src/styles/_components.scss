@@ -183,6 +183,18 @@
 .stat-card__icon { color: var(--c-primary); display:flex; align-items:center; svg{ width:1.75rem; height:1.75rem; } }
 
 /* Session history */
+/* Arabic date picker (custom calendar following the site theme) */
+.date-picker { position:relative; }
+.date-picker__toggle { display:flex; align-items:center; justify-content:space-between; gap:.75rem; width:auto; min-width:13rem; cursor:pointer; text-align:right; svg{ color: var(--c-primary); flex-shrink:0; } }
+.date-picker__placeholder { color: var(--c-muted, #6b7280); }
+.date-picker__panel { position:absolute; top:calc(100% + .5rem); inset-inline-start:0; z-index:60; width:17.5rem; padding:1rem; background:var(--c-card); color:var(--c-text); border:1px solid var(--c-border); border-radius:.75rem; box-shadow: var(--shadow-lg); animation: fade-in-down .15s ease-out; }
+.date-picker__head { display:flex; align-items:center; justify-content:space-between; margin-bottom:.75rem; }
+.date-picker__month { font-weight:700; }
+.date-picker__week { display:grid; grid-template-columns:repeat(7,1fr); margin-bottom:.35rem; span{ text-align:center; font-size:.75rem; font-weight:600; color: var(--c-muted, #6b7280); } }
+.date-picker__grid { display:grid; grid-template-columns:repeat(7,1fr); gap:.25rem; }
+.date-picker__day { aspect-ratio:1; border:1px solid transparent; border-radius:.5rem; background:none; color:var(--c-text); font:inherit; font-size:.9rem; cursor:pointer; &:hover{ background: rgba(var(--c-primary-rgb),.12); } &.is-today{ border-color: var(--c-primary); color: var(--c-primary); font-weight:700; } &.is-selected{ background: var(--c-primary); border-color: var(--c-primary); color:#fff; font-weight:700; } &.is-empty{ visibility:hidden; cursor:default; } }
+.date-picker__clear { width:100%; margin-top:.75rem; }
+
 .history-toolbar { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem; flex-wrap:wrap; gap:1rem; }
 .history-filters { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }
 .history-pagination { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }

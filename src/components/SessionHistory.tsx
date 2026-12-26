@@ -3,6 +3,7 @@ import type { SessionHistory, ShiftKey, HistoryDay, CountryStat } from "../types
 import { CONFIG } from "../constants.ts";
 import * as exportService from "../services/exportService.ts";
 import DashboardCard from "./DashboardCard.tsx";
+import DatePicker from "./DatePicker.tsx";
 import { FiDownload, FiTrash2, FiChevronDown, FiLock } from "react-icons/fi";
 import { BsCalendarX } from "react-icons/bs";
 
@@ -122,7 +123,7 @@ const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({ history, onDele
     <DashboardCard title="سجل الجلسات المحفوظة">
       <div className="history-toolbar">
         <div className="history-filters">
-          <input type="date" value={filterDate} onChange={(e) => { setFilterDate(e.target.value); setCurrentPage(1); }} className="input" style={{ width: "auto" }} />
+          <DatePicker value={filterDate} onChange={(v) => { setFilterDate(v); setCurrentPage(1); }} ariaLabel="فلترة حسب التاريخ" />
           <input type="search" placeholder="ابحث عن دولة..." value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }} className="input" style={{ width: "auto", minWidth: "12rem" }} />
           <button onClick={() => { setFilterDate(""); setSearchTerm(""); setCurrentPage(1); }} className="btn-secondary">مسح الفلاتر</button>
         </div>
