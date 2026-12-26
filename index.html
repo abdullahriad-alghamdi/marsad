@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- rtl -->
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -23,6 +23,9 @@
     />
     <!-- Tailwind CSS is now properly installed and configured -->
     <!-- Removed import map - using npm packages instead for better control and type safety -->
+    <script>
+      try { var t = localStorage.getItem("theme"); if (t === "light") document.documentElement.classList.remove("dark"); else document.documentElement.classList.add("dark"); } catch (e) {}
+    </script>
   </head>
   <body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text">
     <div id="root"></div>

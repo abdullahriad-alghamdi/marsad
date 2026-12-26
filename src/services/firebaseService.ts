@@ -54,9 +54,17 @@ const getEmptyShiftData = (name: string): ShiftData => ({
   mod: 0,
 });
 
+const getInitialTheme = (): Theme => {
+  try {
+    return localStorage.getItem("theme") === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+};
+
 export const getDefaultAppState = (): AppState => ({
   currentShiftKey: "night",
-  theme: "dark",
+  theme: getInitialTheme(),
   dateFormat: "gregorian",
   shifts: {
     night: getEmptyShiftData("آخر الليل"),

@@ -53,6 +53,12 @@ input[type="checkbox"] {
   color: var(--c-primary);
   border-color: #6b7280;
   background-color: #fff;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .dark input[type="checkbox"] {
@@ -74,4 +80,12 @@ input[type="checkbox"]:checked {
   font-family: "Tajawal", sans-serif;
   border-radius: 0.5rem; /* 8px */
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator,
+.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.2);
+  opacity: 0.9;
+  cursor: pointer;
 }
