@@ -1,0 +1,688 @@
+// Daily Report and PDF Styles
+@use "sass:map";
+@use "variables" as *;
+@use "mixins" as *;
+
+// Report-specific variables
+$report-colors: (
+  status-working-bg: #d5ead7,
+  status-not-working-bg: #f4cdd0,
+  status-needs-repair-bg: #d1e6f9,
+  status-na-bg: #e9ecef,
+  status-action-taken-bg: #ffe5b4,
+  status-text-color: #212529,
+);
+
+// Interactive Form Styles
+.interactive-form {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: map.get($spacing, xl) map.get($spacing, md) 120px
+    map.get($spacing, md);
+  font-family: "Tajawal", system-ui, sans-serif;
+  @include flex-column;
+  gap: 0;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: map.get($spacing, xl);
+
+  h1 {
+    margin: 0;
+    font-size: map.get($font-sizes, 4xl);
+    color: var(--c-text);
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0;
+    font-size: map.get($font-sizes, xl);
+    color: var(--c-text);
+    opacity: 0.8;
+  }
+}
+
+// Tab Styles
+.tabs-container {
+  display: flex;
+  margin-bottom: map.get($spacing, xl);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.tab-button {
+  flex: 1;
+  padding: map.get($spacing, md) map.get($spacing, lg);
+  font-size: map.get($font-sizes, base);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+  color: var(--c-text);
+  transition: all map.get($transitions, fast) ease-in-out;
+  border-bottom: 4px solid transparent;
+  position: relative;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--c-primary) 10%, transparent);
+  }
+
+  &.active {
+    color: var(--c-primary);
+    border-bottom-color: var(--c-primary);
+  }
+}
+
+// Reviewer Selector Styles
+.reviewer-selector-container {
+  @include flex-center;
+  flex-wrap: wrap;
+  gap: map.get($spacing, xs);
+  width: 100%;
+  padding: map.get($spacing, xs);
+  border: 1px solid var(--c-border);
+  border-radius: map.get($spacing, xs);
+  background-color: var(--c-bg);
+  min-height: 54px;
+}
+
+.selected-reviewers-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reviewer-tag {
+  @include flex-center;
+  background-color: var(--c-primary);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: map.get($font-sizes, sm);
+  font-weight: 500;
+
+  button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.3em;
+    margin-right: map.get($spacing, xs);
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    opacity: 0.7;
+    transition: opacity map.get($transitions, fast);
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.search-input-wrapper {
+  position: relative;
+  flex-grow: 1;
+  min-width: 200px;
+}
+
+.reviewer-search-input {
+  width: 100%;
+  padding: map.get($spacing, sm);
+  border: none;
+  background: transparent;
+  font-size: map.get($font-sizes, base);
+  color: var(--c-text);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.search-results-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-top: none;
+  border-radius: 0 0 map.get($spacing, xs) map.get($spacing, xs);
+  z-index: 100;
+  max-height: 200px;
+  overflow-y: auto;
+  @include card-shadow(2);
+}
+
+.search-result-item {
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: right;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--c-primary) 10%, transparent);
+  }
+
+  &.add-new {
+    font-style: italic;
+    color: var(--c-primary);
+  }
+}
+
+// Accordion Checklist Styles
+.accordion-container {
+  @include flex-column;
+  gap: map.get($spacing, md);
+}
+
+.checklist-item-accordion {
+  background: color-mix(in srgb, var(--c-bg) 50%, var(--c-card) 50%);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  transition: all map.get($transitions, base) ease-in-out;
+  overflow: hidden;
+
+  &.open {
+    @include card-shadow(2);
+    border-color: color-mix(in srgb, var(--c-primary) 50%, var(--c-border) 50%);
+  }
+}
+
+.accordion-header {
+  @include flex-between;
+  width: 100%;
+  padding: map.get($spacing, md) map.get($spacing, lg);
+  background: transparent;
+  border: none;
+  text-align: right;
+  cursor: pointer;
+  font-size: map.get($font-sizes, lg);
+  font-weight: 600;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--c-primary) 8%, transparent);
+
+    .dark & {
+      background-color: color-mix(in srgb, var(--c-primary) 15%, transparent);
+    }
+  }
+}
+
+.item-title {
+  flex-grow: 1;
+  color: var(--c-text);
+}
+
+.status-indicators {
+  display: flex;
+  gap: map.get($spacing, sm);
+  margin: 0 map.get($spacing, md);
+}
+
+// Signature Tool Styles
+.signature-tools {
+  @include flex-center;
+  gap: map.get($spacing, sm);
+  margin-bottom: map.get($spacing, md);
+  padding: map.get($spacing, sm);
+  background-color: var(--c-card);
+  border-radius: map.get($spacing, xs);
+  border: 1px solid var(--c-border);
+}
+
+.sig-tool-btn {
+  @include button-base;
+  @include flex-center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--c-text);
+  transition: all map.get($transitions, fast);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--c-card), 0 0 0 4px var(--c-primary);
+  }
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--c-primary) 15%, transparent);
+  }
+
+  &.active {
+    background-color: color-mix(in srgb, var(--c-primary) 25%, transparent);
+    color: var(--c-primary);
+  }
+
+  &.danger:hover {
+    background-color: color-mix(in srgb, var(--c-danger) 15%, transparent);
+    color: var(--c-danger);
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+// Color picker styles moved to _components.scss
+
+.sig-tool-dropdown-wrapper {
+  position: relative;
+}
+
+.sig-tool-popover {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: map.get($spacing, sm);
+  z-index: 20;
+  background-color: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: map.get($spacing, xs);
+  padding: map.get($spacing, md);
+  width: 200px;
+  @include card-shadow(2);
+  @include flex-column;
+  gap: map.get($spacing, sm);
+  @include fade-in(map.get($transitions, fast));
+
+  label {
+    font-size: map.get($font-sizes, sm);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  input[type="range"] {
+    width: 100%;
+  }
+}
+
+// Signatures Grid
+.signatures-grid-interactive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: map.get($spacing, xl);
+}
+
+.signature-area-interactive {
+  height: 200px;
+  background: #f0f2f5;
+  flex-grow: 1;
+  transition: border-color map.get($transitions, fast);
+  position: relative;
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  &.move-cursor {
+    cursor: move;
+  }
+}
+
+// Signature Modal
+.sig-modal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  @include flex-center;
+  z-index: map.get($z-index, modal);
+  backdrop-filter: blur(5px);
+  @include fade-in(map.get($transitions, base));
+}
+
+.sig-modal-content {
+  background-color: var(--c-card);
+  border-radius: 12px;
+  padding: map.get($spacing, xl);
+  max-width: 500px;
+  width: 90%;
+  @include card-shadow(3);
+}
+
+// Controls Bar
+.controls-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--c-card);
+  border-top: 1px solid var(--c-border);
+  padding: map.get($spacing, md) map.get($spacing, lg);
+  @include flex-between;
+  gap: map.get($spacing, md);
+  z-index: map.get($z-index, sticky);
+  @include card-shadow(2);
+}
+.controls-bar .row {
+  display: flex;
+  align-items: center;
+  gap: map.get($spacing, sm);
+}
+
+.btn-generate-pdf,
+.btn-secondary-report {
+  @include button-base;
+  @include flex-center;
+  gap: map.get($spacing, sm);
+  padding: 12px 24px;
+  font-size: map.get($font-sizes, base);
+  font-weight: 600;
+  border-radius: map.get($spacing, xs);
+  transition: all map.get($transitions, fast);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.btn-generate-pdf {
+  background-color: var(--c-primary);
+  color: white;
+
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+}
+
+.btn-secondary-report {
+  background-color: transparent;
+  color: var(--c-text);
+  border: 1px solid var(--c-border);
+
+  &:hover {
+    background-color: var(--c-border);
+  }
+}
+
+// Responsive Design
+@include breakpoint(md) {
+  .interactive-form {
+    padding: map.get($spacing, xl) map.get($spacing, lg) 120px
+      map.get($spacing, lg);
+  }
+
+  .tab-button {
+    padding: map.get($spacing, md);
+  }
+
+  .controls-bar {
+    padding: 12px map.get($spacing, md);
+  }
+}
+
+// PDF Template Styles
+// Enhanced for better spacing and professional appearance while maintaining current style
+.pdf-template-container {
+  width: 210mm; // A4 width
+  min-height: 297mm; // A4 height
+  padding: 3mm; // Very minimal padding to push content very close to page edges
+  background: white;
+  color: black;
+  font-family: "Calibri", "Segoe UI", Arial, sans-serif;
+  box-sizing: border-box;
+  margin: 0 auto;
+
+  * {
+    box-sizing: border-box;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 20pt;
+    margin: 0 0 15mm 0; // More breathing room after title
+    color: black;
+    font-weight: bold;
+    line-height: 1.2;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin: 20mm 0; // Maximum spacing between tables
+    border: 1.5pt solid black; // Slightly thicker outer border
+  }
+
+  td,
+  th {
+    padding: 8mm 15mm; // Significantly increased horizontal padding for maximum content breathing
+    border: 1pt solid black;
+    font-size: 10pt;
+    color: black;
+    vertical-align: middle;
+    line-height: 1.4; // Better line spacing
+    min-height: 12mm; // Ensure adequate row height
+  }
+
+  .header-table {
+    margin-bottom: 12mm; // More space after header
+
+    .label {
+      font-weight: 600;
+      width: 35mm; // Wider for better balance
+      color: black;
+      text-align: left;
+      padding: 4mm 3mm;
+      font-size: 10pt;
+      background-color: #f5f5f5; // Light background for labels
+    }
+
+    td {
+      height: 15mm; // Taller rows for content breathing
+      font-size: 11pt;
+      font-weight: normal; // Remove bold from values as requested
+      text-align: center;
+      color: black;
+      padding: 4mm 3mm; // Consistent generous padding
+    }
+  }
+
+  .main-table,
+  .data-table-main,
+  .remarks-signature-table {
+    margin: 12mm 0; // Consistent generous spacing between sections
+  }
+
+  .main-table {
+    th {
+      font-weight: 600;
+      background-color: #f2f2f2;
+      color: black;
+      text-align: center;
+      padding: 5mm 3mm; // More padding for header cells
+      min-height: 12mm;
+
+      &.item-col,
+      &.details-col {
+        font-weight: 500;
+      }
+
+      &.status-col {
+        font-size: 9pt;
+        font-weight: 600;
+        line-height: 1.2;
+        color: black;
+        padding: 3mm 2mm; // Adjust for smaller status columns
+      }
+
+      // Status column header colors - keeping original style
+      &.h-working {
+        background-color: map.get($report-colors, status-working-bg);
+      }
+
+      &.h-not-working {
+        background-color: map.get($report-colors, status-not-working-bg);
+      }
+
+      &.h-needs-repair {
+        background-color: map.get($report-colors, status-needs-repair-bg);
+      }
+
+      &.h-na {
+        background-color: map.get($report-colors, status-na-bg);
+      }
+
+      &.h-action-taken {
+        background-color: map.get($report-colors, status-action-taken-bg);
+      }
+    }
+
+    .item-col {
+      width: 35%;
+    }
+
+    .details-col {
+      width: 30%;
+    }
+
+    .status-col {
+      width: 7%;
+      text-align: center;
+    }
+
+    .item-name {
+      text-align: left;
+      padding: 4mm 6mm; // More generous left padding for item names
+      color: black;
+      font-weight: normal; // Unbold as requested
+    }
+
+    td.status-col {
+      font-family: "Segoe UI Symbol", sans-serif;
+      font-size: 16pt; // Appropriate size for checkmarks
+      color: #1d812a;
+      font-weight: normal; // Unbold as requested
+      text-align: center;
+      padding: 3mm;
+    }
+
+    // Add alternating row colors for better readability
+    tr:nth-child(even) td {
+      background-color: #fafafa;
+    }
+  }
+
+  .data-table-main {
+    th {
+      font-weight: 600;
+      background-color: #f2f2f2;
+      color: black;
+      text-align: center;
+      padding: 5mm 3mm; // Consistent generous padding
+      min-height: 12mm;
+    }
+
+    td {
+      padding: 4mm 3mm; // More breathing room for data cells
+      text-align: center;
+      font-weight: normal; // Unbold numbers as requested
+    }
+  }
+
+  .remarks-section {
+    margin-top: 15mm; // More breathing room before remarks
+
+    h3 {
+      font-size: 12pt;
+      margin-bottom: 8mm; // More space before content
+      color: black;
+      font-weight: 600;
+    }
+
+    .remarks-content {
+      min-height: 35mm; // Taller remarks area for better content breathing
+      border: 1.5pt solid black;
+      padding: 6mm; // More generous padding inside
+      background-color: white;
+      font-size: 10pt;
+      line-height: 1.5; // Better line spacing for readability
+    }
+  }
+
+  .signatures-section {
+    margin-top: 15mm; // More breathing room before signatures
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25mm; // More space between signature blocks
+
+    .signature-block {
+      text-align: center;
+
+      .signature-title {
+        font-size: 11pt;
+        font-weight: 600;
+        margin-bottom: 8mm; // More space before signature line
+        color: black;
+      }
+
+      .signature-line {
+        border-bottom: 1.5pt solid black;
+        height: 30mm; // Taller signature area
+        margin-bottom: 5mm;
+        background-color: white;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 3mm;
+
+        img {
+          max-height: 25mm;
+          max-width: 100%;
+        }
+      }
+
+      .signature-name {
+        font-size: 9pt;
+        color: black;
+        font-weight: normal;
+      }
+    }
+  }
+}
+
+// Print styles for PDF generation
+@media print {
+  .pdf-template-container {
+    width: 100%;
+    min-height: auto;
+    margin: 0;
+    padding: 3mm; // Very minimal print padding to push content very close to page edges
+    box-shadow: none;
+    border: none;
+    page-break-inside: avoid;
+  }
+
+  table {
+    page-break-inside: auto;
+    margin: 20mm 0; // Maximum print spacing between tables
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  th {
+    page-break-after: avoid;
+  }
+
+  td,
+  th {
+    padding: 8mm 15mm; // Match maximum content padding
+    min-height: 12mm;
+  }
+
+  .remarks-section,
+  .signatures-section {
+    page-break-before: auto;
+    page-break-inside: avoid;
+  }
+}

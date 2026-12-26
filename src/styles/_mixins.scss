@@ -1,0 +1,82 @@
+@use "sass:map";
+@use "variables" as *;
+
+@mixin mq($size) {
+  @media (min-width: map.get($breakpoints, $size)) {
+    @content;
+  }
+}
+
+// compat alias
+@mixin breakpoint($size) {
+  @include mq($size) { @content; }
+}
+
+@mixin card {
+  background: var(--c-card);
+  color: var(--c-text);
+  border: 1px solid var(--c-border);
+  border-radius: map.get($radius, lg);
+  box-shadow: map.get($shadow, md);
+}
+
+@mixin card-base {
+  @include card;
+}
+
+@mixin card-shadow($level: 1) {
+  @if $level == 1 { box-shadow: map.get($shadow, sm); }
+  @else if $level == 2 { box-shadow: map.get($shadow, md); }
+  @else { box-shadow: map.get($shadow, lg); }
+}
+
+@mixin btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: map.get($radius, md);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color $transition, color $transition, border-color $transition, opacity $transition, box-shadow $transition, transform $transition;
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+@mixin button-base { @include btn-base; }
+
+@mixin button-variant($bg, $fg: #fff) {
+  background: $bg;
+  color: $fg;
+  border-color: $bg;
+  &:hover:not(:disabled) { filter: brightness(0.95); }
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 2px;
+  }
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin fade-in($dur: 0.2s) {
+  animation: fade-in $dur ease-out;
+}

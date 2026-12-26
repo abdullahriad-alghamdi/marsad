@@ -372,7 +372,7 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
 
     return (
       <span
-        className={`fi fi-${countryCode} rounded-sm flex-shrink-0 w-6 h-4`}
+        className={`fi fi-${countryCode} country-flag`}
       ></span>
     );
   };
@@ -428,10 +428,10 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
   };
 
   return (
-    <DashboardCard title="تسجيل الزوار حسب الدولة" className="mb-6">
+    <DashboardCard title="تسجيل الزوار حسب الدولة">
       {/* Form */}
-      <div className="flex flex-col md:flex-row gap-4 mb-6 items-start">
-        <div className="relative flex-1 w-full">
+      <div className="visitor-form">
+        <div className="visitor-search">
           <input
             type="text"
             placeholder="ابحث عن دولة (عربي أو انجليزي)..."
@@ -439,14 +439,14 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
             onChange={(e) => setSearchTerm(e.target.value)}
             onFocus={() => setIsSearchFocused(true)}
             onBlur={() => setTimeout(() => setIsSearchFocused(false), 150)} // Delay to allow click on results
-            className="w-full p-3 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+            className="input"
           />
           {isSearchFocused && searchTerm && (
-            <div className="absolute top-full left-0 right-0 bg-light-card dark:bg-dark-card border border-border rounded-b-lg z-10 max-h-60 overflow-y-auto shadow-lg">
+            <div className="visitor-search__dropdown">
               {searchResults.map((c) => (
                 <div
                   key={c.id}
-                  className="p-3 hover:bg-primary/20 cursor-pointer"
+                  className="visitor-search__item"
                   onMouseDown={() => {
                     setSearchTerm(c.arabicName);
                     setSearchResults([]);
@@ -456,8 +456,7 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
                 </div>
               ))}
               {searchResults.length === 0 && (
-                <div
-                  className="p-3 text-center cursor-pointer text-primary hover:underline"
+                <div className="visitor-search__empty"
                   onMouseDown={() => onShowAddCountryModal(searchTerm)}
                 >
                   الدولة "<strong>{searchTerm}</strong>" غير موجودة.{" "}
@@ -477,41 +476,41 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
             )
           }
           min="1"
-          className="p-3 w-full md:w-28 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+          className="input visitor-count"
         />
         <button
           onClick={handleAdd}
-          className="w-full md:w-auto px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors"
+          className="btn-primary btn-lg"
         >
           إضافة
         </button>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-right">
-          <thead className="border-b-2 border-border">
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead >
             <tr>
-              <th className="p-3 font-semibold">الدولة</th>
-              <th className="p-3 font-semibold text-center whitespace-nowrap">
+              <th>الدولة</th>
+              <th >
                 عدد الزوار
               </th>
-              <th className="p-3 font-semibold text-right">الإجراءات</th>
+              <th >الإجراءات</th>
             </tr>
           </thead>
           <tbody>
             {shiftData.countries.map((country, index) => (
               <tr
                 key={index}
-                className="border-b border-border hover:bg-primary/5"
+                
               >
-                <td className="p-3 align-middle text-lg">
-                  <div className="flex items-center gap-4">
+                <td >
+                  <div className="country-cell">
                     {getCountryFlag(country.name, allCountries)}
                     <span>{country.name}</span>
                   </div>
                 </td>
-                <td className="p-3 font-mono text-lg align-middle text-center">
+                <td className="data-table__num">
                   {editingIndex === index ? (
                     <input
                       type="number"
@@ -520,11 +519,11 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
                       onBlur={handleFinishEditing}
                       onKeyDown={handleKeyDown}
                       autoFocus
-                      className="w-24 text-center p-1 rounded-md bg-light-bg dark:bg-dark-bg border-2 border-primary text-lg"
+                      className="inline-edit-input"
                     />
                   ) : (
                     <span
-                      className="cursor-pointer p-2 hover:bg-primary/20 rounded-md transition-colors"
+                      className="inline-edit-value"
                       onClick={() =>
                         handleStartEditing(index, country.visitors)
                       }
@@ -534,31 +533,31 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
                     </span>
                   )}
                 </td>
-                <td className="p-3 text-right align-middle">
-                  <div className="flex items-center justify-start gap-3">
+                <td className="data-table__actions">
+                  <div className="visitor-actions">
                     <button
                       onClick={() => onUpdateVisitors(index, "increment")}
-                      className="p-2 rounded-full text-success hover:bg-success/10 hover:scale-110 transition-all"
+                      className="action-icon-btn action-icon-btn--success"
                       title="زيادة"
                       aria-label="Increase visitor count"
                     >
-                      <FiPlusCircle className="w-7 h-7" strokeWidth={2} />
+                      <FiPlusCircle strokeWidth={2} />
                     </button>
                     <button
                       onClick={() => onUpdateVisitors(index, "decrement")}
-                      className="p-2 rounded-full text-warning hover:bg-warning/10 hover:scale-110 transition-all"
+                      className="action-icon-btn action-icon-btn--warning"
                       title="نقصان"
                       aria-label="Decrease visitor count"
                     >
-                      <FiMinusCircle className="w-7 h-7" strokeWidth={2} />
+                      <FiMinusCircle strokeWidth={2} />
                     </button>
                     <button
                       onClick={() => onDeleteCountry(index)}
-                      className="p-2 rounded-full text-danger hover:bg-danger/10 hover:scale-110 transition-all"
+                      className="action-icon-btn action-icon-btn--danger"
                       title="حذف"
                       aria-label="Delete country"
                     >
-                      <FiTrash2 className="w-7 h-7" strokeWidth={1.5} />
+                      <FiTrash2 strokeWidth={1.5} />
                     </button>
                   </div>
                 </td>
@@ -566,12 +565,12 @@ const VisitorRegistration: React.FC<VisitorRegistrationProps> = ({
             ))}
           </tbody>
           <tfoot>
-            <tr className="font-bold text-lg bg-gray-100 dark:bg-gray-800">
-              <td className="p-3 rounded-r-lg align-middle">المجموع</td>
-              <td className="p-3 font-mono align-middle text-center">
+            <tr >
+              <td >المجموع</td>
+              <td className="data-table__num">
                 {totalVisitors}
               </td>
-              <td className="rounded-l-lg align-middle"></td>
+              <td ></td>
             </tr>
           </tfoot>
         </table>

@@ -80,6 +80,167 @@ const getCurrentShiftKeyByTime = (date: Date = new Date()): ShiftKey => {
   return CONFIG.SHIFT_KEYS.NIGHT; // 12am to 7:59am
 };
 
+// True when this browser has opened the site before (loader only shows on first visit).
+const HAS_VISITED_BEFORE = (() => {
+  try {
+    return localStorage.getItem("marsad-visited") === "1";
+  } catch {
+    return false;
+  }
+})();
+
+// Skeleton for the reloading page content only (header stays real above it).
+const PageSkeleton = ({ page }: { page: Page }) => {
+  if (page === "links") {
+    return (
+      <main aria-busy="true">
+        <div className="links-toolbar">
+          <div className="skeleton skeleton--search" />
+          <div className="links-toolbar__actions">
+            <div className="skeleton skeleton--btn" />
+            <div className="skeleton skeleton--btn" />
+          </div>
+        </div>
+        <div className="links-groups">
+          <section>
+            <div className="skeleton skeleton--group-title" />
+            <div className="links-grid">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div className="link-card" key={i}>
+                  <div className="skeleton skeleton--link-image" />
+                  <div className="link-card__body">
+                    <div className="skeleton skeleton--line" style={{ width: "60%" }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  if (page === "reports") {
+    const field = (
+      <div className="skeleton-field">
+        <div className="skeleton skeleton--label" />
+        <div className="skeleton skeleton--input" />
+      </div>
+    );
+    return (
+      <main className="skeleton-form" aria-busy="true">
+        <div className="skeleton-form-head">
+          <div className="skeleton skeleton--title" />
+        </div>
+        <div className="skeleton-tabs-row">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div className="skeleton skeleton--tab" key={i} />
+          ))}
+        </div>
+        <div className="skeleton-form-card">
+          <div className="skeleton-fields-grid">
+            {field}
+            {field}
+          </div>
+          {field}
+          {field}
+          {field}
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <div aria-busy="true">
+      <div className="clock">
+        <div className="skeleton skeleton--clock-time" />
+        <div className="skeleton skeleton--clock-date" />
+        <div className="clock__actions">
+          <div className="skeleton skeleton--clock-btn" />
+          <div className="skeleton skeleton--clock-btn" />
+        </div>
+      </div>
+      <div className="shift-tabs">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div className="skeleton skeleton--shift-tab" key={i} />
+        ))}
+      </div>
+      <div className="dashboard-grid">
+        <div className="card card--center">
+          <div className="skeleton skeleton--card-title" />
+          <div className="skeleton skeleton--big" />
+        </div>
+        <div className="card">
+          <div className="skeleton skeleton--card-title" />
+          <div className="counters-grid">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div className="counter" key={i}>
+                <div className="skeleton skeleton--counter-label" />
+                <div className="skeleton skeleton--counter-row" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card dashboard-grid__full" style={{ minHeight: "16.5rem" }}>
+          <div className="skeleton skeleton--line" style={{ width: "40%" }} />
+          <div className="skeleton skeleton--line" style={{ width: "90%" }} />
+          <div className="skeleton skeleton--line" style={{ width: "75%" }} />
+        </div>
+        <div className="card dashboard-grid__full" style={{ minHeight: "10rem" }}>
+          <div className="skeleton skeleton--line" style={{ width: "35%" }} />
+          <div className="skeleton skeleton--line" style={{ width: "65%" }} />
+        </div>
+      </div>
+      <div className="controls">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div className="skeleton skeleton--control-btn" key={i} />
+        ))}
+      </div>
+      <div className="card">
+        <div className="skeleton skeleton--card-title" style={{ width: "30%" }} />
+        <div className="history-toolbar">
+          <div className="history-filters">
+            <div className="skeleton skeleton--hist-input" />
+            <div className="skeleton skeleton--hist-search" />
+            <div className="skeleton skeleton--hist-btn" />
+          </div>
+          <div className="history-pagination">
+            <div className="skeleton skeleton--hist-page-btn" />
+            <div className="skeleton skeleton--hist-page-label" />
+            <div className="skeleton skeleton--hist-page-btn" />
+          </div>
+        </div>
+        <div className="history-actions-bar">
+          <div className="history-actions">
+            <div className="skeleton skeleton--hist-page-btn" style={{ width: "8rem" }} />
+          </div>
+          <div className="history-select-all">
+            <div className="skeleton skeleton--select-all-label" />
+            <div className="skeleton skeleton--checkbox" />
+          </div>
+        </div>
+        <div className="history-list">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div className="history-day" key={i}>
+              <div className="history-day__header">
+                <div className="history-day__title-wrap">
+                  <div className="skeleton skeleton--day-title" />
+                </div>
+                <div className="history-day__meta">
+                  {Array.from({ length: 5 }).map((_, j) => (
+                    <div className="skeleton skeleton--day-meta" key={j} />
+                  ))}
+                  <div className="skeleton skeleton--chevron" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /**
  * The main application component.
  */
@@ -128,6 +289,11 @@ export default function App() {
    * It dispatches the `initializeAppState` thunk which fetches data from Firebase.
    */
   useEffect(() => {
+    try {
+      localStorage.setItem("marsad-visited", "1");
+    } catch {
+      // storage unavailable; loader will show every load
+    }
     dispatch(initializeAppState());
   }, [dispatch]);
 
@@ -252,6 +418,7 @@ export default function App() {
   useEffect(() => {
     if (theme) {
       document.documentElement.classList.toggle("dark", theme === "dark");
+      localStorage.setItem("theme", theme);
     }
   }, [theme]);
 
@@ -261,6 +428,13 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("isClockVisible", String(isClockVisible));
   }, [isClockVisible]);
+
+  /**
+   * Effect to persist the current page so a reload stays on the same page.
+   */
+  useEffect(() => {
+    localStorage.setItem("currentPage", currentPage);
+  }, [currentPage]);
 
   // --- Derived State (Memoized for performance) ---
 
@@ -559,24 +733,34 @@ export default function App() {
 
   // --- Conditional Rendering ---
 
-  // Loading State
+  // Loading State (first visit: branded loader)
+  if ((status === "loading" || status === "idle") && !HAS_VISITED_BEFORE) {
+    return (
+      <div className="loading-screen">
+        <h1 className="loading-screen__title">مرصد</h1>
+        <div className="loading-dots" dir="ltr" aria-label="loading">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    );
+  }
+
+  // Repeat visit: keep the real header, skeleton only the reloading page content
+  // (rendering real pages pre-load would flash empty states like "no links match").
   if (status === "loading" || status === "idle") {
     return (
-      <div className="flex flex-col justify-center items-center h-screen bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text">
-        <h1 className="text-6xl font-bold text-primary mb-4">مرصد</h1>
-        <div className="flex items-center justify-center space-x-2" dir="ltr">
-          <div
-            className="w-3 h-3 bg-primary rounded-full animate-bounce"
-            style={{ animationDelay: "0.0s" }}
-          ></div>
-          <div
-            className="w-3 h-3 bg-primary rounded-full animate-bounce"
-            style={{ animationDelay: "0.15s" }}
-          ></div>
-          <div
-            className="w-3 h-3 bg-primary rounded-full animate-bounce"
-            style={{ animationDelay: "0.3s" }}
-          ></div>
+      <div className="app">
+        <div className="container">
+          <Header
+            theme={theme}
+            onThemeToggle={handleThemeToggle}
+            onClockToggle={() => setIsClockVisible((prev) => !prev)}
+            currentPage={currentPage}
+            onNavigate={(page: Page) => dispatch(setReduxCurrentPage(page))}
+          />
+          <PageSkeleton page={currentPage} />
         </div>
       </div>
     );
@@ -585,15 +769,16 @@ export default function App() {
   // Failed State
   if (status === "failed") {
     return (
-      <div className="flex justify-center items-center h-screen">
-        <p>فشل تحميل التطبيق. يرجى المحاولة مرة أخرى لاحقًا.</p>
+      <div className="loading-screen">
+        <p>فشل تحميل البيانات. يرجى المحاولة مرة أخرى لاحقا.</p>
       </div>
     );
   }
 
   // --- Main Render ---
   return (
-    <div className="container mx-auto p-4 md:p-6 text-light-text dark:text-dark-text min-h-screen">
+    <div className="app">
+      <div className="container">
       <Header
         theme={theme}
         onThemeToggle={handleThemeToggle}
@@ -613,18 +798,18 @@ export default function App() {
         <div className="animate-fade-in-down">
           <ShiftTabs currentShiftKey={currentShiftKey} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="dashboard-grid">
             <DashboardCard
               title="عدد الزوار"
-              className="flex flex-col items-center justify-center min-h-[15rem]"
+              className="card--center"
             >
-              <p className="text-8xl font-bold text-light-text dark:text-dark-text">
+              <p className="big-number">
                 {currentShiftTotalVisitors}
               </p>
             </DashboardCard>
 
             <DashboardCard title="الإحصائيات المساندة">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="counters-grid">
                 {CONFIG.COUNTER_KEYS.map((key) => (
                   <Counter
                     key={key}
@@ -636,7 +821,7 @@ export default function App() {
               </div>
             </DashboardCard>
 
-            <div className="lg:col-span-2">
+            <div className="dashboard-grid__full">
               <VisitorRegistration
                 shiftData={currentShiftData}
                 allCountries={allCountries}
@@ -648,7 +833,7 @@ export default function App() {
               />
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="dashboard-grid__full">
               <SessionSummary
                 shifts={shifts}
                 currentShiftKey={currentShiftKey}
@@ -750,6 +935,7 @@ export default function App() {
         pauseOnHover
         theme={theme}
       />
+      </div>
     </div>
   );
 }

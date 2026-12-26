@@ -61,59 +61,48 @@ const LinkCard: React.FC<{
   }, [isMenuOpen]);
 
   return (
-    <div className="bg-light-card dark:bg-dark-card rounded-lg shadow-md overflow-hidden border border-border flex flex-col transition-all hover:shadow-xl hover:-translate-y-1">
+    <div className="link-card">
       <a
         href={link.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="block hover:opacity-90 transition-opacity"
+        className="link-card__image-link"
       >
         {cloudinaryImage ? (
           <AdvancedImage
             cldImg={cloudinaryImage}
-            className="w-full h-40 object-cover bg-gray-200 dark:bg-gray-700"
+            className="link-card__image"
           />
         ) : (
-          <div className="w-full h-40 bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-500">
-            لا توجد صورة
-          </div>
+          <div className="link-card__image link-card__image--empty">لا توجد صورة</div>
         )}
       </a>
-      <div className="p-3 mt-auto bg-light-card/80 dark:bg-dark-card/80 backdrop-blur-sm flex items-center justify-between gap-2">
+      <div className="link-card__body">
         <a
           href={link.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-grow min-w-0"
+          className="link-card__title" title={link.name}
         >
-          <h4
-            className="font-bold text-lg truncate text-dark-text dark:text-white hover:underline"
-            title={link.name}
-          >
+          
             {link.name}
-          </h4>
         </a>
-        <div ref={menuRef} className="relative flex-shrink-0">
-          <button
-            onClick={() => setIsMenuOpen((o) => !o)}
-            className="p-2 rounded-full text-light-text dark:text-dark-text hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-            aria-label={`إجراءات لـ ${link.name}`}
-            title="إجراءات"
-          >
-            <FiMoreVertical className="w-5 h-5" strokeWidth={2} />
+        <div ref={menuRef} className="link-card__menu-wrap">
+          <button onClick={() => setIsMenuOpen((o) => !o)} className="icon-btn" aria-label={`خيارات ${link.name}`} title="خيارات">
+            <FiMoreVertical />
           </button>
           {isMenuOpen && (
-            <div className="absolute bottom-full right-0 mb-2 w-36 bg-light-card dark:bg-dark-bg rounded-md shadow-lg border border-border z-10 animate-fade-in-down">
-              <ul className="py-1">
+            <div className="link-card__menu">
+              <ul>
                 <li>
                   <button
                     onClick={() => {
                       onEdit(link);
                       setIsMenuOpen(false);
                     }}
-                    className="w-full text-right flex items-center gap-3 px-4 py-2 text-sm text-light-text dark:text-dark-text hover:bg-primary/10 transition-colors"
+                    className="link-card__menu-item"
                   >
-                    <FiEdit2 className="w-5 h-5" strokeWidth={1.5} />
+                    <FiEdit2 />
                     <span>تعديل</span>
                   </button>
                 </li>
@@ -123,9 +112,9 @@ const LinkCard: React.FC<{
                       onDelete(link.id);
                       setIsMenuOpen(false);
                     }}
-                    className="w-full text-right flex items-center gap-3 px-4 py-2 text-sm text-danger hover:bg-danger/10 transition-colors"
+                    className="link-card__menu-item link-card__menu-item--danger"
                   >
-                    <FiTrash2 className="w-5 h-5" strokeWidth={1.5} />
+                    <FiTrash2 />
                     <span>حذف</span>
                   </button>
                 </li>
@@ -183,46 +172,46 @@ const LinksPage: React.FC<LinksPageProps> = ({
 
   return (
     <main className="animate-fade-in-down">
-      <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-        <div className="relative w-full md:max-w-md">
+      <div className="links-toolbar">
+        <div className="links-toolbar__search">
           <input
             type="search"
             placeholder="ابحث عن رابط..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full p-3 pl-10 rounded-lg border bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text border-border"
+            className="input"
           />
-          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-            <FiSearch className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
+          <div className="links-toolbar__search-icon">
+            <FiSearch />
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="links-toolbar__actions">
           <button
             onClick={onManageCategories}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white rounded-lg font-bold transition-colors whitespace-nowrap"
+            className="btn-secondary"
           >
-            <FiList className="w-5 h-5" strokeWidth={1.5} />
+            <FiList />
             <span>إدارة التصنيفات</span>
           </button>
           <button
             onClick={onAddLink}
-            className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-colors whitespace-nowrap"
+            className="btn-primary"
           >
-            <FiPlus className="w-5 h-5" strokeWidth={1.5} />
+            <FiPlus />
             <span>إضافة رابط جديد</span>
           </button>
         </div>
       </div>
 
       {filteredAndGroupedLinks.length > 0 ? (
-        <div className="space-y-8">
+        <div className="links-groups">
           {filteredAndGroupedLinks.map((category) => (
             <section key={category.id}>
-              <h3 className="text-2xl font-bold text-primary mb-4 border-b-2 border-primary/20 pb-2">
+              <h3 className="links-group__title">
                 {category.name}
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              <div className="links-grid">
                 {category.links.map((link) => (
                   <LinkCard
                     key={link.id}
@@ -236,8 +225,8 @@ const LinksPage: React.FC<LinksPageProps> = ({
           ))}
         </div>
       ) : (
-        <div className="text-center py-16">
-          <p className="text-xl opacity-70">لا توجد روابط تطابق بحثك.</p>
+        <div className="links-empty">
+          <p>لا توجد روابط تطابق بحثك.</p>
         </div>
       )}
     </main>

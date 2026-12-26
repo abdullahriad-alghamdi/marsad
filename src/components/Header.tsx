@@ -20,6 +20,11 @@ const Header: React.FC<HeaderProps> = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  // Close the mobile side menu whenever a page becomes active
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [currentPage]);
+
   // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -56,9 +61,9 @@ const Header: React.FC<HeaderProps> = ({
 
   const themeIcon =
     theme === "dark" ? (
-      <FiSun className="h-7 w-7 md:h-8 md:w-8" />
+      <FiSun  />
     ) : (
-      <FiMoon className="h-7 w-7 md:h-8 md:w-8" />
+      <FiMoon  />
     );
 
   const navButtons = [
@@ -68,46 +73,42 @@ const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="grid grid-cols-[1fr_auto] lg:grid-cols-[auto_1fr_auto] items-center gap-4 mb-6 pb-4 border-b border-border">
-      <div className="justify-self-start">
-        <h1 className="text-4xl md:text-5xl font-bold text-primary whitespace-nowrap">
+    <header className="header">
+      <div className="header__brand">
+        <h1 className="header__title">
           مرصد
         </h1>
       </div>
 
-      <nav className="hidden lg:flex justify-center items-center gap-x-2">
+      <nav className="header__nav">
         {navButtons.map((nav) => (
           <button
             key={nav.page}
             onClick={() => onNavigate(nav.page)}
-            className={`px-4 py-2 flex items-center gap-2 rounded-lg font-bold text-lg transition-colors whitespace-nowrap ${
-              currentPage === nav.page
-                ? "bg-primary text-white shadow-md"
-                : "text-light-text dark:text-dark-text hover:bg-primary/10"
-            }`}
+            className={`header__nav-btn ${currentPage === nav.page ? "is-active" : ""}`}
           >
-            <nav.icon className="w-5 h-5" />
+            <nav.icon />
             <span>{nav.label}</span>
           </button>
         ))}
       </nav>
 
-      <div className="justify-self-end flex items-center">
+      <div className="header__actions">
         {/* Desktop Icons */}
-        <div className="hidden lg:flex items-center gap-2 lg:gap-4">
+        <div className="header__desktop-actions">
           {currentPage === "dashboard" && (
             <button
               onClick={onClockToggle}
-              className="p-2 rounded-full hover:bg-primary/20 transition-colors"
+              className="icon-btn"
               aria-label="Toggle Clock"
               title="Toggle Clock"
             >
-              <FiClock className="h-7 w-7 md:h-8 md:w-8" />
+              <FiClock  />
             </button>
           )}
           <button
             onClick={onThemeToggle}
-            className="p-2 rounded-full hover:bg-primary/20 transition-colors"
+            className="icon-btn"
             aria-label="Toggle Theme"
             title="Toggle Theme"
           >
@@ -116,38 +117,38 @@ const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Mobile Burger Menu */}
-        <div ref={menuRef} className="lg:hidden relative">
+        <div ref={menuRef} className="header__mobile">
           <button
             onClick={handleMenuToggle}
-            className="p-2 rounded-full hover:bg-primary/20 transition-colors"
+            className="icon-btn"
             aria-label="Open Menu"
             aria-expanded={isMenuOpen}
           >
-            <FiMenu className="w-7 h-7" />
+            <FiMenu  />
           </button>
 
           {isMenuOpen && (
-            <div className="absolute top-full left-0 mt-2 w-56 bg-light-card dark:bg-dark-card rounded-md shadow-lg border border-border z-20 animate-fade-in-down">
-              <ul className="py-1">
-                {navButtons.map((nav) => (
+            <div className="mobile-menu">
+              <ul className="mobile-menu__list">
+                {navButtons.filter((nav) => nav.page !== currentPage).map((nav) => (
                   <li key={nav.page}>
                     <button
                       onClick={() => handleNavigation(nav.page)}
-                      className="w-full text-right flex items-center gap-3 px-4 py-3 text-sm text-light-text dark:text-dark-text hover:bg-primary/10 transition-colors"
+                      className="mobile-menu__item"
                     >
-                      <nav.icon className="w-5 h-5" />
+                      <nav.icon />
                       <span>{nav.label}</span>
                     </button>
                   </li>
                 ))}
-                <div className="h-px bg-border my-1"></div>
+                <div className="mobile-menu__divider"></div>
                 {currentPage === "dashboard" && (
                   <li>
                     <button
                       onClick={handleClockClick}
-                      className="w-full text-right flex items-center gap-3 px-4 py-3 text-sm text-light-text dark:text-dark-text hover:bg-primary/10 transition-colors"
+                      className="mobile-menu__item"
                     >
-                      <FiClock className="w-5 h-5" />
+                      <FiClock />
                       <span>تبديل الساعة</span>
                     </button>
                   </li>
@@ -155,12 +156,12 @@ const Header: React.FC<HeaderProps> = ({
                 <li>
                   <button
                     onClick={handleThemeClick}
-                    className="w-full text-right flex items-center gap-3 px-4 py-3 text-sm text-light-text dark:text-dark-text hover:bg-primary/10 transition-colors"
+                    className="mobile-menu__item"
                   >
                     {theme === "dark" ? (
-                      <FiSun className="w-5 h-5" />
+                      <FiSun />
                     ) : (
-                      <FiMoon className="w-5 h-5" />
+                      <FiMoon />
                     )}
                     <span>تبديل المظهر</span>
                   </button>

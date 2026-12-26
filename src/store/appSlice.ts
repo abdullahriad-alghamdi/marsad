@@ -16,6 +16,7 @@ import type {
   LinkCategory,
   LinkItem,
   Theme,
+  Page,
 } from "../types/types.ts";
 
 /**
@@ -26,12 +27,21 @@ import type {
  * for some actions to provide a faster user experience.
  */
 
+const getInitialPage = (): Page => {
+  try {
+    const saved = localStorage.getItem("currentPage");
+    return saved === "reports" || saved === "links" ? saved : "dashboard";
+  } catch {
+    return "dashboard";
+  }
+};
+
 // The initial state of the application before any data is loaded.
 const initialState: AppSliceState = {
   ...firebaseService.getDefaultAppState(),
   status: "idle",
   error: null,
-  currentPage: "dashboard",
+  currentPage: getInitialPage(),
   pendingDeletions: [],
 };
 
