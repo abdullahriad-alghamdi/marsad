@@ -4,6 +4,8 @@
 
 Sections: [Why I built it](#why-en) · [What it does](#features-en) · [Tech stack](#tech-en) · [Screenshots](#screenshots)
 
+الأقسام: [لماذا بنيته؟](#why-ar) · [ما الذي يقدّمه](#features-ar) · [التقنيات](#tech-ar) · [لقطات الواجهة](#screenshots)
+
 <a id="screenshots"></a>
 
 ## Screenshots / لقطات من الواجهة
