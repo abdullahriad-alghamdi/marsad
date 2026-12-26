@@ -1,10 +1,72 @@
 # مرصد (Marsad)
 
-**[العربية](#arabic)** | **[English](#english)**
+**[English](#english)** | **[العربية](#arabic)**
 
-أقسام: [لماذا بنيته؟](#why-ar) · [ما الذي يقدّمه](#features-ar) · [التقنيات](#tech-ar) · [لقطات الواجهة](#screenshots)
+Sections: [Why I built it](#why-en) · [What it does](#features-en) · [Tech stack](#tech-en) · [Screenshots](#screenshots) · [العربية](#arabic)
+
+<a id="english"></a>
+
+<div dir="ltr">
+
+## English
+
+**Marsad** (Arabic for "observatory") is an Arabic web dashboard I built to track visitors and daily operational tasks by shift (night, morning, evening), keep daily records, and generate reports in one place.
+
+<a id="why-en"></a>
+
+### Why I built it
+
+I built Marsad from a real need during my work at King Fahd International Airport in Dammam, in a busy operational environment. Visitor counts by country, shift notes, and service statistics were recorded manually or scattered across files and links, which slowed down daily reporting and reviewing past days.
+
+I built Marsad to bring these tasks into one interface that reduces manual errors and shortens documentation and handover time between shifts.
+
+<a id="features-en"></a>
+
+### What it does
+
+- **Visitor registration by country:** A quick counter per country with automatic shift totals.
+- **Daily summary:** Key metrics in one screen (visitors, concierge, ratings, maps, moment of the day).
+- **Daily report & digital signature:** A ready-to-fill report form with export and digital signature.
+- **Saved session history:** Day-by-day records with filtering and review of past shifts.
+- **Important links:** Categorized links for quick access to frequently used tools and forms.
+- **Responsive Arabic UI:** Supports light and dark mode, and works on mobile and desktop.
+
+<a id="tech-en"></a>
+
+### Tech stack
+
+- **Frontend:** React + TypeScript + Vite
+- **State management:** Redux Toolkit
+- **Database & sync:** Firebase Realtime Database
+- **Images:** Cloudinary
+- **Styling:** SCSS
+
+</div>
+
+<a id="screenshots"></a>
+
+## Screenshots / لقطات من الواجهة
+
+### Main interface / الواجهة الرئيسية
+![Main interface](docs/screenshots/main-interface.png)
+
+### Visitor registration & daily summary / تسجيل الزوار حسب الدولة وملخص اليوم
+![Visitor registration and daily summary](docs/screenshots/visitor-and-summary.png)
+
+### Daily report / التقرير اليومي
+![Daily report](docs/screenshots/daily-report.png)
+
+### Important links / الروابط المهمة
+![Important links](docs/screenshots/links.png)
+
+### Saved session history / سجل الجلسات المحفوظة
+![Saved session history](docs/screenshots/session-history.png)
+
+---
 
 <a id="arabic"></a>
+
+<div dir="rtl">
 
 ## العربية
 
@@ -39,52 +101,4 @@
 - **الصور:** Cloudinary
 - **التنسيق:** SCSS
 
-<a id="screenshots"></a>
-
-## لقطات من الواجهة
-
-### الواجهة الرئيسية
-![الواجهة الرئيسية](docs/screenshots/main-interface.png)
-
-### تسجيل الزوار حسب الدولة وملخص اليوم
-![تسجيل الزوار حسب الدولة وملخص اليوم](docs/screenshots/visitor-and-summary.png)
-
-### التقرير اليومي
-![التقرير اليومي](docs/screenshots/daily-report.png)
-
-### الروابط المهمة
-![الروابط المهمة](docs/screenshots/links.png)
-
-### سجل الجلسات المحفوظة
-![سجل الجلسات المحفوظة](docs/screenshots/session-history.png)
-
----
-
-<a id="english"></a>
-
-## English
-
-**Marsad** (Arabic for "observatory") is an Arabic web dashboard I built to track visitors and daily operational tasks by shift (night, morning, evening), keep daily records, and generate reports in one place.
-
-### Why I built it
-
-I built Marsad from a real need during my work at King Fahd International Airport in Dammam. Visitor counts by country, shift notes, and service statistics were recorded manually or scattered across files and links, which slowed down daily reporting and reviewing past days.
-
-Marsad brings these tasks into one fast interface that reduces manual errors and shortens handover and documentation time between shifts.
-
-### What it does
-
-- **Visitor registration by country:** Quick counter per country with automatic shift totals.
-- **Daily summary:** Key metrics in one screen (visitors, concierge, ratings, maps, moment of the day).
-- **Daily report & digital signature:** A ready-to-fill report form with export and digital signature.
-- **Saved session history:** Day-by-day records with filtering and review of past shifts.
-- **Important links:** Categorized links for quick access to frequently used tools and forms.
-- **Responsive Arabic UI:** Light/dark mode, works on mobile and desktop.
-
-### Tech stack
-
-- **Frontend:** React + TypeScript + Vite
-- **State management:** Redux Toolkit
-- **Database & sync:** Firebase Realtime Database
-- **Images:** Cloudinary
-- **Styling:** SCSS
+</div>
